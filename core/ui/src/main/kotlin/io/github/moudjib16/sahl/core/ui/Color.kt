@@ -1,5 +1,6 @@
 package io.github.moudjib16.sahl.core.ui
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
@@ -89,4 +90,18 @@ internal val DarkColors = darkColorScheme(
     surfaceContainer = NightSurface,
     surfaceContainerHigh = Color(0xFF222A4F),
     surfaceContainerHighest = Color(0xFF2A335C),
+)
+
+// Pure black backgrounds switch pixels off on OLED screens; raised surfaces keep a hint of indigo.
+internal fun ColorScheme.toAmoled() = copy(
+    background = Color.Black,
+    surface = Color.Black,
+    surfaceDim = Color.Black,
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerLow = Color(0xFF07090F),
+    surfaceContainer = Color(0xFF0D1122),
+    surfaceContainerHigh = Color(0xFF141A30),
+    surfaceContainerHighest = Color(0xFF1B2240),
+    surfaceBright = Color(0xFF22294A),
+    inverseOnSurface = Color.Black,
 )

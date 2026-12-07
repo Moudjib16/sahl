@@ -23,10 +23,11 @@ private val SahlShapes = Shapes(
 @Composable
 fun SahlTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    amoled: Boolean = false,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
+    val baseScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -34,6 +35,7 @@ fun SahlTheme(
         darkTheme -> DarkColors
         else -> LightColors
     }
+    val colorScheme = if (darkTheme && amoled) baseScheme.toAmoled() else baseScheme
     MaterialTheme(
         colorScheme = colorScheme,
         typography = SahlTypography,

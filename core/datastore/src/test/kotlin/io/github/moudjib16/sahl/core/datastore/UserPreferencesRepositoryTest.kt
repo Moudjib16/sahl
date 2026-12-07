@@ -26,7 +26,7 @@ class UserPreferencesRepositoryTest {
     @Test
     fun themeModeIsPersisted() = runTest {
         val repository = repository(backgroundScope)
-        repository.setThemeMode(ThemeMode.DARK)
-        assertEquals(ThemeMode.DARK, repository.themeMode.first())
+        repository.setThemeMode(ThemeMode.AMOLED)
+        assertEquals(ThemeMode.AMOLED, repository.themeMode.first())
     }
 }

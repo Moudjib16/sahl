@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
+                ThemeMode.DARK, ThemeMode.AMOLED -> true
             }
 
             // System bar icons must follow the app's theme, which can differ from the device's.
@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
 
-            SahlTheme(darkTheme = darkTheme) {
+            SahlTheme(darkTheme = darkTheme, amoled = themeMode == ThemeMode.AMOLED) {
                 SahlApp(features = sortedFeatures)
             }
         }
