@@ -26,3 +26,4 @@ dependencyResolutionManagement {
 rootProject.name = "Sahl"
 include(":app")
 include(":core:common")
+include(":core:feature-api")
