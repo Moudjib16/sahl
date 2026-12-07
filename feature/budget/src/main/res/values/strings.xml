@@ -3,4 +3,18 @@
     <string name="budget_dashboard_spent">spent this month</string>
     <string name="budget_empty_title">No transactions yet</string>
     <string name="budget_empty_message">Your accounts, spending and monthly budgets will show up here.</string>
+
+
+    <string name="budget_default_account">Cash</string>
+    <string name="budget_category_food">Food</string>
+    <string name="budget_category_transport">Transport</string>
+    <string name="budget_category_bills">Bills</string>
+    <string name="budget_category_rent">Rent</string>
+    <string name="budget_category_health">Health</string>
+    <string name="budget_category_shopping">Shopping</string>
+    <string name="budget_category_education">Education</string>
+    <string name="budget_category_leisure">Leisure</string>
+    <string name="budget_category_other">Other</string>
+    <string name="budget_category_salary">Salary</string>
+    <string name="budget_category_gift">Gift</string>
 </resources>
