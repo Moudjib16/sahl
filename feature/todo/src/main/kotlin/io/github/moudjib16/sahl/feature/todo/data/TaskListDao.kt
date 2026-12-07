@@ -1,0 +1,26 @@
+package io.github.moudjib16.sahl.feature.todo.data
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface TaskListDao {
+    @Query("SELECT * FROM task_lists ORDER BY position")
+    fun observeAll(): Flow<List<TaskList>>
+
+    @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM task_lists")
+    suspend fun nextPosition(): Int
+
+    @Insert
+    suspend fun insert(list: TaskList): Long
+
+    @Update
+    suspend fun update(list: TaskList)
+
+    @Delete
+    suspend fun delete(list: TaskList)
+}
