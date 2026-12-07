@@ -1,5 +1,8 @@
 package io.github.moudjib16.sahl.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -11,6 +14,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -41,15 +45,20 @@ fun SahlApp(features: List<AppFeature>) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
+    val topLevelRoutes = remember(features) { listOf(HomeRoute, SettingsRoute) + features.map { it.startRoute } }
+    // Full-screen flows such as a form hide the tabs; the bar returns on the tab screens.
+    val showBottomBar = destination == null || topLevelRoutes.any { destination.hasRoute(it::class) }
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                TopLevelItem(destination, HomeRoute, SahlIcons.Home, stringResource(R.string.nav_home), navController)
-                features.forEach { feature ->
-                    TopLevelItem(destination, feature.startRoute, feature.icon, stringResource(feature.title), navController)
+            AnimatedVisibility(showBottomBar, enter = expandVertically(), exit = shrinkVertically()) {
+                NavigationBar {
+                    TopLevelItem(destination, HomeRoute, SahlIcons.Home, stringResource(R.string.nav_home), navController)
+                    features.forEach { feature ->
+                        TopLevelItem(destination, feature.startRoute, feature.icon, stringResource(feature.title), navController)
+                    }
+                    TopLevelItem(destination, SettingsRoute, SahlIcons.Settings, stringResource(R.string.nav_settings), navController)
                 }
-                TopLevelItem(destination, SettingsRoute, SahlIcons.Settings, stringResource(R.string.nav_settings), navController)
             }
         },
         // Each screen has its own Scaffold for the top insets; this one only reserves room for the bottom bar.
