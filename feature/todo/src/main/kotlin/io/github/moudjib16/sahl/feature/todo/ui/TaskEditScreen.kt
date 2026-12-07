@@ -1,5 +1,9 @@
 package io.github.moudjib16.sahl.feature.todo.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -48,12 +52,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.moudjib16.sahl.core.notifications.canPostNotifications
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.feature.todo.R
@@ -211,19 +217,41 @@ private fun TaskFields(form: TaskForm, lists: List<TaskList>, onFormChange: (Tas
         }
     }
 
+    val context = LocalContext.current
+    var notificationsAllowed by remember { mutableStateOf(context.canPostNotifications()) }
+    // Whatever the answer, the reminder can still be set; the hint below explains a denial.
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notificationsAllowed = granted
+        picker = Picker.REMINDER_DATE
+    }
+    val pickReminder = {
+        if (!notificationsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            picker = Picker.REMINDER_DATE
+        }
+    }
+
     FieldRow(SahlIcons.Notifications, stringResource(R.string.todo_reminder)) {
         if (form.reminder == null) {
-            AssistChip(onClick = { picker = Picker.REMINDER_DATE }, label = { Text(stringResource(R.string.todo_add_reminder)) })
+            AssistChip(onClick = pickReminder, label = { Text(stringResource(R.string.todo_add_reminder)) })
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 InputChip(
                     selected = true,
-                    onClick = { picker = Picker.REMINDER_DATE },
+                    onClick = pickReminder,
                     label = { Text(dateTimeLabel(form.reminder.toLocalDate(), form.reminder.toLocalTime())) },
                 )
                 IconButton(onClick = { onFormChange(form.copy(reminder = null)) }) {
                     Icon(SahlIcons.Close, contentDescription = stringResource(R.string.todo_remove_reminder))
                 }
+            }
+            if (!notificationsAllowed) {
+                Text(
+                    text = stringResource(R.string.todo_notifications_off),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
         }
     }

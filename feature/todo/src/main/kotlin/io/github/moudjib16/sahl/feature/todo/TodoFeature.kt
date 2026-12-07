@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SummaryCard
 import io.github.moudjib16.sahl.core.ui.SahlIcons
@@ -28,6 +29,9 @@ data class TaskEditRoute(val taskId: Long = 0, val listId: Long? = null)
 @Serializable
 data object ManageListsRoute
 
+/** Reminder notifications open `$TaskDeepLinkBase/<taskId>`. */
+internal const val TaskDeepLinkBase = "sahl://todo/task"
+
 class TodoFeature @Inject constructor() : AppFeature {
     override val id = "todo"
     override val title = R.string.todo_title
@@ -43,7 +47,7 @@ class TodoFeature @Inject constructor() : AppFeature {
                 onManageLists = { navController.navigate(ManageListsRoute) },
             )
         }
-        composable<TaskEditRoute> {
+        composable<TaskEditRoute>(deepLinks = listOf(navDeepLink { uriPattern = "$TaskDeepLinkBase/{taskId}" })) {
             TaskEditScreen(onBack = { navController.popBackStack() })
         }
         composable<ManageListsRoute> {

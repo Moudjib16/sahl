@@ -2,6 +2,7 @@ package io.github.moudjib16.sahl.feature.todo.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import io.github.moudjib16.sahl.feature.todo.reminders.ReminderScheduler
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -20,6 +21,7 @@ import java.time.ZoneId
 class TodoRepositoryTest {
     private lateinit var database: TodoDatabase
     private lateinit var repository: TodoRepository
+    private val reminders = FakeReminderScheduler()
 
     // 23:30 on 7 December in Algiers (UTC+1) is still 22:30 UTC.
     private val clock = Clock.fixed(Instant.parse("2026-12-07T22:30:00Z"), ZoneId.of("Africa/Algiers"))
@@ -30,7 +32,7 @@ class TodoRepositoryTest {
             .addCallback(SeedDefaultList("Personal"))
             .allowMainThreadQueries()
             .build()
-        repository = TodoRepository(database.taskDao(), database.taskListDao(), clock)
+        repository = TodoRepository(database.taskDao(), database.taskListDao(), clock, reminders)
     }
 
     @After
@@ -74,5 +76,51 @@ class TodoRepositoryTest {
         repository.restoreTask(task)
 
         assertEquals(task, repository.getTask(task.id))
+    }
+
+    @Test
+    fun futureReminderIsScheduledAndCancelledOnCompletion() = runTest {
+        val at = Instant.parse("2026-12-08T08:00:00Z")
+        val id = repository.saveTask(Task(listId = firstListId(), title = "dentist", reminderAt = at, createdAt = clock.instant()))
+        assertEquals(at, reminders.scheduled[id])
+
+        repository.setDone(repository.getTask(id)!!, true)
+        assertNull(reminders.scheduled[id])
+    }
+
+    @Test
+    fun pastReminderIsNotScheduled() = runTest {
+        val at = Instant.parse("2026-12-07T08:00:00Z")
+        val id = repository.saveTask(Task(listId = firstListId(), title = "missed", reminderAt = at, createdAt = clock.instant()))
+
+        assertNull(reminders.scheduled[id])
+    }
+
+    @Test
+    fun deletingCancelsAndRestoringReschedules() = runTest {
+        val at = Instant.parse("2026-12-08T08:00:00Z")
+        val task = repository.getTask(
+            repository.saveTask(Task(listId = firstListId(), title = "bills", reminderAt = at, createdAt = clock.instant())),
+        )!!
+
+        repository.deleteTask(task)
+        assertNull(reminders.scheduled[task.id])
+
+        repository.restoreTask(task)
+        assertEquals(at, reminders.scheduled[task.id])
+    }
+
+    private suspend fun firstListId() = repository.lists.first().first().id
+
+    private class FakeReminderScheduler : ReminderScheduler {
+        val scheduled = mutableMapOf<Long, Instant>()
+
+        override fun schedule(taskId: Long, at: Instant) {
+            scheduled[taskId] = at
+        }
+
+        override fun cancel(taskId: Long) {
+            scheduled.remove(taskId)
+        }
     }
 }

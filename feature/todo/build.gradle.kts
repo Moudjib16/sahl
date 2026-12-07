@@ -9,6 +9,9 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:notifications"))
+    implementation(libs.androidx.work.runtime)
+
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     testImplementation(libs.robolectric)
