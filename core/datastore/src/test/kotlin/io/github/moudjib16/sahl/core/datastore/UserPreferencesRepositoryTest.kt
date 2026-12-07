@@ -29,4 +29,9 @@ class UserPreferencesRepositoryTest {
         repository.setThemeMode(ThemeMode.AMOLED)
         assertEquals(ThemeMode.AMOLED, repository.themeMode.first())
     }
+
+    @Test
+    fun currencyDefaultsToAlgerianDinar() = runTest {
+        assertEquals("DZD", repository(backgroundScope).currencyCode.first())
+    }
 }

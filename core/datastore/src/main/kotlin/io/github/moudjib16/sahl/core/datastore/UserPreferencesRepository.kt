@@ -29,7 +29,12 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[THEME_MODE] = mode.name }
     }
 
+    /** ISO 4217 code used to display money; the Settings screen to change it arrives in Phase 4. */
+    val currencyCode: Flow<String> = preferences.map { it[CURRENCY_CODE] ?: DEFAULT_CURRENCY }
+
     private companion object {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val CURRENCY_CODE = stringPreferencesKey("currency_code")
+        const val DEFAULT_CURRENCY = "DZD"
     }
 }
