@@ -2,6 +2,7 @@ package io.github.moudjib16.sahl.feature.todo.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,13 +16,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -68,20 +69,19 @@ import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.feature.todo.R
-import io.github.moudjib16.sahl.feature.todo.data.DateOnlyTime
 import io.github.moudjib16.sahl.feature.todo.data.Priority
 import io.github.moudjib16.sahl.feature.todo.data.Task
 import io.github.moudjib16.sahl.feature.todo.data.TaskFilter
 import io.github.moudjib16.sahl.feature.todo.data.TaskList
 import kotlinx.coroutines.launch
 import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
-internal fun TaskListScreen(viewModel: TaskListViewModel = hiltViewModel()) {
+internal fun TaskListScreen(
+    onAddTask: (listId: Long?) -> Unit,
+    onOpenTask: (taskId: Long) -> Unit,
+    viewModel: TaskListViewModel = hiltViewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val completedMessage = stringResource(R.string.todo_task_completed)
@@ -113,6 +113,8 @@ internal fun TaskListScreen(viewModel: TaskListViewModel = hiltViewModel()) {
         onQueryChange = viewModel::updateQuery,
         onDoneChange = viewModel::setDone,
         onDelete = viewModel::delete,
+        onAddTask = { onAddTask(uiState.selectedListId) },
+        onTaskClick = { onOpenTask(it.id) },
     )
 }
 
@@ -127,6 +129,8 @@ internal fun TaskListContent(
     onQueryChange: (String) -> Unit,
     onDoneChange: (Task, Boolean) -> Unit,
     onDelete: (Task) -> Unit,
+    onAddTask: () -> Unit,
+    onTaskClick: (Task) -> Unit,
 ) {
     var searching by rememberSaveable { mutableStateOf(query.isNotEmpty()) }
 
@@ -154,13 +158,18 @@ internal fun TaskListContent(
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddTask) {
+                Icon(SahlIcons.Add, contentDescription = stringResource(R.string.todo_add_task))
+            }
+        },
     ) { padding ->
         Column(Modifier.padding(padding)) {
             FilterRow(uiState.filter, onFilterSelect)
             when {
                 uiState.isLoading -> Unit
                 uiState.tasks.isEmpty() -> TaskListEmptyState(uiState.filter, query)
-                else -> TaskColumn(uiState, onDoneChange, onDelete)
+                else -> TaskColumn(uiState, onDoneChange, onDelete, onTaskClick)
             }
         }
     }
@@ -221,16 +230,6 @@ private fun ListPicker(lists: List<TaskList>, selectedListId: Long?, onListSelec
     }
 }
 
-/** A small diamond: a square with fully cut corners, echoing the zellige tiles. */
-@Composable
-private fun ListMarker(color: Color, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .size(10.dp)
-            .background(color, CutCornerShape(50)),
-    )
-}
-
 @Composable
 private fun FilterRow(selected: TaskFilter, onFilterSelect: (TaskFilter) -> Unit) {
     Row(
@@ -274,6 +273,7 @@ private fun TaskColumn(
     uiState: TaskListUiState,
     onDoneChange: (Task, Boolean) -> Unit,
     onDelete: (Task) -> Unit,
+    onTaskClick: (Task) -> Unit,
 ) {
     val listColors = remember(uiState.lists) { uiState.lists.associate { it.id to Color(it.color) } }
     val showListMarker = uiState.selectedListId == null && uiState.lists.size > 1
@@ -287,6 +287,7 @@ private fun TaskColumn(
                 listColor = listColors[task.listId].takeIf { showListMarker },
                 onDoneChange = { onDoneChange(task, it) },
                 onDelete = { onDelete(task) },
+                onClick = { onTaskClick(task) },
                 modifier = Modifier.animateItem(),
             )
         }
@@ -300,6 +301,7 @@ private fun SwipeableTaskRow(
     listColor: Color?,
     onDoneChange: (Boolean) -> Unit,
     onDelete: () -> Unit,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state = rememberSwipeToDismissBoxState()
@@ -329,7 +331,7 @@ private fun SwipeableTaskRow(
             }
         },
     ) {
-        TaskRow(task, listColor, onDoneChange)
+        TaskRow(task, listColor, onDoneChange, onClick)
     }
 }
 
@@ -360,9 +362,10 @@ private data class SwipeStyle(
 )
 
 @Composable
-private fun TaskRow(task: Task, listColor: Color?, onDoneChange: (Boolean) -> Unit) {
+private fun TaskRow(task: Task, listColor: Color?, onDoneChange: (Boolean) -> Unit, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
         leadingContent = { Checkbox(checked = task.isDone, onCheckedChange = onDoneChange) },
         headlineContent = {
             Text(
@@ -414,22 +417,6 @@ private fun priorityLabel(priority: Priority): Int? = when (priority) {
     Priority.HIGH -> R.string.todo_priority_high
 }
 
-@Composable
-private fun dueLabel(dueAt: Instant): String {
-    val zone = ZoneId.systemDefault()
-    val due = dueAt.atZone(zone)
-    val today = LocalDate.now(zone)
-    val day = when (due.toLocalDate()) {
-        today -> stringResource(R.string.todo_due_today)
-        today.plusDays(1) -> stringResource(R.string.todo_due_tomorrow)
-        today.minusDays(1) -> stringResource(R.string.todo_due_yesterday)
-        else -> due.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
-    }
-    if (due.toLocalTime() == DateOnlyTime) return day
-    val time = due.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
-    return stringResource(R.string.todo_due_with_time, day, time)
-}
-
 @get:StringRes
 private val TaskFilter.label: Int
     get() = when (this) {
@@ -463,6 +450,8 @@ private fun TaskListContentPreview() {
             onQueryChange = {},
             onDoneChange = { _, _ -> },
             onDelete = {},
+            onAddTask = {},
+            onTaskClick = {},
         )
     }
 }

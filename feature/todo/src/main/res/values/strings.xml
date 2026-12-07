@@ -42,4 +42,29 @@
     <string name="todo_empty_all_message">Tap + to add your first task.</string>
     <string name="todo_empty_search_title">No matches</string>
     <string name="todo_empty_search_message">No tasks contain “%1$s”.</string>
+
+
+    <string name="todo_add_task">Add task</string>
+    <string name="todo_new_task">New task</string>
+    <string name="todo_edit_task">Edit task</string>
+    <string name="todo_close">Close</string>
+    <string name="todo_save">Save</string>
+    <string name="todo_title_hint">What needs doing?</string>
+    <string name="todo_notes_hint">Notes</string>
+    <string name="todo_due">Due</string>
+    <string name="todo_add_date">Add date</string>
+    <string name="todo_add_time">Add time</string>
+    <string name="todo_remove_due">Remove due date</string>
+    <string name="todo_priority">Priority</string>
+    <string name="todo_priority_option_none">None</string>
+    <string name="todo_priority_option_low">Low</string>
+    <string name="todo_priority_option_medium">Medium</string>
+    <string name="todo_priority_option_high">High</string>
+    <string name="todo_list">List</string>
+    <string name="todo_reminder">Reminder</string>
+    <string name="todo_add_reminder">Add reminder</string>
+    <string name="todo_remove_reminder">Remove reminder</string>
+    <string name="todo_pick_time">Pick a time</string>
+    <string name="todo_ok">OK</string>
+    <string name="todo_cancel">Cancel</string>
 </resources>
