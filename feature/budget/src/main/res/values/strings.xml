@@ -26,6 +26,20 @@
     <string name="budget_transaction_deleted">Transaction deleted</string>
     <string name="budget_undo">Undo</string>
 
+    <string name="budget_add_transaction">Add transaction</string>
+    <string name="budget_new_transaction">New transaction</string>
+    <string name="budget_edit_transaction">Edit transaction</string>
+    <string name="budget_close">Close</string>
+    <string name="budget_save">Save</string>
+    <string name="budget_expense">Expense</string>
+    <string name="budget_category">Category</string>
+    <string name="budget_account">Account</string>
+    <string name="budget_date">Date</string>
+    <string name="budget_note">Note</string>
+    <string name="budget_amount_description">Amount, %1$s %2$s</string>
+    <string name="budget_keypad_separator">Decimal separator</string>
+    <string name="budget_keypad_backspace">Delete last digit</string>
+
     <string name="budget_default_account">Cash</string>
     <string name="budget_category_food">Food</string>
     <string name="budget_category_transport">Transport</string>

@@ -14,11 +14,16 @@ import io.github.moudjib16.sahl.core.ui.MoneyText
 import io.github.moudjib16.sahl.core.ui.SummaryCard
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.feature.budget.ui.BudgetScreen
+import io.github.moudjib16.sahl.feature.budget.ui.TransactionEditScreen
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
 
 @Serializable
 data object BudgetRoute
+
+/** [transactionId] 0 records a new transaction. */
+@Serializable
+data class TransactionEditRoute(val transactionId: Long = 0)
 
 class BudgetFeature @Inject constructor() : AppFeature {
     override val id = "budget"
@@ -28,7 +33,15 @@ class BudgetFeature @Inject constructor() : AppFeature {
     override val order = 1
 
     override fun NavGraphBuilder.registerGraph(navController: NavController) {
-        composable<BudgetRoute> { BudgetScreen() }
+        composable<BudgetRoute> {
+            BudgetScreen(
+                onAddTransaction = { navController.navigate(TransactionEditRoute()) },
+                onOpenTransaction = { id -> navController.navigate(TransactionEditRoute(id)) },
+            )
+        }
+        composable<TransactionEditRoute> {
+            TransactionEditScreen(onBack = { navController.popBackStack() })
+        }
     }
 
     @Composable

@@ -1,6 +1,7 @@
 package io.github.moudjib16.sahl.feature.budget.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +58,7 @@ internal fun TransactionsTab(
     onAccountFilter: (Long?) -> Unit,
     onCategoryFilter: (Long?) -> Unit,
     onDelete: (Transaction) -> Unit,
+    onOpen: (Transaction) -> Unit,
     contentPadding: PaddingValues,
 ) {
     Column(Modifier.padding(contentPadding)) {
@@ -72,7 +74,7 @@ internal fun TransactionsTab(
                 title = stringResource(R.string.budget_empty_transactions_title, month.format(MonthFormat)),
                 message = stringResource(R.string.budget_empty_transactions_message),
             )
-            else -> TransactionList(state, onDelete)
+            else -> TransactionList(state, onDelete, onOpen)
         }
     }
 }
@@ -140,14 +142,20 @@ private fun FilterDropdown(allLabel: String, options: List<Pair<Long, String>>, 
 }
 
 @Composable
-private fun TransactionList(state: TransactionsUiState, onDelete: (Transaction) -> Unit) {
+private fun TransactionList(state: TransactionsUiState, onDelete: (Transaction) -> Unit, onOpen: (Transaction) -> Unit) {
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
         state.days.forEach { day ->
             item(key = "day-${day.date}") {
                 DayHeader(day, state.currencyCode, Modifier.animateItem())
             }
             items(day.rows, key = { it.transaction.id }) { row ->
-                SwipeToDeleteRow(row, state.currencyCode, onDelete = { onDelete(row.transaction) }, modifier = Modifier.animateItem())
+                SwipeToDeleteRow(
+                    row = row,
+                    currencyCode = state.currencyCode,
+                    onDelete = { onDelete(row.transaction) },
+                    onOpen = { onOpen(row.transaction) },
+                    modifier = Modifier.animateItem(),
+                )
             }
         }
     }
@@ -173,7 +181,13 @@ private fun DayHeader(day: TransactionDay, currencyCode: String, modifier: Modif
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SwipeToDeleteRow(row: TransactionRow, currencyCode: String, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+private fun SwipeToDeleteRow(
+    row: TransactionRow,
+    currencyCode: String,
+    onDelete: () -> Unit,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val state = rememberSwipeToDismissBoxState()
     val deleteLabel = stringResource(R.string.budget_delete)
     SwipeToDismissBox(
@@ -196,15 +210,16 @@ private fun SwipeToDeleteRow(row: TransactionRow, currencyCode: String, onDelete
         },
         onDismiss = { if (it == SwipeToDismissBoxValue.EndToStart) onDelete() },
     ) {
-        TransactionItem(row, currencyCode)
+        TransactionItem(row, currencyCode, onOpen)
     }
 }
 
 @Composable
-private fun TransactionItem(row: TransactionRow, currencyCode: String) {
+private fun TransactionItem(row: TransactionRow, currencyCode: String, onClick: () -> Unit) {
     val transaction = row.transaction
     val colors = MaterialTheme.colorScheme
     ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
         leadingContent = { CategoryBadge(row.category.icon, Color(row.category.color)) },
         headlineContent = { Text(row.category.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = {

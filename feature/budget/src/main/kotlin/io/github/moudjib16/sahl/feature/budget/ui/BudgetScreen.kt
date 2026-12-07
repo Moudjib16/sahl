@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +56,11 @@ internal enum class BudgetTab(val label: Int) {
 }
 
 @Composable
-internal fun BudgetScreen(viewModel: BudgetViewModel = hiltViewModel()) {
+internal fun BudgetScreen(
+    onAddTransaction: () -> Unit,
+    onOpenTransaction: (transactionId: Long) -> Unit,
+    viewModel: BudgetViewModel = hiltViewModel(),
+) {
     val month by viewModel.month.collectAsStateWithLifecycle()
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -82,6 +87,8 @@ internal fun BudgetScreen(viewModel: BudgetViewModel = hiltViewModel()) {
         onAccountFilter = viewModel::filterByAccount,
         onCategoryFilter = viewModel::filterByCategory,
         onDeleteTransaction = viewModel::delete,
+        onAddTransaction = onAddTransaction,
+        onOpenTransaction = { onOpenTransaction(it.id) },
     )
 }
 
@@ -95,10 +102,17 @@ internal fun BudgetContent(
     onAccountFilter: (Long?) -> Unit,
     onCategoryFilter: (Long?) -> Unit,
     onDeleteTransaction: (Transaction) -> Unit,
+    onAddTransaction: () -> Unit,
+    onOpenTransaction: (Transaction) -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(BudgetTab.TRANSACTIONS) }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddTransaction) {
+                Icon(SahlIcons.Add, contentDescription = stringResource(R.string.budget_add_transaction))
+            }
+        },
         topBar = {
             Column {
                 CenterAlignedTopAppBar(title = { MonthPicker(month, onMonthChange) })
@@ -121,6 +135,7 @@ internal fun BudgetContent(
                 onAccountFilter = onAccountFilter,
                 onCategoryFilter = onCategoryFilter,
                 onDelete = onDeleteTransaction,
+                onOpen = onOpenTransaction,
                 contentPadding = padding,
             )
             BudgetTab.BUDGETS -> EmptyState(
@@ -194,6 +209,8 @@ private fun BudgetContentPreview() {
             onAccountFilter = {},
             onCategoryFilter = {},
             onDeleteTransaction = {},
+            onAddTransaction = {},
+            onOpenTransaction = {},
         )
     }
 }
