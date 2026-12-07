@@ -2,6 +2,44 @@
     <string name="todo_title">Tasks</string>
     <string name="todo_default_list">Personal</string>
     <string name="todo_dashboard_nothing_due">Nothing due today</string>
-    <string name="todo_empty_title">No tasks yet</string>
-    <string name="todo_empty_message">Your lists and reminders will show up here.</string>
+
+    <string name="todo_all_lists">All lists</string>
+    <string name="todo_choose_list">Choose a list</string>
+    <string name="todo_search">Search</string>
+    <string name="todo_search_hint">Search tasks</string>
+    <string name="todo_close_search">Close search</string>
+
+    <string name="todo_filter_today">Today</string>
+    <string name="todo_filter_upcoming">Upcoming</string>
+    <string name="todo_filter_overdue">Overdue</string>
+    <string name="todo_filter_completed">Completed</string>
+    <string name="todo_filter_all">All</string>
+
+    <string name="todo_task_completed">Task completed</string>
+    <string name="todo_task_deleted">Task deleted</string>
+    <string name="todo_undo">Undo</string>
+    <string name="todo_delete">Delete</string>
+    <string name="todo_complete">Complete</string>
+
+    <string name="todo_due_today">Today</string>
+    <string name="todo_due_tomorrow">Tomorrow</string>
+    <string name="todo_due_yesterday">Yesterday</string>
+    <string name="todo_due_with_time">%1$s, %2$s</string>
+    <string name="todo_has_reminder">Reminder set</string>
+    <string name="todo_priority_low">Low priority</string>
+    <string name="todo_priority_medium">Medium priority</string>
+    <string name="todo_priority_high">High priority</string>
+
+    <string name="todo_empty_today_title">Nothing due today</string>
+    <string name="todo_empty_today_message">Tasks due today will show up here.</string>
+    <string name="todo_empty_upcoming_title">Nothing planned ahead</string>
+    <string name="todo_empty_upcoming_message">Tasks due after today will show up here.</string>
+    <string name="todo_empty_overdue_title">You\'re all caught up</string>
+    <string name="todo_empty_overdue_message">Nothing is past its due date.</string>
+    <string name="todo_empty_completed_title">No finished tasks yet</string>
+    <string name="todo_empty_completed_message">Tasks you complete will show up here.</string>
+    <string name="todo_empty_all_title">No tasks yet</string>
+    <string name="todo_empty_all_message">Tap + to add your first task.</string>
+    <string name="todo_empty_search_title">No matches</string>
+    <string name="todo_empty_search_message">No tasks contain “%1$s”.</string>
 </resources>

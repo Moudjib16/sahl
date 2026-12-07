@@ -12,7 +12,7 @@ import androidx.navigation.compose.composable
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SummaryCard
 import io.github.moudjib16.sahl.core.ui.SahlIcons
-import io.github.moudjib16.sahl.feature.todo.ui.TodoScreen
+import io.github.moudjib16.sahl.feature.todo.ui.TaskListScreen
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
 
@@ -27,7 +27,7 @@ class TodoFeature @Inject constructor() : AppFeature {
     override val order = 0
 
     override fun NavGraphBuilder.registerGraph(navController: NavController) {
-        composable<TodoRoute> { TodoScreen() }
+        composable<TodoRoute> { TaskListScreen() }
     }
 
     @Composable
