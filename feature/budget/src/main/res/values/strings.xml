@@ -1,9 +1,18 @@
 <resources>
     <string name="budget_title">Budget</string>
     <string name="budget_dashboard_spent">spent this month</string>
-    <string name="budget_empty_title">No transactions yet</string>
-    <string name="budget_empty_message">Your accounts, spending and monthly budgets will show up here.</string>
 
+    <string name="budget_tab_transactions">Transactions</string>
+    <string name="budget_tab_budgets">Budgets</string>
+    <string name="budget_tab_stats">Stats</string>
+    <string name="budget_previous_month">Previous month</string>
+    <string name="budget_next_month">Next month</string>
+    <string name="budget_empty_transactions_title">Nothing recorded in %1$s</string>
+    <string name="budget_empty_transactions_message">Income and expenses you add will show up here, grouped by day.</string>
+    <string name="budget_empty_budgets_title">No limits set</string>
+    <string name="budget_empty_budgets_message">Give a category a monthly limit to see how much of it is left.</string>
+    <string name="budget_empty_stats_title">Nothing to chart yet</string>
+    <string name="budget_empty_stats_message">Charts appear once this month has some transactions.</string>
 
     <string name="budget_default_account">Cash</string>
     <string name="budget_category_food">Food</string>
