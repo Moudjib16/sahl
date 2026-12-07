@@ -11,7 +11,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SummaryCard
-import io.github.moudjib16.sahl.core.ui.materialSymbol
+import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.feature.todo.ui.TodoScreen
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
@@ -22,10 +22,7 @@ data object TodoRoute
 class TodoFeature @Inject constructor() : AppFeature {
     override val id = "todo"
     override val title = R.string.todo_title
-    override val icon = materialSymbol(
-        name = "Checklist",
-        pathData = "M222,760L80,618L136,562L221,647L391,477L447,534L222,760ZM222,440L80,298L136,242L221,327L391,157L447,214L222,440ZM520,680L520,600L880,600L880,680L520,680ZM520,360L520,280L880,280L880,360L520,360Z",
-    )
+    override val icon = SahlIcons.Checklist
     override val startRoute: Any = TodoRoute
     override val order = 0
 
