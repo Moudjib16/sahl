@@ -2,6 +2,7 @@ package io.github.moudjib16.sahl.feature.todo.data
 
 import io.github.moudjib16.sahl.feature.todo.reminders.ReminderScheduler
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
@@ -28,6 +29,19 @@ class TodoRepository @Inject constructor(
             TaskFilter.OVERDUE -> taskDao.observe(listId, false, null, clock.millis(), search)
             TaskFilter.COMPLETED -> taskDao.observe(listId, true, null, null, search)
             TaskFilter.ALL -> taskDao.observe(listId, null, null, null, search)
+        }
+    }
+
+    /** The Home card's figures for today; like [observeTasks], the day is fixed when the flow is created. */
+    fun observeToday(): Flow<TodaySummary> {
+        val today = LocalDate.now(clock)
+        val startOfToday = today.atStartOfDay(clock.zone).toInstant().toEpochMilli()
+        val startOfTomorrow = today.plusDays(1).atStartOfDay(clock.zone).toInstant().toEpochMilli()
+        return combine(
+            taskDao.observe(null, null, startOfToday, startOfTomorrow, ""),
+            taskDao.observe(null, false, null, startOfToday, ""),
+        ) { dueToday, overdue ->
+            TodaySummary(dueToday = dueToday.size, doneToday = dueToday.count { it.isDone }, overdue = overdue.size)
         }
     }
 

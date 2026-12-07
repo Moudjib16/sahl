@@ -1,21 +1,16 @@
 package io.github.moudjib16.sahl.feature.todo
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
-import io.github.moudjib16.sahl.core.ui.SummaryCard
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.feature.todo.ui.ManageListsScreen
 import io.github.moudjib16.sahl.feature.todo.ui.TaskEditScreen
 import io.github.moudjib16.sahl.feature.todo.ui.TaskListScreen
+import io.github.moudjib16.sahl.feature.todo.ui.TodoDashboardCard
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
 
@@ -56,12 +51,5 @@ class TodoFeature @Inject constructor() : AppFeature {
     }
 
     @Composable
-    override fun DashboardCard(onOpen: () -> Unit) {
-        SummaryCard(title = stringResource(title), onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(R.string.todo_dashboard_nothing_due),
-                style = MaterialTheme.typography.headlineSmall,
-            )
-        }
-    }
+    override fun DashboardCard(onOpen: () -> Unit) = TodoDashboardCard(onOpen)
 }

@@ -110,6 +110,17 @@ class TodoRepositoryTest {
         assertEquals(at, reminders.scheduled[task.id])
     }
 
+    @Test
+    fun todaySummaryCountsTodayAndEarlierOpenTasks() = runTest {
+        add("today open", "2026-12-07T09:00:00Z")
+        repository.setDone(repository.getTask(add("today done", "2026-12-07T10:00:00Z"))!!, true)
+        add("yesterday open", "2026-12-06T09:00:00Z")
+        repository.setDone(repository.getTask(add("yesterday done", "2026-12-06T10:00:00Z"))!!, true)
+        add("tomorrow", "2026-12-07T23:15:00Z") // 00:15 on the 8th in Algiers
+
+        assertEquals(TodaySummary(dueToday = 2, doneToday = 1, overdue = 1), repository.observeToday().first())
+    }
+
     private suspend fun firstListId() = repository.lists.first().first().id
 
     private class FakeReminderScheduler : ReminderScheduler {

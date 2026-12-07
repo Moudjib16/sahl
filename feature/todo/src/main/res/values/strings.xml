@@ -87,4 +87,17 @@
     <string name="todo_color_plum">Plum</string>
     <string name="todo_color_sky">Sky</string>
     <string name="todo_color_slate">Slate</string>
+
+
+    <plurals name="todo_dashboard_open">
+        <item quantity="one">%d to do</item>
+        <item quantity="other">%d to do</item>
+    </plurals>
+    <plurals name="todo_dashboard_overdue">
+        <item quantity="one">%d overdue</item>
+        <item quantity="other">%d overdue</item>
+    </plurals>
+    <string name="todo_dashboard_all_done">All done for today</string>
+    <string name="todo_dashboard_progress">%1$d of %2$d tasks due today done</string>
+    <string name="todo_dashboard_more">+%1$d</string>
 </resources>
