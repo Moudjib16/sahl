@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.serialization)
     id("sahl.android.compose")
+    id("sahl.hilt")
 }
 
 android {
@@ -37,10 +39,17 @@ android {
 
 dependencies {
     implementation(project(":core:ui"))
+    implementation(project(":core:datastore"))
+    implementation(project(":core:feature-api"))
+    implementation(project(":feature:todo"))
+    implementation(project(":feature:budget"))
+
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.espresso.core)

@@ -1,8 +1,10 @@
 package io.github.moudjib16.sahl.feature.budget
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -34,7 +36,7 @@ class BudgetFeature @Inject constructor() : AppFeature {
 
     @Composable
     override fun DashboardCard(onOpen: () -> Unit) {
-        SummaryCard(title = stringResource(title), onClick = onOpen) {
+        SummaryCard(title = stringResource(title), onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
             MoneyText(amountMinor = 0, currencyCode = "DZD", style = MaterialTheme.typography.headlineSmall)
             Text(
                 text = stringResource(R.string.budget_dashboard_spent),
