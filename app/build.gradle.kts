@@ -41,6 +41,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:datastore"))
     implementation(project(":core:feature-api"))
+    implementation(project(":core:notifications"))
     implementation(project(":feature:todo"))
     implementation(project(":feature:budget"))
 
