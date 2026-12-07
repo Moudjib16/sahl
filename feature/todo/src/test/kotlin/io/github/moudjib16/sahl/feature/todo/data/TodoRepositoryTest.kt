@@ -2,7 +2,6 @@ package io.github.moudjib16.sahl.feature.todo.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import io.github.moudjib16.sahl.feature.todo.reminders.ReminderScheduler
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -122,16 +121,4 @@ class TodoRepositoryTest {
     }
 
     private suspend fun firstListId() = repository.lists.first().first().id
-
-    private class FakeReminderScheduler : ReminderScheduler {
-        val scheduled = mutableMapOf<Long, Instant>()
-
-        override fun schedule(taskId: Long, at: Instant) {
-            scheduled[taskId] = at
-        }
-
-        override fun cancel(taskId: Long) {
-            scheduled.remove(taskId)
-        }
-    }
 }
