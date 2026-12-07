@@ -12,6 +12,7 @@ import androidx.navigation.compose.composable
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SummaryCard
 import io.github.moudjib16.sahl.core.ui.SahlIcons
+import io.github.moudjib16.sahl.feature.todo.ui.ManageListsScreen
 import io.github.moudjib16.sahl.feature.todo.ui.TaskEditScreen
 import io.github.moudjib16.sahl.feature.todo.ui.TaskListScreen
 import kotlinx.serialization.Serializable
@@ -23,6 +24,9 @@ data object TodoRoute
 /** [taskId] 0 creates a task; [listId] preselects its list. */
 @Serializable
 data class TaskEditRoute(val taskId: Long = 0, val listId: Long? = null)
+
+@Serializable
+data object ManageListsRoute
 
 class TodoFeature @Inject constructor() : AppFeature {
     override val id = "todo"
@@ -36,10 +40,14 @@ class TodoFeature @Inject constructor() : AppFeature {
             TaskListScreen(
                 onAddTask = { listId -> navController.navigate(TaskEditRoute(listId = listId)) },
                 onOpenTask = { taskId -> navController.navigate(TaskEditRoute(taskId = taskId)) },
+                onManageLists = { navController.navigate(ManageListsRoute) },
             )
         }
         composable<TaskEditRoute> {
             TaskEditScreen(onBack = { navController.popBackStack() })
+        }
+        composable<ManageListsRoute> {
+            ManageListsScreen(onBack = { navController.popBackStack() })
         }
     }
 

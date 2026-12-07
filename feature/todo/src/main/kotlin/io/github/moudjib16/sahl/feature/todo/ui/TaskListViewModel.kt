@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -47,7 +48,10 @@ class TaskListViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val filter = savedStateHandle.getStateFlow(KEY_FILTER, TaskFilter.TODAY)
-    private val listId = savedStateHandle.getStateFlow<Long?>(KEY_LIST, null)
+    // A selected list that has since been deleted falls back to all lists.
+    private val listId = combine(savedStateHandle.getStateFlow<Long?>(KEY_LIST, null), repository.lists) { id, lists ->
+        id?.takeIf { lists.any { it.id == id } }
+    }.distinctUntilChanged()
 
     // Compose state rather than a flow: the search field reads it back synchronously,
     // which keeps the cursor from jumping while typing.

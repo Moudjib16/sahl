@@ -67,4 +67,23 @@
     <string name="todo_pick_time">Pick a time</string>
     <string name="todo_ok">OK</string>
     <string name="todo_cancel">Cancel</string>
+
+
+    <string name="todo_manage_lists">Manage lists</string>
+    <string name="todo_lists_title">Lists</string>
+    <string name="todo_back">Back</string>
+    <string name="todo_new_list">New list</string>
+    <string name="todo_edit_list">Edit list</string>
+    <string name="todo_list_name">Name</string>
+    <string name="todo_delete_list">Delete %1$s</string>
+    <string name="todo_delete_list_title">Delete “%1$s”?</string>
+    <string name="todo_delete_list_message">Its tasks will be deleted too.</string>
+    <string name="todo_color_teal">Teal</string>
+    <string name="todo_color_saffron">Saffron</string>
+    <string name="todo_color_brick">Brick</string>
+    <string name="todo_color_indigo">Indigo</string>
+    <string name="todo_color_olive">Olive</string>
+    <string name="todo_color_plum">Plum</string>
+    <string name="todo_color_sky">Sky</string>
+    <string name="todo_color_slate">Slate</string>
 </resources>

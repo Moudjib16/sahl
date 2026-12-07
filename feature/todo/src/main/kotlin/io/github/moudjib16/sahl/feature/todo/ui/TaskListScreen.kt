@@ -22,6 +22,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -80,6 +81,7 @@ import java.time.Instant
 internal fun TaskListScreen(
     onAddTask: (listId: Long?) -> Unit,
     onOpenTask: (taskId: Long) -> Unit,
+    onManageLists: () -> Unit,
     viewModel: TaskListViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -115,6 +117,7 @@ internal fun TaskListScreen(
         onDelete = viewModel::delete,
         onAddTask = { onAddTask(uiState.selectedListId) },
         onTaskClick = { onOpenTask(it.id) },
+        onManageLists = onManageLists,
     )
 }
 
@@ -131,6 +134,7 @@ internal fun TaskListContent(
     onDelete: (Task) -> Unit,
     onAddTask: () -> Unit,
     onTaskClick: (Task) -> Unit,
+    onManageLists: () -> Unit,
 ) {
     var searching by rememberSaveable { mutableStateOf(query.isNotEmpty()) }
 
@@ -141,7 +145,7 @@ internal fun TaskListContent(
                     if (searching) {
                         SearchField(query, onQueryChange)
                     } else {
-                        ListPicker(uiState.lists, uiState.selectedListId, onListSelect)
+                        ListPicker(uiState.lists, uiState.selectedListId, onListSelect, onManageLists)
                     }
                 },
                 actions = {
@@ -198,7 +202,12 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-private fun ListPicker(lists: List<TaskList>, selectedListId: Long?, onListSelect: (Long?) -> Unit) {
+private fun ListPicker(
+    lists: List<TaskList>,
+    selectedListId: Long?,
+    onListSelect: (Long?) -> Unit,
+    onManageLists: () -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
     val selected = lists.firstOrNull { it.id == selectedListId }
     Box {
@@ -226,6 +235,12 @@ private fun ListPicker(lists: List<TaskList>, selectedListId: Long?, onListSelec
                     onClick = { onListSelect(list.id); expanded = false },
                 )
             }
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.todo_manage_lists)) },
+                leadingIcon = { Icon(SahlIcons.Edit, contentDescription = null) },
+                onClick = { onManageLists(); expanded = false },
+            )
         }
     }
 }
@@ -452,6 +467,7 @@ private fun TaskListContentPreview() {
             onDelete = {},
             onAddTask = {},
             onTaskClick = {},
+            onManageLists = {},
         )
     }
 }
