@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,6 +67,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
+import io.github.moudjib16.sahl.core.ui.StarCheckbox
 import io.github.moudjib16.sahl.feature.todo.R
 import io.github.moudjib16.sahl.feature.todo.data.Priority
 import io.github.moudjib16.sahl.feature.todo.data.Task
@@ -366,7 +366,7 @@ private fun TaskRow(task: Task, listColor: Color?, onDoneChange: (Boolean) -> Un
     val colors = MaterialTheme.colorScheme
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
-        leadingContent = { Checkbox(checked = task.isDone, onCheckedChange = onDoneChange) },
+        leadingContent = { StarCheckbox(checked = task.isDone, onCheckedChange = onDoneChange) },
         headlineContent = {
             Text(
                 text = task.title,
