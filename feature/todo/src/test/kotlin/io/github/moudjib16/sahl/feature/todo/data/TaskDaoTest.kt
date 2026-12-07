@@ -2,6 +2,7 @@ package io.github.moudjib16.sahl.feature.todo.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import io.github.moudjib16.sahl.core.ui.SwatchColors
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -84,7 +85,7 @@ class TaskDaoTest {
 
     @Test
     fun deletingAListDeletesItsTasks() = runTest {
-        val listId = listDao.insert(TaskList(name = "Work", color = ListColors[1], icon = "list", position = 1))
+        val listId = listDao.insert(TaskList(name = "Work", color = SwatchColors[1], icon = "list", position = 1))
         insert("Report", listId = listId)
         insert("Groceries")
 

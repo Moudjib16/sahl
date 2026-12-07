@@ -79,14 +79,6 @@
     <string name="todo_delete_list">Delete %1$s</string>
     <string name="todo_delete_list_title">Delete “%1$s”?</string>
     <string name="todo_delete_list_message">Its tasks will be deleted too.</string>
-    <string name="todo_color_teal">Teal</string>
-    <string name="todo_color_saffron">Saffron</string>
-    <string name="todo_color_brick">Brick</string>
-    <string name="todo_color_indigo">Indigo</string>
-    <string name="todo_color_olive">Olive</string>
-    <string name="todo_color_plum">Plum</string>
-    <string name="todo_color_sky">Sky</string>
-    <string name="todo_color_slate">Slate</string>
 
 
     <plurals name="todo_dashboard_open">
