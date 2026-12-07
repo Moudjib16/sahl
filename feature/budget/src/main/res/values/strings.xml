@@ -14,6 +14,18 @@
     <string name="budget_empty_stats_title">Nothing to chart yet</string>
     <string name="budget_empty_stats_message">Charts appear once this month has some transactions.</string>
 
+    <string name="budget_empty_filtered_title">No matching transactions</string>
+    <string name="budget_empty_filtered_message">Nothing this month matches that account and category.</string>
+    <string name="budget_income">Income</string>
+    <string name="budget_spent">Spent</string>
+    <string name="budget_all_accounts">All accounts</string>
+    <string name="budget_all_categories">All categories</string>
+    <string name="budget_today">Today</string>
+    <string name="budget_yesterday">Yesterday</string>
+    <string name="budget_delete">Delete</string>
+    <string name="budget_transaction_deleted">Transaction deleted</string>
+    <string name="budget_undo">Undo</string>
+
     <string name="budget_default_account">Cash</string>
     <string name="budget_category_food">Food</string>
     <string name="budget_category_transport">Transport</string>
