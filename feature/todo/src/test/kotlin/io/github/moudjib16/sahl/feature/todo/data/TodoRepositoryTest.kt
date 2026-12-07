@@ -1,0 +1,78 @@
+package io.github.moudjib16.sahl.feature.todo.data
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+
+@RunWith(RobolectricTestRunner::class)
+class TodoRepositoryTest {
+    private lateinit var database: TodoDatabase
+    private lateinit var repository: TodoRepository
+
+    // 23:30 on 7 December in Algiers (UTC+1) is still 22:30 UTC.
+    private val clock = Clock.fixed(Instant.parse("2026-12-07T22:30:00Z"), ZoneId.of("Africa/Algiers"))
+
+    @Before
+    fun setUp() {
+        database = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), TodoDatabase::class.java)
+            .addCallback(SeedDefaultList("Personal"))
+            .allowMainThreadQueries()
+            .build()
+        repository = TodoRepository(database.taskDao(), database.taskListDao(), clock)
+    }
+
+    @After
+    fun tearDown() = database.close()
+
+    private suspend fun add(title: String, dueAt: String) = repository.saveTask(
+        Task(listId = repository.lists.first().first().id, title = title, dueAt = Instant.parse(dueAt), createdAt = clock.instant()),
+    )
+
+    private suspend fun titles(filter: TaskFilter) = repository.observeTasks(filter, null, "").first().map { it.title }
+
+    @Test
+    fun todayFollowsTheLocalCalendarDay() = runTest {
+        add("local morning", "2026-12-06T23:30:00Z") // 00:30 on the 7th in Algiers
+        add("local late night", "2026-12-07T22:45:00Z") // 23:45 on the 7th in Algiers
+        add("local tomorrow", "2026-12-07T23:15:00Z") // 00:15 on the 8th in Algiers
+
+        assertEquals(listOf("local morning", "local late night"), titles(TaskFilter.TODAY))
+        assertEquals(listOf("local tomorrow"), titles(TaskFilter.UPCOMING))
+        assertEquals(listOf("local morning"), titles(TaskFilter.OVERDUE))
+    }
+
+    @Test
+    fun completingStampsAndUndoClearsCompletionTime() = runTest {
+        val id = add("pay rent", "2026-12-07T12:00:00Z")
+        val task = repository.getTask(id)!!
+
+        repository.setDone(task, true)
+        assertNotNull(repository.getTask(id)!!.completedAt)
+        assertEquals(listOf("pay rent"), titles(TaskFilter.COMPLETED))
+
+        repository.setDone(task, false)
+        assertNull(repository.getTask(id)!!.completedAt)
+    }
+
+    @Test
+    fun deletedTaskCanBeRestored() = runTest {
+        val task = repository.getTask(add("call mom", "2026-12-07T18:00:00Z"))!!
+
+        repository.deleteTask(task)
+        repository.restoreTask(task)
+
+        assertEquals(task, repository.getTask(task.id))
+    }
+}
