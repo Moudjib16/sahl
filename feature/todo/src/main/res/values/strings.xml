@@ -1,6 +1,103 @@
 <resources>
     <string name="todo_title">Tasks</string>
+    <string name="todo_default_list">Personal</string>
     <string name="todo_dashboard_nothing_due">Nothing due today</string>
-    <string name="todo_empty_title">No tasks yet</string>
-    <string name="todo_empty_message">Your lists and reminders will show up here.</string>
+
+    <string name="todo_all_lists">All lists</string>
+    <string name="todo_choose_list">Choose a list</string>
+    <string name="todo_search">Search</string>
+    <string name="todo_search_hint">Search tasks</string>
+    <string name="todo_close_search">Close search</string>
+
+    <string name="todo_filter_today">Today</string>
+    <string name="todo_filter_upcoming">Upcoming</string>
+    <string name="todo_filter_overdue">Overdue</string>
+    <string name="todo_filter_completed">Completed</string>
+    <string name="todo_filter_all">All</string>
+
+    <string name="todo_task_completed">Task completed</string>
+    <string name="todo_task_deleted">Task deleted</string>
+    <string name="todo_undo">Undo</string>
+    <string name="todo_delete">Delete</string>
+    <string name="todo_complete">Complete</string>
+
+    <string name="todo_due_today">Today</string>
+    <string name="todo_due_tomorrow">Tomorrow</string>
+    <string name="todo_due_yesterday">Yesterday</string>
+    <string name="todo_due_with_time">%1$s, %2$s</string>
+    <string name="todo_has_reminder">Reminder set</string>
+    <string name="todo_priority_low">Low priority</string>
+    <string name="todo_priority_medium">Medium priority</string>
+    <string name="todo_priority_high">High priority</string>
+
+    <string name="todo_empty_today_title">Nothing due today</string>
+    <string name="todo_empty_today_message">Tasks due today will show up here.</string>
+    <string name="todo_empty_upcoming_title">Nothing planned ahead</string>
+    <string name="todo_empty_upcoming_message">Tasks due after today will show up here.</string>
+    <string name="todo_empty_overdue_title">You\'re all caught up</string>
+    <string name="todo_empty_overdue_message">Nothing is past its due date.</string>
+    <string name="todo_empty_completed_title">No finished tasks yet</string>
+    <string name="todo_empty_completed_message">Tasks you complete will show up here.</string>
+    <string name="todo_empty_all_title">No tasks yet</string>
+    <string name="todo_empty_all_message">Tap + to add your first task.</string>
+    <string name="todo_empty_search_title">No matches</string>
+    <string name="todo_empty_search_message">No tasks contain “%1$s”.</string>
+
+
+    <string name="todo_add_task">Add task</string>
+    <string name="todo_new_task">New task</string>
+    <string name="todo_edit_task">Edit task</string>
+    <string name="todo_close">Close</string>
+    <string name="todo_save">Save</string>
+    <string name="todo_title_hint">What needs doing?</string>
+    <string name="todo_notes_hint">Notes</string>
+    <string name="todo_due">Due</string>
+    <string name="todo_add_date">Add date</string>
+    <string name="todo_add_time">Add time</string>
+    <string name="todo_remove_due">Remove due date</string>
+    <string name="todo_priority">Priority</string>
+    <string name="todo_priority_option_none">None</string>
+    <string name="todo_priority_option_low">Low</string>
+    <string name="todo_priority_option_medium">Medium</string>
+    <string name="todo_priority_option_high">High</string>
+    <string name="todo_list">List</string>
+    <string name="todo_reminder">Reminder</string>
+    <string name="todo_add_reminder">Add reminder</string>
+    <string name="todo_remove_reminder">Remove reminder</string>
+    <string name="todo_notifications_off">Notifications are off for Sahl, so this reminder won\'t appear. You can turn them on in system settings.</string>
+    <string name="todo_pick_time">Pick a time</string>
+    <string name="todo_ok">OK</string>
+    <string name="todo_cancel">Cancel</string>
+
+
+    <string name="todo_manage_lists">Manage lists</string>
+    <string name="todo_lists_title">Lists</string>
+    <string name="todo_back">Back</string>
+    <string name="todo_new_list">New list</string>
+    <string name="todo_edit_list">Edit list</string>
+    <string name="todo_list_name">Name</string>
+    <string name="todo_delete_list">Delete %1$s</string>
+    <string name="todo_delete_list_title">Delete “%1$s”?</string>
+    <string name="todo_delete_list_message">Its tasks will be deleted too.</string>
+    <string name="todo_color_teal">Teal</string>
+    <string name="todo_color_saffron">Saffron</string>
+    <string name="todo_color_brick">Brick</string>
+    <string name="todo_color_indigo">Indigo</string>
+    <string name="todo_color_olive">Olive</string>
+    <string name="todo_color_plum">Plum</string>
+    <string name="todo_color_sky">Sky</string>
+    <string name="todo_color_slate">Slate</string>
+
+
+    <plurals name="todo_dashboard_open">
+        <item quantity="one">%d to do</item>
+        <item quantity="other">%d to do</item>
+    </plurals>
+    <plurals name="todo_dashboard_overdue">
+        <item quantity="one">%d overdue</item>
+        <item quantity="other">%d overdue</item>
+    </plurals>
+    <string name="todo_dashboard_all_done">All done for today</string>
+    <string name="todo_dashboard_progress">%1$d of %2$d tasks due today done</string>
+    <string name="todo_dashboard_more">+%1$d</string>
 </resources>

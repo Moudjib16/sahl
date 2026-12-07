@@ -1,0 +1,4 @@
+<resources>
+    <string name="channel_task_reminders">Task reminders</string>
+    <string name="channel_task_reminders_description">Alerts at the reminder time you set on a task</string>
+</resources>
