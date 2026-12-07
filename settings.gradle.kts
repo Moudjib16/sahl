@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -24,3 +25,9 @@ dependencyResolutionManagement {
 
 rootProject.name = "Sahl"
 include(":app")
+include(":core:common")
+include(":core:feature-api")
+include(":core:datastore")
+include(":core:ui")
+include(":feature:todo")
+include(":feature:budget")
