@@ -19,5 +19,7 @@ interface BackupContributor {
 /** The JSON settings every backup is written and read with; unknown keys from newer versions are skipped. */
 val BackupJson = Json {
     ignoreUnknownKeys = true
+    // Every field is written, so a default changing in a later version never alters an old backup.
+    encodeDefaults = true
     prettyPrint = true
 }
