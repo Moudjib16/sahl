@@ -37,6 +37,18 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun getById(id: Long): Task?
 
+    @Query("SELECT * FROM tasks")
+    suspend fun getAll(): List<Task>
+
+    @Query("SELECT id FROM tasks")
+    suspend fun allIds(): List<Long>
+
+    @Insert
+    suspend fun insertAll(tasks: List<Task>)
+
+    @Query("DELETE FROM tasks")
+    suspend fun deleteAll()
+
     @Query("SELECT * FROM tasks WHERE isDone = 0 AND reminderAt > :after")
     suspend fun pendingReminders(after: Long): List<Task>
 
