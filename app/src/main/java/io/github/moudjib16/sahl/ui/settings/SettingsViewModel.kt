@@ -29,6 +29,7 @@ data class SettingsUiState(
     val dynamicColor: Boolean = false,
     val currencyCode: String = "DZD",
     val hiddenFeatures: Set<String> = emptySet(),
+    val appLockEnabled: Boolean = false,
 )
 
 enum class BackupMessage { EXPORTED, EXPORT_FAILED, RESTORED, RESTORE_FAILED, NOT_A_BACKUP, NEWER_VERSION }
@@ -44,6 +45,7 @@ class SettingsViewModel @Inject constructor(
         preferences.dynamicColor,
         preferences.currencyCode,
         preferences.hiddenFeatures,
+        preferences.appLockEnabled,
         ::SettingsUiState,
     ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -55,6 +57,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setCurrencyCode(code: String) {
         viewModelScope.launch { preferences.setCurrencyCode(code) }
+    }
+
+    fun setAppLockEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferences.setAppLockEnabled(enabled) }
     }
 
     fun setFeatureVisible(featureId: String, visible: Boolean) {

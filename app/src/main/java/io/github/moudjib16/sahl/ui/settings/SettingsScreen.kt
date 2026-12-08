@@ -1,6 +1,7 @@
 package io.github.moudjib16.sahl.ui.settings
 
 import android.os.Build
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -44,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.R
@@ -51,6 +53,8 @@ import io.github.moudjib16.sahl.backup.PreparedRestore
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.ConfirmDialog
+import io.github.moudjib16.sahl.security.authenticate
+import io.github.moudjib16.sahl.security.canUseAppLock
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -62,6 +66,9 @@ internal fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val activity = LocalActivity.current as FragmentActivity
+    val appLockAvailable = remember { canUseAppLock(context) }
+    val lockPromptTitle = stringResource(R.string.lock_prompt_title)
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri?.let(viewModel::exportTo)
     }
@@ -83,6 +90,11 @@ internal fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         onDynamicColorChange = viewModel::setDynamicColor,
         onCurrencyChange = viewModel::setCurrencyCode,
         onFeatureVisibleChange = viewModel::setFeatureVisible,
+        appLockAvailable = appLockAvailable,
+        onAppLockChange = { enabled ->
+            // Turning the lock on first proves the user can open it, so nobody locks themselves out.
+            if (enabled) activity.authenticate(lockPromptTitle) { viewModel.setAppLockEnabled(true) } else viewModel.setAppLockEnabled(false)
+        },
         onExport = { exportLauncher.launch("sahl-backup-${LocalDate.now()}.json") },
         onRestore = { restoreLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
     )
@@ -102,6 +114,8 @@ internal fun SettingsContent(
     onDynamicColorChange: (Boolean) -> Unit,
     onCurrencyChange: (String) -> Unit,
     onFeatureVisibleChange: (featureId: String, visible: Boolean) -> Unit,
+    appLockAvailable: Boolean,
+    onAppLockChange: (Boolean) -> Unit,
     onExport: () -> Unit,
     onRestore: () -> Unit,
 ) {
@@ -157,6 +171,15 @@ internal fun SettingsContent(
                 )
             }
 
+            SectionTitle(stringResource(R.string.settings_privacy))
+            SwitchRow(
+                title = stringResource(R.string.settings_app_lock),
+                summary = stringResource(if (appLockAvailable) R.string.settings_app_lock_summary else R.string.settings_app_lock_unavailable),
+                checked = uiState.appLockEnabled,
+                onCheckedChange = onAppLockChange,
+                enabled = appLockAvailable || uiState.appLockEnabled,
+            )
+
             SectionTitle(stringResource(R.string.settings_money))
             ListItem(
                 modifier = Modifier
@@ -194,15 +217,16 @@ private fun SwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     icon: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
 ) {
     ListItem(
         modifier = Modifier
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(horizontal = 4.dp),
         leadingContent = icon,
         headlineContent = { Text(title) },
         supportingContent = { Text(summary) },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+        trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
     )
 }
 
