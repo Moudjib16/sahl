@@ -5,15 +5,14 @@ import io.github.moudjib16.sahl.feature.budget.data.BudgetLine
 enum class BudgetStatus { NO_LIMIT, ON_TRACK, NEAR_LIMIT, OVER_LIMIT }
 
 /** Above 80% of the limit is near it, above 100% is over; whole-number math, so no rounding at the edges. */
-val BudgetLine.status: BudgetStatus
-    get() {
-        val limit = limitMinor ?: return BudgetStatus.NO_LIMIT
-        return when {
-            spentMinor > limit -> BudgetStatus.OVER_LIMIT
-            spentMinor * 5 > limit * 4 -> BudgetStatus.NEAR_LIMIT
-            else -> BudgetStatus.ON_TRACK
-        }
-    }
+internal fun budgetStatus(spentMinor: Long, limitMinor: Long?): BudgetStatus = when {
+    limitMinor == null -> BudgetStatus.NO_LIMIT
+    spentMinor > limitMinor -> BudgetStatus.OVER_LIMIT
+    spentMinor * 5 > limitMinor * 4 -> BudgetStatus.NEAR_LIMIT
+    else -> BudgetStatus.ON_TRACK
+}
+
+val BudgetLine.status: BudgetStatus get() = budgetStatus(spentMinor, limitMinor)
 
 data class BudgetsUiState(
     val lines: List<BudgetLine> = emptyList(),
@@ -28,6 +27,12 @@ data class BudgetsUiState(
     val leftMinor: Long get() = totalLimitMinor - limited.sumOf { it.spentMinor }
 
     val hasLimits: Boolean get() = limited.isNotEmpty()
+
+    /** All of the month's expenses, whether or not their category has a limit. */
+    val spentMinor: Long get() = lines.sumOf { it.spentMinor }
+
+    /** The month as a whole against the sum of its limits. */
+    val totalStatus: BudgetStatus get() = budgetStatus(limited.sumOf { it.spentMinor }, totalLimitMinor.takeIf { hasLimits })
 }
 
 /** Categories with a limit first, most used first so the ones running out lead; then the rest by spending. */

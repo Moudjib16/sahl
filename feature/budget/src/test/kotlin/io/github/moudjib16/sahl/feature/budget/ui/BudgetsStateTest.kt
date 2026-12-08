@@ -25,6 +25,13 @@ class BudgetsStateTest {
 
         assertEquals(70_000L, state.totalLimitMinor)
         assertEquals(2_500L, state.leftMinor)
+        assertEquals(77_499L, state.spentMinor)
+        assertEquals(BudgetStatus.NEAR_LIMIT, state.totalStatus)
+    }
+
+    @Test
+    fun aMonthWithoutLimitsHasNoStatus() {
+        assertEquals(BudgetStatus.NO_LIMIT, BudgetsUiState(listOf(line("other", null, 9_999))).totalStatus)
     }
 
     @Test

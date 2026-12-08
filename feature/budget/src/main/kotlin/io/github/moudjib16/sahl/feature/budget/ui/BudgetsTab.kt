@@ -145,7 +145,7 @@ private fun LimitProgress(line: BudgetLine, limit: Long) {
 }
 
 @Composable
-private fun statusColor(status: BudgetStatus): Color = when (status) {
+internal fun statusColor(status: BudgetStatus): Color = when (status) {
     BudgetStatus.OVER_LIMIT -> MaterialTheme.colorScheme.error
     BudgetStatus.NEAR_LIMIT -> MaterialTheme.colorScheme.tertiary
     BudgetStatus.ON_TRACK, BudgetStatus.NO_LIMIT -> MaterialTheme.colorScheme.primary

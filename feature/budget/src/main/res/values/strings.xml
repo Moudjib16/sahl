@@ -1,6 +1,9 @@
 <resources>
     <string name="budget_title">Budget</string>
     <string name="budget_dashboard_spent">spent this month</string>
+    <string name="budget_dashboard_left">left this month</string>
+    <string name="budget_dashboard_over">over budget this month</string>
+    <string name="budget_dashboard_spent_total">%1$s spent in all</string>
 
     <string name="budget_tab_transactions">Transactions</string>
     <string name="budget_tab_budgets">Budgets</string>

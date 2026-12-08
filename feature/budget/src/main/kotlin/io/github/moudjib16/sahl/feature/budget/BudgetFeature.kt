@@ -1,19 +1,14 @@
 package io.github.moudjib16.sahl.feature.budget
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
-import io.github.moudjib16.sahl.core.ui.MoneyText
-import io.github.moudjib16.sahl.core.ui.SummaryCard
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.feature.budget.ui.AccountsScreen
+import io.github.moudjib16.sahl.feature.budget.ui.BudgetDashboardCard
 import io.github.moudjib16.sahl.feature.budget.ui.BudgetScreen
 import io.github.moudjib16.sahl.feature.budget.ui.CategoriesScreen
 import io.github.moudjib16.sahl.feature.budget.ui.TransactionEditScreen
@@ -61,14 +56,5 @@ class BudgetFeature @Inject constructor() : AppFeature {
     }
 
     @Composable
-    override fun DashboardCard(onOpen: () -> Unit) {
-        SummaryCard(title = stringResource(title), onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-            MoneyText(amountMinor = 0, currencyCode = "DZD", style = MaterialTheme.typography.headlineSmall)
-            Text(
-                text = stringResource(R.string.budget_dashboard_spent),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    override fun DashboardCard(onOpen: () -> Unit) = BudgetDashboardCard(stringResource(title), onOpen)
 }
