@@ -68,6 +68,7 @@ internal fun BudgetScreen(
 ) {
     val month by viewModel.month.collectAsStateWithLifecycle()
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+    val budgets by viewModel.budgets.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val deletedMessage = stringResource(R.string.budget_transaction_deleted)
     val undoLabel = stringResource(R.string.budget_undo)
@@ -87,11 +88,13 @@ internal fun BudgetScreen(
     BudgetContent(
         month = month,
         transactions = transactions,
+        budgets = budgets,
         snackbarHostState = snackbarHostState,
         onMonthChange = viewModel::showMonth,
         onAccountFilter = viewModel::filterByAccount,
         onCategoryFilter = viewModel::filterByCategory,
         onDeleteTransaction = viewModel::delete,
+        onSetLimit = viewModel::setLimit,
         onAddTransaction = onAddTransaction,
         onOpenTransaction = { onOpenTransaction(it.id) },
         onOpenAccounts = onOpenAccounts,
@@ -104,11 +107,13 @@ internal fun BudgetScreen(
 internal fun BudgetContent(
     month: YearMonth,
     transactions: TransactionsUiState,
+    budgets: BudgetsUiState,
     snackbarHostState: SnackbarHostState,
     onMonthChange: (YearMonth) -> Unit,
     onAccountFilter: (Long?) -> Unit,
     onCategoryFilter: (Long?) -> Unit,
     onDeleteTransaction: (Transaction) -> Unit,
+    onSetLimit: (categoryId: Long, limitMinor: Long?) -> Unit,
     onAddTransaction: () -> Unit,
     onOpenTransaction: (Transaction) -> Unit,
     onOpenAccounts: () -> Unit,
@@ -150,10 +155,10 @@ internal fun BudgetContent(
                 onOpen = onOpenTransaction,
                 contentPadding = padding,
             )
-            BudgetTab.BUDGETS -> EmptyState(
-                title = stringResource(R.string.budget_empty_budgets_title),
-                message = stringResource(R.string.budget_empty_budgets_message),
-                modifier = Modifier.padding(padding),
+            BudgetTab.BUDGETS -> BudgetsTab(
+                state = budgets,
+                onSetLimit = onSetLimit,
+                contentPadding = padding,
             )
             BudgetTab.STATS -> EmptyState(
                 title = stringResource(R.string.budget_empty_stats_title),
@@ -216,11 +221,13 @@ private fun BudgetContentPreview() {
                 categories = listOf(food, salary),
                 isLoading = false,
             ),
+            budgets = BudgetsUiState(isLoading = false),
             snackbarHostState = remember { SnackbarHostState() },
             onMonthChange = {},
             onAccountFilter = {},
             onCategoryFilter = {},
             onDeleteTransaction = {},
+            onSetLimit = { _, _ -> },
             onAddTransaction = {},
             onOpenTransaction = {},
             onOpenAccounts = {},

@@ -80,6 +80,16 @@
     <string name="budget_icon_phone">Phone</string>
     <string name="budget_icon_other">Shapes</string>
 
+    <string name="budget_left_this_month">Left this month</string>
+    <string name="budget_over_by">Over budget by</string>
+    <string name="budget_of_total">of %1$s budgeted</string>
+    <string name="budget_no_limit">No limit. Tap to set one.</string>
+    <string name="budget_left_of_limit">%1$s left of %2$s</string>
+    <string name="budget_over_limit">%1$s over a %2$s limit</string>
+    <string name="budget_limit_for">Limit for %1$s</string>
+    <string name="budget_monthly_limit">Monthly limit</string>
+    <string name="budget_remove_limit">Remove limit</string>
+
     <string name="budget_default_account">Cash</string>
     <string name="budget_category_food">Food</string>
     <string name="budget_category_transport">Transport</string>

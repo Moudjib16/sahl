@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 import java.time.YearMonth
 import javax.inject.Inject
 
-/** The Budget screen's state: the month every tab shows, and the Transactions tab's list and filters. */
+/** The Budget screen's state: the month every tab shows, and each tab's data for that month. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class BudgetViewModel @Inject constructor(
@@ -58,6 +58,13 @@ class BudgetViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionsUiState())
 
+    val budgets: StateFlow<BudgetsUiState> = combine(
+        month.flatMapLatest { repository.observeBudgetLines(it) },
+        preferences.currencyCode,
+    ) { lines, currencyCode ->
+        BudgetsUiState(lines.sortedForDisplay(), currencyCode, isLoading = false)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BudgetsUiState())
+
     private val _deleted = Channel<Transaction>(Channel.BUFFERED)
 
     /** Transactions just deleted, for the screen to offer Undo. */
@@ -80,6 +87,12 @@ class BudgetViewModel @Inject constructor(
             repository.deleteTransaction(transaction)
             _deleted.send(transaction)
         }
+    }
+
+    /** Sets the shown month's limit for a category; null removes it. */
+    fun setLimit(categoryId: Long, limitMinor: Long?) {
+        val month = month.value
+        viewModelScope.launch { repository.setBudget(categoryId, month, limitMinor) }
     }
 
     fun restore(transaction: Transaction) {
