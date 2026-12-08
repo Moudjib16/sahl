@@ -1,19 +1,13 @@
 package io.github.moudjib16.sahl.feature.todo.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,15 +29,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -52,8 +42,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.ui.ConfirmDialog
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
+import io.github.moudjib16.sahl.core.ui.SwatchColors
+import io.github.moudjib16.sahl.core.ui.SwatchPicker
 import io.github.moudjib16.sahl.feature.todo.R
-import io.github.moudjib16.sahl.feature.todo.data.ListColors
+
 import io.github.moudjib16.sahl.feature.todo.data.TaskList
 
 @Composable
@@ -147,7 +139,7 @@ internal fun ManageListsContent(
 @Composable
 private fun ListDialog(initial: TaskList?, onDismiss: () -> Unit, onSave: (name: String, color: Int) -> Unit) {
     var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
-    var color by rememberSaveable { mutableIntStateOf(initial?.color ?: ListColors.first()) }
+    var color by rememberSaveable { mutableIntStateOf(initial?.color ?: SwatchColors.first()) }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
@@ -166,16 +158,7 @@ private fun ListDialog(initial: TaskList?, onDismiss: () -> Unit, onSave: (name:
                         .fillMaxWidth()
                         .focusRequester(focusRequester),
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ListColors.forEachIndexed { index, swatch ->
-                        ColorSwatch(
-                            color = Color(swatch),
-                            name = stringResource(ListColorNames[index]),
-                            selected = swatch == color,
-                            onClick = { color = swatch },
-                        )
-                    }
-                }
+                SwatchPicker(selected = color, onSelect = { color = it })
             }
         },
         confirmButton = {
@@ -187,53 +170,15 @@ private fun ListDialog(initial: TaskList?, onDismiss: () -> Unit, onSave: (name:
     )
 }
 
-/** A diamond tile; the selected one gets an outline in the text color. */
-@Composable
-private fun ColorSwatch(color: Color, name: String, selected: Boolean, onClick: () -> Unit) {
-    val shape = CutCornerShape(50)
-    val ring = MaterialTheme.colorScheme.onSurface
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .semantics { contentDescription = name },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier
-                .size(36.dp)
-                .then(if (selected) Modifier.border(2.dp, ring, shape) else Modifier),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                Modifier
-                    .size(if (selected) 24.dp else 30.dp)
-                    .background(color, shape),
-            )
-        }
-    }
-}
-
-private val ListColorNames = listOf(
-    R.string.todo_color_teal,
-    R.string.todo_color_saffron,
-    R.string.todo_color_brick,
-    R.string.todo_color_indigo,
-    R.string.todo_color_olive,
-    R.string.todo_color_plum,
-    R.string.todo_color_sky,
-    R.string.todo_color_slate,
-)
-
 @Preview
 @Composable
 private fun ManageListsContentPreview() {
     SahlTheme {
         ManageListsContent(
             lists = listOf(
-                TaskList(id = 1, name = "Personal", color = ListColors[0], icon = "list", position = 0),
-                TaskList(id = 2, name = "Work", color = ListColors[1], icon = "list", position = 1),
-                TaskList(id = 3, name = "Groceries", color = ListColors[4], icon = "list", position = 2),
+                TaskList(id = 1, name = "Personal", color = SwatchColors[0], icon = "list", position = 0),
+                TaskList(id = 2, name = "Work", color = SwatchColors[1], icon = "list", position = 1),
+                TaskList(id = 3, name = "Groceries", color = SwatchColors[4], icon = "list", position = 2),
             ),
             onBack = {},
             onAdd = { _, _ -> },

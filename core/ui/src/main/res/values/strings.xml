@@ -1,3 +1,12 @@
 <resources>
     <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="swatch_teal">Teal</string>
+    <string name="swatch_saffron">Saffron</string>
+    <string name="swatch_brick">Brick</string>
+    <string name="swatch_indigo">Indigo</string>
+    <string name="swatch_olive">Olive</string>
+    <string name="swatch_plum">Plum</string>
+    <string name="swatch_sky">Sky</string>
+    <string name="swatch_slate">Slate</string>
 </resources>

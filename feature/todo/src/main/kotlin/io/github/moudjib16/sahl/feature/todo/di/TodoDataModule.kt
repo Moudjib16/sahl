@@ -14,7 +14,6 @@ import io.github.moudjib16.sahl.feature.todo.data.TaskListDao
 import io.github.moudjib16.sahl.feature.todo.data.TodoDatabase
 import io.github.moudjib16.sahl.feature.todo.reminders.ReminderScheduler
 import io.github.moudjib16.sahl.feature.todo.reminders.WorkManagerReminderScheduler
-import java.time.Clock
 import javax.inject.Singleton
 
 @Module
@@ -32,9 +31,6 @@ internal object TodoDataModule {
 
     @Provides
     fun provideTaskListDao(database: TodoDatabase): TaskListDao = database.taskListDao()
-
-    @Provides
-    fun provideClock(): Clock = Clock.systemDefaultZone()
 
     @Provides
     fun provideReminderScheduler(scheduler: WorkManagerReminderScheduler): ReminderScheduler = scheduler

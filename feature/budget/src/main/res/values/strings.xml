@@ -1,6 +1,115 @@
 <resources>
     <string name="budget_title">Budget</string>
     <string name="budget_dashboard_spent">spent this month</string>
-    <string name="budget_empty_title">No transactions yet</string>
-    <string name="budget_empty_message">Your accounts, spending and monthly budgets will show up here.</string>
+    <string name="budget_dashboard_left">left this month</string>
+    <string name="budget_dashboard_over">over budget this month</string>
+    <string name="budget_dashboard_spent_total">%1$s spent in all</string>
+
+    <string name="budget_tab_transactions">Transactions</string>
+    <string name="budget_tab_budgets">Budgets</string>
+    <string name="budget_tab_stats">Stats</string>
+    <string name="budget_previous_month">Previous month</string>
+    <string name="budget_next_month">Next month</string>
+    <string name="budget_empty_transactions_title">Nothing recorded in %1$s</string>
+    <string name="budget_empty_transactions_message">Income and expenses you add will show up here, grouped by day.</string>
+    <string name="budget_empty_budgets_title">No limits set</string>
+    <string name="budget_empty_budgets_message">Give a category a monthly limit to see how much of it is left.</string>
+    <string name="budget_empty_stats_title">Nothing to chart yet</string>
+    <string name="budget_empty_stats_message">Charts appear once this month has some transactions.</string>
+
+    <string name="budget_empty_filtered_title">No matching transactions</string>
+    <string name="budget_empty_filtered_message">Nothing this month matches that account and category.</string>
+    <string name="budget_income">Income</string>
+    <string name="budget_spent">Spent</string>
+    <string name="budget_all_accounts">All accounts</string>
+    <string name="budget_all_categories">All categories</string>
+    <string name="budget_today">Today</string>
+    <string name="budget_yesterday">Yesterday</string>
+    <string name="budget_delete">Delete</string>
+    <string name="budget_transaction_deleted">Transaction deleted</string>
+    <string name="budget_undo">Undo</string>
+
+    <string name="budget_add_transaction">Add transaction</string>
+    <string name="budget_new_transaction">New transaction</string>
+    <string name="budget_edit_transaction">Edit transaction</string>
+    <string name="budget_close">Close</string>
+    <string name="budget_save">Save</string>
+    <string name="budget_expense">Expense</string>
+    <string name="budget_category">Category</string>
+    <string name="budget_account">Account</string>
+    <string name="budget_date">Date</string>
+    <string name="budget_note">Note</string>
+    <string name="budget_amount_description">Amount, %1$s %2$s</string>
+    <string name="budget_keypad_separator">Decimal separator</string>
+    <string name="budget_keypad_backspace">Delete last digit</string>
+
+    <string name="budget_more_options">More options</string>
+    <string name="budget_back">Back</string>
+    <string name="budget_cancel">Cancel</string>
+    <string name="budget_accounts">Accounts</string>
+    <string name="budget_new_account">New account</string>
+    <string name="budget_edit_account">Edit account</string>
+    <string name="budget_account_name">Name</string>
+    <string name="budget_total_balance">Total balance</string>
+    <string name="budget_starting_balance">Starting balance</string>
+    <string name="budget_invalid_amount">Enter an amount like 1500 or 12.50</string>
+    <string name="budget_archived">Archived</string>
+    <string name="budget_archive">Archive</string>
+    <string name="budget_unarchive">Restore from archive</string>
+    <string name="budget_account_cash">Cash</string>
+    <string name="budget_account_bank">Bank</string>
+    <string name="budget_account_ccp">CCP</string>
+    <string name="budget_account_other">Other</string>
+
+    <string name="budget_categories">Categories</string>
+    <string name="budget_new_category">New category</string>
+    <string name="budget_edit_category">Edit category</string>
+    <string name="budget_category_name">Name</string>
+    <string name="budget_expenses">Expenses</string>
+    <string name="budget_icon_food">Fork and knife</string>
+    <string name="budget_icon_transport">Bus</string>
+    <string name="budget_icon_bills">Receipt</string>
+    <string name="budget_icon_home">Home</string>
+    <string name="budget_icon_health">Medical kit</string>
+    <string name="budget_icon_shopping">Shopping bag</string>
+    <string name="budget_icon_education">School</string>
+    <string name="budget_icon_leisure">Game controller</string>
+    <string name="budget_icon_salary">Money</string>
+    <string name="budget_icon_gift">Gift</string>
+    <string name="budget_icon_coffee">Coffee</string>
+    <string name="budget_icon_travel">Plane</string>
+    <string name="budget_icon_pets">Paw</string>
+    <string name="budget_icon_savings">Piggy bank</string>
+    <string name="budget_icon_phone">Phone</string>
+    <string name="budget_icon_other">Shapes</string>
+
+    <string name="budget_left_this_month">Left this month</string>
+    <string name="budget_over_by">Over budget by</string>
+    <string name="budget_of_total">of %1$s budgeted</string>
+    <string name="budget_no_limit">No limit. Tap to set one.</string>
+    <string name="budget_left_of_limit">%1$s left of %2$s</string>
+    <string name="budget_over_limit">%1$s over a %2$s limit</string>
+    <string name="budget_limit_for">Limit for %1$s</string>
+    <string name="budget_monthly_limit">Monthly limit</string>
+    <string name="budget_remove_limit">Remove limit</string>
+
+    <string name="budget_stats_by_category">Spending by category</string>
+    <string name="budget_stats_income_expenses">Income and expenses</string>
+    <string name="budget_stats_balance">Balance across accounts</string>
+    <string name="budget_stats_no_spending">No spending recorded this month.</string>
+    <string name="budget_stats_balance_description">Balance went from %1$s on %2$s to %3$s on %4$s</string>
+    <string name="budget_percent">%1$d%%</string>
+
+    <string name="budget_default_account">Cash</string>
+    <string name="budget_category_food">Food</string>
+    <string name="budget_category_transport">Transport</string>
+    <string name="budget_category_bills">Bills</string>
+    <string name="budget_category_rent">Rent</string>
+    <string name="budget_category_health">Health</string>
+    <string name="budget_category_shopping">Shopping</string>
+    <string name="budget_category_education">Education</string>
+    <string name="budget_category_leisure">Leisure</string>
+    <string name="budget_category_other">Other</string>
+    <string name="budget_category_salary">Salary</string>
+    <string name="budget_category_gift">Gift</string>
 </resources>
