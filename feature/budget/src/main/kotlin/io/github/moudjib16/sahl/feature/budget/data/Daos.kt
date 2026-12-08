@@ -32,6 +32,15 @@ interface AccountDao {
     )
     fun observeWithBalances(): Flow<List<AccountBalance>>
 
+    @Query("SELECT * FROM accounts")
+    suspend fun getAll(): List<Account>
+
+    @Insert
+    suspend fun insertAll(accounts: List<Account>)
+
+    @Query("DELETE FROM accounts")
+    suspend fun deleteAll()
+
     @Insert
     suspend fun insert(account: Account): Long
 
@@ -43,6 +52,15 @@ interface AccountDao {
 interface CategoryDao {
     @Query("SELECT * FROM categories ORDER BY archived, type, id")
     fun observeAll(): Flow<List<Category>>
+
+    @Query("SELECT * FROM categories")
+    suspend fun getAll(): List<Category>
+
+    @Insert
+    suspend fun insertAll(categories: List<Category>)
+
+    @Query("DELETE FROM categories")
+    suspend fun deleteAll()
 
     @Insert
     suspend fun insert(category: Category): Long
@@ -74,6 +92,15 @@ interface TransactionDao {
     )
     fun observeNetBefore(before: LocalDate): Flow<Long>
 
+    @Query("SELECT * FROM transactions")
+    suspend fun getAll(): List<Transaction>
+
+    @Insert
+    suspend fun insertAll(transactions: List<Transaction>)
+
+    @Query("DELETE FROM transactions")
+    suspend fun deleteAll()
+
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun getById(id: Long): Transaction?
 
@@ -95,6 +122,15 @@ interface BudgetDao {
     /** Replaces any limit already set for the same category and month. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(budget: Budget)
+
+    @Query("SELECT * FROM budgets")
+    suspend fun getAll(): List<Budget>
+
+    @Insert
+    suspend fun insertAll(budgets: List<Budget>)
+
+    @Query("DELETE FROM budgets")
+    suspend fun deleteAll()
 
     @Query("DELETE FROM budgets WHERE categoryId = :categoryId AND month = :month")
     suspend fun delete(categoryId: Long, month: YearMonth)
