@@ -14,8 +14,12 @@ object MoneyFormatter {
             minimumFractionDigits = digits
             maximumFractionDigits = digits
         }
+        // Locale data such as en-US glues an ISO code to the number ("DZD85.00"); symbols like "$" stay attached.
         return format.format(BigDecimal.valueOf(amountMinor, digits))
+            .replace(LetterNextToDigit, " ")
     }
+
+    private val LetterNextToDigit = Regex("""(?<=\p{L})(?=\p{Nd})|(?<=\p{Nd})(?=\p{L})""")
 
     /**
      * Reads a typed amount such as "1500", "12.5" or "12,50" into minor units, or null when it is

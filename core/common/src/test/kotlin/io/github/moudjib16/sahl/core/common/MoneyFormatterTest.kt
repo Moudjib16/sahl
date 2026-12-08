@@ -17,6 +17,13 @@ class MoneyFormatterTest {
     }
 
     @Test
+    fun separatesCurrencyCodeFromNumberWithANonBreakingSpace() {
+        assertEquals("DZD 85,000.00", MoneyFormatter.format(8_500_000, "DZD", Locale.US))
+        assertEquals("-DZD 0.05", MoneyFormatter.format(-5, "DZD", Locale.US))
+        assertEquals("$12.00", MoneyFormatter.format(1_200, "USD", Locale.US))
+    }
+
+    @Test
     fun respectsCurrenciesWithoutMinorUnits() {
         assertEquals("¥1,500", format(1_500, "JPY"))
     }
