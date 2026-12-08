@@ -39,6 +39,16 @@ class TaskFormTest {
     }
 
     @Test
+    fun aReminderInTheHourSkippedByTheClocksMovesToTheSameTimeAfterTheJump() {
+        val paris = ZoneId.of("Europe/Paris")
+        val form = TaskForm(title = "Water the plants", listId = 1, reminder = LocalDateTime.of(2026, 3, 29, 2, 30))
+
+        val task = form.toTask(null, paris, now)
+
+        assertEquals(Instant.parse("2026-03-29T01:30:00Z"), task.reminderAt) // 03:30 local, UTC+2
+    }
+
+    @Test
     fun editingKeepsIdCompletionAndCreationTime() {
         val original = Task(
             id = 7,
