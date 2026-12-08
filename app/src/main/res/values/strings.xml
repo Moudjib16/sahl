@@ -9,4 +9,19 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_amoled">AMOLED dark</string>
+
+    <string name="settings_backup">Backup</string>
+    <string name="settings_export">Export backup</string>
+    <string name="settings_export_summary">Save your tasks and budget to a file you choose.</string>
+    <string name="settings_restore">Restore from backup</string>
+    <string name="settings_restore_summary">Replace everything in the app with a backup file.</string>
+    <string name="settings_restore_confirm_title">Replace all data?</string>
+    <string name="settings_restore_confirm_message">Your current tasks, lists, accounts, transactions and budgets will be replaced with this backup from %1$s.</string>
+    <string name="settings_restore_confirm">Replace</string>
+    <string name="settings_exported">Backup saved</string>
+    <string name="settings_export_failed">Couldn\'t save the backup. Try another location.</string>
+    <string name="settings_restored">Backup restored</string>
+    <string name="settings_restore_failed">Couldn\'t restore that backup. Your data was not changed.</string>
+    <string name="settings_not_a_backup">That file isn\'t a Sahl backup.</string>
+    <string name="settings_newer_backup">That backup is from a newer version of Sahl. Update the app to restore it.</string>
 </resources>
