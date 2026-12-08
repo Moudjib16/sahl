@@ -31,7 +31,28 @@ class UserPreferencesRepositoryTest {
     }
 
     @Test
-    fun currencyDefaultsToAlgerianDinar() = runTest {
-        assertEquals("DZD", repository(backgroundScope).currencyCode.first())
+    fun currencyDefaultsToAlgerianDinarAndCanChange() = runTest {
+        val repository = repository(backgroundScope)
+        assertEquals("DZD", repository.currencyCode.first())
+        repository.setCurrencyCode("EUR")
+        assertEquals("EUR", repository.currencyCode.first())
+    }
+
+    @Test
+    fun dynamicColorIsOffUntilTurnedOn() = runTest {
+        val repository = repository(backgroundScope)
+        assertEquals(false, repository.dynamicColor.first())
+        repository.setDynamicColor(true)
+        assertEquals(true, repository.dynamicColor.first())
+    }
+
+    @Test
+    fun featuresCanBeHiddenAndShownAgain() = runTest {
+        val repository = repository(backgroundScope)
+        assertEquals(emptySet<String>(), repository.hiddenFeatures.first())
+        repository.setFeatureHidden("budget", true)
+        repository.setFeatureHidden("todo", true)
+        repository.setFeatureHidden("budget", false)
+        assertEquals(setOf("todo"), repository.hiddenFeatures.first())
     }
 }
