@@ -2,6 +2,7 @@ package io.github.moudjib16.sahl.feature.budget.data
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import java.time.Clock
 import java.time.LocalDate
 import java.time.YearMonth
@@ -58,8 +59,13 @@ class BudgetRepository @Inject constructor(
         return if (trimmed.id == 0L) categoryDao.insert(trimmed) else trimmed.id.also { categoryDao.update(trimmed) }
     }
 
+    /**
+     * A month from now on that has no limits yet starts with the previous ones. Past months are
+     * left as they were, so browsing history never changes their totals.
+     */
     fun observeBudgetLines(month: YearMonth): Flow<List<BudgetLine>> =
         combine(categories, budgetDao.observeForMonth(month), observeTransactions(month), ::budgetLines)
+            .onStart { if (month >= YearMonth.from(today())) budgetDao.copyLatestInto(month) }
 
     /** Sets a category's limit for [month]; a null or zero limit removes it. */
     suspend fun setBudget(categoryId: Long, month: YearMonth, limitMinor: Long?) {

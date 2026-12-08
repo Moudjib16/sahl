@@ -74,6 +74,28 @@ class BudgetRepositoryTest {
     }
 
     @Test
+    fun anEmptyMonthStartsWithTheLatestEarlierLimitsOfActiveCategories() = runTest {
+        repository.setBudget(categoryId("food"), YearMonth.of(2026, 9), 99_000)
+        repository.setBudget(categoryId("food"), YearMonth.of(2026, 10), 20_000)
+        repository.setBudget(categoryId("home"), YearMonth.of(2026, 10), 50_000)
+        val home = repository.categories.first().first { it.name == "home" }
+        repository.saveCategory(home.copy(archived = true))
+
+        assertEquals(20_000L, line("food").limitMinor)
+        assertEquals(false, repository.observeBudgetLines(december).first().any { it.category.name == "home" })
+    }
+
+    @Test
+    fun copyingLimitsLeavesSetMonthsAndPastMonthsAlone() = runTest {
+        val november = YearMonth.of(2026, 11)
+        repository.setBudget(categoryId("food"), YearMonth.of(2026, 10), 20_000)
+        repository.setBudget(categoryId("bills"), december, 7_000)
+
+        assertEquals(null, line("food").limitMinor)
+        assertEquals(null, repository.observeBudgetLines(november).first().single { it.category.name == "food" }.limitMinor)
+    }
+
+    @Test
     fun archivedCategoriesOnlyShowWhenTheyAffectTheMonth() = runTest {
         val all = repository.categories.first()
         val home = all.first { it.name == "home" }

@@ -134,4 +134,16 @@ interface BudgetDao {
 
     @Query("DELETE FROM budgets WHERE categoryId = :categoryId AND month = :month")
     suspend fun delete(categoryId: Long, month: YearMonth)
+
+    /** Copies the latest earlier month's limits for active categories into [month], unless it already has limits. */
+    @Query(
+        """
+        INSERT INTO budgets (categoryId, month, limitMinor)
+        SELECT b.categoryId, :month, b.limitMinor FROM budgets b
+        JOIN categories c ON c.id = b.categoryId AND c.archived = 0
+        WHERE b.month = (SELECT MAX(month) FROM budgets WHERE month < :month)
+        AND NOT EXISTS (SELECT 1 FROM budgets WHERE month = :month)
+        """,
+    )
+    suspend fun copyLatestInto(month: YearMonth)
 }
