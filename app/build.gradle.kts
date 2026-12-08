@@ -1,9 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.serialization)
     id("sahl.android.compose")
     id("sahl.hilt")
 }
+
+// Local builds read keystore.properties; CI passes the same values as environment variables.
+val keystoreProperties = Properties().apply {
+    providers.fileContents(rootProject.layout.projectDirectory.file("keystore.properties")).asText.orNull?.let { load(it.reader()) }
+}
+
+fun signingValue(name: String, environmentVariable: String): String? =
+    keystoreProperties.getProperty(name) ?: providers.environmentVariable(environmentVariable).orNull
 
 android {
     namespace = "io.github.moudjib16.sahl"
@@ -23,8 +33,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        val keystore = signingValue("storeFile", "SAHL_KEYSTORE_FILE")
+        // Without a keystore, such as in pull request CI, release builds stay unsigned instead of failing.
+        if (keystore != null) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = signingValue("storePassword", "SAHL_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "SAHL_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "SAHL_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
             }
