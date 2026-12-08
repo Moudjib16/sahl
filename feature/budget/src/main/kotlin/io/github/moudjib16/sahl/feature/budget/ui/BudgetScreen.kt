@@ -63,6 +63,7 @@ internal fun BudgetScreen(
     onAddTransaction: () -> Unit,
     onOpenTransaction: (transactionId: Long) -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenCategories: () -> Unit,
     viewModel: BudgetViewModel = hiltViewModel(),
 ) {
     val month by viewModel.month.collectAsStateWithLifecycle()
@@ -94,6 +95,7 @@ internal fun BudgetScreen(
         onAddTransaction = onAddTransaction,
         onOpenTransaction = { onOpenTransaction(it.id) },
         onOpenAccounts = onOpenAccounts,
+        onOpenCategories = onOpenCategories,
     )
 }
 
@@ -110,6 +112,7 @@ internal fun BudgetContent(
     onAddTransaction: () -> Unit,
     onOpenTransaction: (Transaction) -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenCategories: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(BudgetTab.TRANSACTIONS) }
     Scaffold(
@@ -123,7 +126,7 @@ internal fun BudgetContent(
             Column {
                 CenterAlignedTopAppBar(
                     title = { MonthPicker(month, onMonthChange) },
-                    actions = { BudgetMenu(onOpenAccounts) },
+                    actions = { BudgetMenu(onOpenAccounts, onOpenCategories) },
                 )
                 PrimaryTabRow(selectedTabIndex = tab.ordinal) {
                     BudgetTab.entries.forEach { entry ->
@@ -221,13 +224,14 @@ private fun BudgetContentPreview() {
             onAddTransaction = {},
             onOpenTransaction = {},
             onOpenAccounts = {},
+            onOpenCategories = {},
         )
     }
 }
 
-/** Less frequent destinations: managing accounts and, later, categories. */
+/** Less frequent destinations: managing accounts and categories. */
 @Composable
-private fun BudgetMenu(onOpenAccounts: () -> Unit) {
+private fun BudgetMenu(onOpenAccounts: () -> Unit, onOpenCategories: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
@@ -237,6 +241,10 @@ private fun BudgetMenu(onOpenAccounts: () -> Unit) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.budget_accounts)) },
                 onClick = { expanded = false; onOpenAccounts() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.budget_categories)) },
+                onClick = { expanded = false; onOpenCategories() },
             )
         }
     }

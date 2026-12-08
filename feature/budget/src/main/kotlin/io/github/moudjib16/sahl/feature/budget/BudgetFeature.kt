@@ -15,6 +15,7 @@ import io.github.moudjib16.sahl.core.ui.SummaryCard
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.feature.budget.ui.AccountsScreen
 import io.github.moudjib16.sahl.feature.budget.ui.BudgetScreen
+import io.github.moudjib16.sahl.feature.budget.ui.CategoriesScreen
 import io.github.moudjib16.sahl.feature.budget.ui.TransactionEditScreen
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
@@ -29,6 +30,9 @@ data class TransactionEditRoute(val transactionId: Long = 0)
 @Serializable
 data object AccountsRoute
 
+@Serializable
+data object CategoriesRoute
+
 class BudgetFeature @Inject constructor() : AppFeature {
     override val id = "budget"
     override val title = R.string.budget_title
@@ -42,7 +46,11 @@ class BudgetFeature @Inject constructor() : AppFeature {
                 onAddTransaction = { navController.navigate(TransactionEditRoute()) },
                 onOpenTransaction = { id -> navController.navigate(TransactionEditRoute(id)) },
                 onOpenAccounts = { navController.navigate(AccountsRoute) },
+                onOpenCategories = { navController.navigate(CategoriesRoute) },
             )
+        }
+        composable<CategoriesRoute> {
+            CategoriesScreen(onBack = { navController.popBackStack() })
         }
         composable<AccountsRoute> {
             AccountsScreen(onBack = { navController.popBackStack() })

@@ -58,6 +58,28 @@
     <string name="budget_account_ccp">CCP</string>
     <string name="budget_account_other">Other</string>
 
+    <string name="budget_categories">Categories</string>
+    <string name="budget_new_category">New category</string>
+    <string name="budget_edit_category">Edit category</string>
+    <string name="budget_category_name">Name</string>
+    <string name="budget_expenses">Expenses</string>
+    <string name="budget_icon_food">Fork and knife</string>
+    <string name="budget_icon_transport">Bus</string>
+    <string name="budget_icon_bills">Receipt</string>
+    <string name="budget_icon_home">Home</string>
+    <string name="budget_icon_health">Medical kit</string>
+    <string name="budget_icon_shopping">Shopping bag</string>
+    <string name="budget_icon_education">School</string>
+    <string name="budget_icon_leisure">Game controller</string>
+    <string name="budget_icon_salary">Money</string>
+    <string name="budget_icon_gift">Gift</string>
+    <string name="budget_icon_coffee">Coffee</string>
+    <string name="budget_icon_travel">Plane</string>
+    <string name="budget_icon_pets">Paw</string>
+    <string name="budget_icon_savings">Piggy bank</string>
+    <string name="budget_icon_phone">Phone</string>
+    <string name="budget_icon_other">Shapes</string>
+
     <string name="budget_default_account">Cash</string>
     <string name="budget_category_food">Food</string>
     <string name="budget_category_transport">Transport</string>
