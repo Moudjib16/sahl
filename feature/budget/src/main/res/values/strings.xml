@@ -97,6 +97,7 @@
     <string name="budget_stats_income_expenses">Income and expenses</string>
     <string name="budget_stats_balance">Balance across accounts</string>
     <string name="budget_stats_no_spending">No spending recorded this month.</string>
+    <string name="budget_stats_month_description">%1$s: %2$s in, %3$s out</string>
     <string name="budget_stats_balance_description">Balance went from %1$s on %2$s to %3$s on %4$s</string>
     <string name="budget_percent">%1$d%%</string>
 
