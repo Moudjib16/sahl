@@ -4,6 +4,8 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import io.github.moudjib16.sahl.core.featureapi.InstantAsMillis
+import kotlinx.serialization.Serializable
 import java.time.Instant
 
 @Entity(
@@ -18,15 +20,16 @@ import java.time.Instant
     ],
     indices = [Index("listId"), Index("isDone", "dueAt")],
 )
+@Serializable
 data class Task(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val listId: Long,
     val title: String,
     val notes: String? = null,
-    val dueAt: Instant? = null,
+    @Serializable(with = InstantAsMillis::class) val dueAt: Instant? = null,
     val priority: Priority = Priority.NONE,
     val isDone: Boolean = false,
-    val completedAt: Instant? = null,
-    val reminderAt: Instant? = null,
-    val createdAt: Instant,
+    @Serializable(with = InstantAsMillis::class) val completedAt: Instant? = null,
+    @Serializable(with = InstantAsMillis::class) val reminderAt: Instant? = null,
+    @Serializable(with = InstantAsMillis::class) val createdAt: Instant,
 )

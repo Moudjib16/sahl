@@ -40,8 +40,9 @@ data object HomeRoute
 @Serializable
 data object SettingsRoute
 
+/** [features] all keep their screens, so links such as reminders still open; only [visibleFeatures] show in the bar and on Home. */
 @Composable
-fun SahlApp(features: List<AppFeature>) {
+fun SahlApp(features: List<AppFeature>, visibleFeatures: List<AppFeature>, modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
@@ -50,11 +51,12 @@ fun SahlApp(features: List<AppFeature>) {
     val showBottomBar = destination == null || topLevelRoutes.any { destination.hasRoute(it::class) }
 
     Scaffold(
+        modifier = modifier,
         bottomBar = {
             AnimatedVisibility(showBottomBar, enter = expandVertically(), exit = shrinkVertically()) {
                 NavigationBar {
                     TopLevelItem(destination, HomeRoute, SahlIcons.Home, stringResource(R.string.nav_home), navController)
-                    features.forEach { feature ->
+                    visibleFeatures.forEach { feature ->
                         TopLevelItem(destination, feature.startRoute, feature.icon, stringResource(feature.title), navController)
                     }
                     TopLevelItem(destination, SettingsRoute, SahlIcons.Settings, stringResource(R.string.nav_settings), navController)
@@ -73,7 +75,7 @@ fun SahlApp(features: List<AppFeature>) {
         ) {
             composable<HomeRoute> {
                 HomeScreen(
-                    features = features,
+                    features = visibleFeatures,
                     onOpenFeature = { navController.navigateToTopLevel(it.startRoute) },
                 )
             }

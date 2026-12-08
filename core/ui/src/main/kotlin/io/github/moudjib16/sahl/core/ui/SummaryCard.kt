@@ -1,5 +1,6 @@
 package io.github.moudjib16.sahl.core.ui
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -27,7 +28,7 @@ fun SummaryCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.animateContentSize().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(

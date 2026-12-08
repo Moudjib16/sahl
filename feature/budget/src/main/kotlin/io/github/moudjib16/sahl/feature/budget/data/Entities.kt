@@ -4,6 +4,10 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import io.github.moudjib16.sahl.core.featureapi.InstantAsMillis
+import io.github.moudjib16.sahl.core.featureapi.LocalDateAsText
+import io.github.moudjib16.sahl.core.featureapi.YearMonthAsText
+import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -14,6 +18,7 @@ enum class AccountType { CASH, BANK, CCP, OTHER }
 enum class TransactionType { INCOME, EXPENSE }
 
 @Entity(tableName = "accounts")
+@Serializable
 data class Account(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -23,6 +28,7 @@ data class Account(
 )
 
 @Entity(tableName = "categories")
+@Serializable
 data class Category(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -42,6 +48,7 @@ data class Category(
     ],
     indices = [Index("date"), Index("accountId"), Index("categoryId")],
 )
+@Serializable
 data class Transaction(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val accountId: Long,
@@ -49,9 +56,9 @@ data class Transaction(
     /** Always positive; [type] gives the direction. */
     val amountMinor: Long,
     val type: TransactionType,
-    val date: LocalDate,
+    @Serializable(with = LocalDateAsText::class) val date: LocalDate,
     val note: String? = null,
-    val createdAt: Instant,
+    @Serializable(with = InstantAsMillis::class) val createdAt: Instant,
 )
 
 @Entity(
@@ -61,9 +68,10 @@ data class Transaction(
     ],
     indices = [Index(value = ["categoryId", "month"], unique = true)],
 )
+@Serializable
 data class Budget(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val categoryId: Long,
-    val month: YearMonth,
+    @Serializable(with = YearMonthAsText::class) val month: YearMonth,
     val limitMinor: Long,
 )

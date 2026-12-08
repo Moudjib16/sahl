@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -167,9 +168,14 @@ private fun MonthsChart(state: StatsUiState) {
             },
         )
     }
+    val resources = LocalResources.current
     val description = state.months.joinToString("; ") {
-        "${it.month.format(MonthLabel)}: ${MoneyFormatter.format(it.incomeMinor, state.currencyCode)} in, " +
-            MoneyFormatter.format(it.expenseMinor, state.currencyCode) + " out"
+        resources.getString(
+            R.string.budget_stats_month_description,
+            it.month.format(MonthLabel),
+            MoneyFormatter.format(it.incomeMinor, state.currencyCode),
+            MoneyFormatter.format(it.expenseMinor, state.currencyCode),
+        )
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         CartesianChartHost(chart, model, Modifier.fillMaxWidth().height(200.dp).clearAndSetSemantics { contentDescription = description })
