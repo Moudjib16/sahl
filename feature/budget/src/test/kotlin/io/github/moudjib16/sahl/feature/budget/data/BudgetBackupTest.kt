@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -49,6 +50,23 @@ class BudgetBackupTest {
         assertEquals(source.categoryDao().getAll(), target.categoryDao().getAll())
         assertEquals(source.transactionDao().getAll(), target.transactionDao().getAll())
         assertEquals(source.budgetDao().getAll(), target.budgetDao().getAll())
+    }
+
+    // Written by version 1 of the app; old backup files must keep restoring as the format grows.
+    @Test
+    fun aVersionOneBackupStillRestores() = runTest {
+        val fixture = Json.parseToJsonElement(javaClass.getResource("/backup-v1-budget.json")!!.readText())
+        val target = database()
+
+        BudgetBackup(target).prepareImport(fixture)()
+
+        assertEquals(listOf(Account(id = 1, name = "Cash", type = AccountType.CASH, initialBalanceMinor = 0)), target.accountDao().getAll())
+        assertEquals(12, target.categoryDao().getAll().size)
+        assertEquals(
+            listOf(Transaction(id = 1, accountId = 1, categoryId = 1, amountMinor = 150_000, type = TransactionType.EXPENSE, date = LocalDate.of(2026, 12, 8), note = "Groceries", createdAt = Instant.parse("2026-12-08T19:20:00Z"))),
+            target.transactionDao().getAll(),
+        )
+        assertEquals(listOf(Budget(id = 1, categoryId = 1, month = YearMonth.of(2026, 12), limitMinor = 2_000_000)), target.budgetDao().getAll())
     }
 
     @Test

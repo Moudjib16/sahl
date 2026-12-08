@@ -55,6 +55,18 @@ class TodoRepositoryTest {
     }
 
     @Test
+    fun todayIsTwentyThreeHoursLongWhenTheClocksGoForward() = runTest {
+        // Paris moves from UTC+1 to UTC+2 on 29 March 2026; a fixed 24-hour day would end an hour late.
+        val paris = TodoRepository(database.taskDao(), database.taskListDao(), Clock.fixed(Instant.parse("2026-03-29T10:00:00Z"), ZoneId.of("Europe/Paris")), reminders)
+        add("just after midnight", "2026-03-28T23:30:00Z") // 00:30 on the 29th, UTC+1
+        add("late evening", "2026-03-29T21:45:00Z") // 23:45 on the 29th, UTC+2
+        add("next day", "2026-03-29T22:15:00Z") // 00:15 on the 30th, UTC+2
+
+        assertEquals(listOf("just after midnight", "late evening"), paris.observeTasks(TaskFilter.TODAY, null, "").first().map { it.title })
+        assertEquals(listOf("next day"), paris.observeTasks(TaskFilter.UPCOMING, null, "").first().map { it.title })
+    }
+
+    @Test
     fun completingStampsAndUndoClearsCompletionTime() = runTest {
         val id = add("pay rent", "2026-12-07T12:00:00Z")
         val task = repository.getTask(id)!!

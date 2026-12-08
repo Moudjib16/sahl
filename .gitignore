@@ -10,3 +10,8 @@ local.properties
 /.idea/*
 !/.idea/codeStyles/
 !/.idea/inspectionProfiles/
+
+# Release signing, kept out of version control
+keystore.properties
+*.jks
+*.keystore

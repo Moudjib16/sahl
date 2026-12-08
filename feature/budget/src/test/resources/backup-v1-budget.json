@@ -1,0 +1,129 @@
+{
+  "accounts": [
+    {
+      "id": 1,
+      "name": "Cash",
+      "type": "CASH",
+      "initialBalanceMinor": 0,
+      "archived": false
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "Food",
+      "type": "EXPENSE",
+      "icon": "food",
+      "color": -2054874,
+      "archived": false
+    },
+    {
+      "id": 2,
+      "name": "Transport",
+      "type": "EXPENSE",
+      "icon": "transport",
+      "color": -13730384,
+      "archived": false
+    },
+    {
+      "id": 3,
+      "name": "Bills",
+      "type": "EXPENSE",
+      "icon": "bills",
+      "color": -12891505,
+      "archived": false
+    },
+    {
+      "id": 4,
+      "name": "Rent",
+      "type": "EXPENSE",
+      "icon": "home",
+      "color": -5096902,
+      "archived": false
+    },
+    {
+      "id": 5,
+      "name": "Health",
+      "type": "EXPENSE",
+      "icon": "health",
+      "color": -15564678,
+      "archived": false
+    },
+    {
+      "id": 6,
+      "name": "Shopping",
+      "type": "EXPENSE",
+      "icon": "shopping",
+      "color": -8765842,
+      "archived": false
+    },
+    {
+      "id": 7,
+      "name": "Education",
+      "type": "EXPENSE",
+      "icon": "education",
+      "color": -9535698,
+      "archived": false
+    },
+    {
+      "id": 8,
+      "name": "Leisure",
+      "type": "EXPENSE",
+      "icon": "leisure",
+      "color": -2054874,
+      "archived": false
+    },
+    {
+      "id": 9,
+      "name": "Other",
+      "type": "EXPENSE",
+      "icon": "other",
+      "color": -10853256,
+      "archived": false
+    },
+    {
+      "id": 10,
+      "name": "Salary",
+      "type": "INCOME",
+      "icon": "salary",
+      "color": -15564678,
+      "archived": false
+    },
+    {
+      "id": 11,
+      "name": "Gift",
+      "type": "INCOME",
+      "icon": "gift",
+      "color": -8765842,
+      "archived": false
+    },
+    {
+      "id": 12,
+      "name": "Other",
+      "type": "INCOME",
+      "icon": "other",
+      "color": -10853256,
+      "archived": false
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "accountId": 1,
+      "categoryId": 1,
+      "amountMinor": 150000,
+      "type": "EXPENSE",
+      "date": "2026-12-08",
+      "note": "Groceries",
+      "createdAt": 1796757600000
+    }
+  ],
+  "budgets": [
+    {
+      "id": 1,
+      "categoryId": 1,
+      "month": "2026-12",
+      "limitMinor": 2000000
+    }
+  ]
+}

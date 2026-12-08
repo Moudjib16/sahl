@@ -41,7 +41,9 @@ import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLine
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.common.Fill
+import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.common.component.LineComponent
+import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
 import com.patrykandpatrick.vico.compose.pie.PieChart
 import com.patrykandpatrick.vico.compose.pie.PieChartHost
 import com.patrykandpatrick.vico.compose.pie.PieSize
@@ -67,15 +69,18 @@ internal fun StatsTab(state: StatsUiState, contentPadding: PaddingValues) {
         )
         return
     }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = contentPadding.calculateTopPadding() + 16.dp, bottom = 88.dp),
-        verticalArrangement = Arrangement.spacedBy(28.dp),
-    ) {
-        item { Section(stringResource(R.string.budget_stats_by_category)) { Spending(state) } }
-        item { Section(stringResource(R.string.budget_stats_income_expenses)) { MonthsChart(state) } }
-        if (state.balances.isNotEmpty()) {
-            item { Section(stringResource(R.string.budget_stats_balance)) { BalanceChart(state) } }
+    // Without a theme, Vico picks axis colors from the system dark mode, not the app's own theme setting.
+    ProvideVicoTheme(rememberM3VicoTheme(textColor = MaterialTheme.colorScheme.onSurfaceVariant)) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = contentPadding.calculateTopPadding() + 16.dp, bottom = 88.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
+        ) {
+            item { Section(stringResource(R.string.budget_stats_by_category)) { Spending(state) } }
+            item { Section(stringResource(R.string.budget_stats_income_expenses)) { MonthsChart(state) } }
+            if (state.balances.isNotEmpty()) {
+                item { Section(stringResource(R.string.budget_stats_balance)) { BalanceChart(state) } }
+            }
         }
     }
 }
