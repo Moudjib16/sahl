@@ -47,6 +47,14 @@ class UserPreferencesRepositoryTest {
     }
 
     @Test
+    fun appLockIsOffUntilTurnedOn() = runTest {
+        val repository = repository(backgroundScope)
+        assertEquals(false, repository.appLockEnabled.first())
+        repository.setAppLockEnabled(true)
+        assertEquals(true, repository.appLockEnabled.first())
+    }
+
+    @Test
     fun featuresCanBeHiddenAndShownAgain() = runTest {
         val repository = repository(backgroundScope)
         assertEquals(emptySet<String>(), repository.hiddenFeatures.first())

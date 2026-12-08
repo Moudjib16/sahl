@@ -45,6 +45,13 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[DYNAMIC_COLOR] = enabled }
     }
 
+    /** Ask for the fingerprint, face or screen lock when the app opens or returns after a while. */
+    val appLockEnabled: Flow<Boolean> = preferences.map { it[APP_LOCK] ?: false }
+
+    suspend fun setAppLockEnabled(enabled: Boolean) {
+        dataStore.edit { it[APP_LOCK] = enabled }
+    }
+
     /** Ids of features the user hid; stored this way round so features added later start visible. */
     val hiddenFeatures: Flow<Set<String>> = preferences.map { it[HIDDEN_FEATURES].orEmpty() }
 
@@ -59,6 +66,7 @@ class UserPreferencesRepository @Inject constructor(
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val CURRENCY_CODE = stringPreferencesKey("currency_code")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val APP_LOCK = booleanPreferencesKey("app_lock")
         val HIDDEN_FEATURES = stringSetPreferencesKey("hidden_features")
         const val DEFAULT_CURRENCY = "DZD"
     }
