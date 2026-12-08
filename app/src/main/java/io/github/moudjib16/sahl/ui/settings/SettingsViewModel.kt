@@ -12,18 +12,24 @@ import io.github.moudjib16.sahl.backup.BackupRepository
 import io.github.moudjib16.sahl.backup.PreparedRestore
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
+import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class SettingsUiState(val themeMode: ThemeMode = ThemeMode.SYSTEM)
+data class SettingsUiState(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val dynamicColor: Boolean = false,
+    val currencyCode: String = "DZD",
+    val hiddenFeatures: Set<String> = emptySet(),
+)
 
 enum class BackupMessage { EXPORTED, EXPORT_FAILED, RESTORED, RESTORE_FAILED, NOT_A_BACKUP, NEWER_VERSION }
 
@@ -31,10 +37,29 @@ enum class BackupMessage { EXPORTED, EXPORT_FAILED, RESTORED, RESTORE_FAILED, NO
 class SettingsViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val backup: BackupRepository,
+    features: Set<@JvmSuppressWildcards AppFeature>,
 ) : ViewModel() {
-    val uiState: StateFlow<SettingsUiState> = preferences.themeMode
-        .map(::SettingsUiState)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+    val uiState: StateFlow<SettingsUiState> = combine(
+        preferences.themeMode,
+        preferences.dynamicColor,
+        preferences.currencyCode,
+        preferences.hiddenFeatures,
+        ::SettingsUiState,
+    ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+
+    val features: List<AppFeature> = features.sortedBy { it.order }
+
+    fun setDynamicColor(enabled: Boolean) {
+        viewModelScope.launch { preferences.setDynamicColor(enabled) }
+    }
+
+    fun setCurrencyCode(code: String) {
+        viewModelScope.launch { preferences.setCurrencyCode(code) }
+    }
+
+    fun setFeatureVisible(featureId: String, visible: Boolean) {
+        viewModelScope.launch { preferences.setFeatureHidden(featureId, hidden = !visible) }
+    }
 
     /** A backup that has been read and checked, waiting for the user to confirm replacing their data. */
     var pendingRestore by mutableStateOf<PreparedRestore?>(null)

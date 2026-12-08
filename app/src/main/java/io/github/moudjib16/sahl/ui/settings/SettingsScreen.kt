@@ -1,30 +1,43 @@
 package io.github.moudjib16.sahl.ui.settings
 
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,11 +49,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.R
 import io.github.moudjib16.sahl.backup.PreparedRestore
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
+import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.ConfirmDialog
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Currency
 
 @Composable
 internal fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
@@ -63,7 +78,11 @@ internal fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         uiState = uiState,
         isWorking = viewModel.isWorking,
         snackbarHostState = snackbarHostState,
+        features = viewModel.features,
         onThemeModeChange = viewModel::setThemeMode,
+        onDynamicColorChange = viewModel::setDynamicColor,
+        onCurrencyChange = viewModel::setCurrencyCode,
+        onFeatureVisibleChange = viewModel::setFeatureVisible,
         onExport = { exportLauncher.launch("sahl-backup-${LocalDate.now()}.json") },
         onRestore = { restoreLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
     )
@@ -78,10 +97,15 @@ internal fun SettingsContent(
     uiState: SettingsUiState,
     isWorking: Boolean,
     snackbarHostState: SnackbarHostState,
+    features: List<AppFeature>,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onDynamicColorChange: (Boolean) -> Unit,
+    onCurrencyChange: (String) -> Unit,
+    onFeatureVisibleChange: (featureId: String, visible: Boolean) -> Unit,
     onExport: () -> Unit,
     onRestore: () -> Unit,
 ) {
+    var choosingCurrency by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -112,12 +136,129 @@ internal fun SettingsContent(
                     }
                 }
             }
+            // Wallpaper colors exist from Android 12; older phones simply do not see the option.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                SwitchRow(
+                    title = stringResource(R.string.settings_dynamic_color),
+                    summary = stringResource(R.string.settings_dynamic_color_summary),
+                    checked = uiState.dynamicColor,
+                    onCheckedChange = onDynamicColorChange,
+                )
+            }
+
+            SectionTitle(stringResource(R.string.settings_features))
+            features.forEach { feature ->
+                SwitchRow(
+                    title = stringResource(feature.title),
+                    summary = stringResource(R.string.settings_feature_summary),
+                    checked = feature.id !in uiState.hiddenFeatures,
+                    onCheckedChange = { onFeatureVisibleChange(feature.id, it) },
+                    icon = { Icon(feature.icon, contentDescription = null) },
+                )
+            }
+
+            SectionTitle(stringResource(R.string.settings_money))
+            ListItem(
+                modifier = Modifier
+                    .clickable { choosingCurrency = true }
+                    .padding(horizontal = 4.dp),
+                headlineContent = { Text(stringResource(R.string.settings_currency)) },
+                supportingContent = { Text(currencyName(uiState.currencyCode)) },
+            )
 
             SectionTitle(stringResource(R.string.settings_backup))
             ActionRow(R.string.settings_export, R.string.settings_export_summary, enabled = !isWorking, onClick = onExport)
             ActionRow(R.string.settings_restore, R.string.settings_restore_summary, enabled = !isWorking, onClick = onRestore)
+
+            SectionTitle(stringResource(R.string.settings_about))
+            ListItem(
+                modifier = Modifier.padding(horizontal = 4.dp),
+                headlineContent = { Text(stringResource(R.string.app_name)) },
+                supportingContent = { Text(stringResource(R.string.settings_version, appVersion())) },
+            )
         }
     }
+    if (choosingCurrency) {
+        CurrencyDialog(
+            selected = uiState.currencyCode,
+            onSelect = { onCurrencyChange(it); choosingCurrency = false },
+            onDismiss = { choosingCurrency = false },
+        )
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    title: String,
+    summary: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    icon: (@Composable () -> Unit)? = null,
+) {
+    ListItem(
+        modifier = Modifier
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(horizontal = 4.dp),
+        leadingContent = icon,
+        headlineContent = { Text(title) },
+        supportingContent = { Text(summary) },
+        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+    )
+}
+
+private fun currencyName(code: String): String = "${Currency.getInstance(code).displayName} · $code"
+
+@Composable
+private fun appVersion(): String {
+    val context = LocalContext.current
+    return remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+}
+
+/**
+ * Only currencies with two decimals are offered: amounts are stored in hundredths, so switching
+ * to a currency with none (such as JPY) would multiply every displayed amount by a hundred.
+ */
+private val TwoDecimalCurrencies: List<Currency> by lazy {
+    Currency.getAvailableCurrencies().filter { it.defaultFractionDigits == 2 }.sortedBy { it.displayName }
+}
+
+@Composable
+private fun CurrencyDialog(selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val matches = remember(query) {
+        TwoDecimalCurrencies.filter { query.isBlank() || it.currencyCode.contains(query.trim(), ignoreCase = true) || it.displayName.contains(query.trim(), ignoreCase = true) }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_currency)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.settings_currency_note), style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(R.string.settings_currency_search)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(Modifier.heightIn(max = 320.dp).selectableGroup()) {
+                    items(matches, key = { it.currencyCode }) { currency ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .selectable(selected = currency.currencyCode == selected, role = Role.RadioButton, onClick = { onSelect(currency.currencyCode) }),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = currency.currencyCode == selected, onClick = null)
+                            Text(currencyName(currency.currencyCode), modifier = Modifier.padding(start = 12.dp))
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_close)) } },
+    )
 }
 
 @Composable

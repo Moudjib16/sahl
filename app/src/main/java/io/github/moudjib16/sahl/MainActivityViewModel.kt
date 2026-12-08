@@ -16,4 +16,10 @@ class MainActivityViewModel @Inject constructor(
 ) : ViewModel() {
     val themeMode: StateFlow<ThemeMode> = preferences.themeMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.SYSTEM)
+
+    val dynamicColor: StateFlow<Boolean> = preferences.dynamicColor
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    val hiddenFeatures: StateFlow<Set<String>> = preferences.hiddenFeatures
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 }

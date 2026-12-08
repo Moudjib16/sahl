@@ -33,6 +33,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+            val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
+            val hiddenFeatures by viewModel.hiddenFeatures.collectAsStateWithLifecycle()
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
@@ -50,8 +52,8 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
 
-            SahlTheme(darkTheme = darkTheme, amoled = themeMode == ThemeMode.AMOLED) {
-                SahlApp(features = sortedFeatures)
+            SahlTheme(darkTheme = darkTheme, amoled = themeMode == ThemeMode.AMOLED, dynamicColor = dynamicColor) {
+                SahlApp(features = sortedFeatures, visibleFeatures = sortedFeatures.filterNot { it.id in hiddenFeatures })
             }
         }
     }
