@@ -8,6 +8,10 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -16,6 +20,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.fragment.app.FragmentActivity
@@ -24,9 +31,11 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SahlTheme
+import io.github.moudjib16.sahl.core.ui.ZelligeSplash
 import io.github.moudjib16.sahl.security.authenticate
 import io.github.moudjib16.sahl.ui.LockScreen
 import io.github.moudjib16.sahl.ui.SahlApp
+import kotlinx.coroutines.delay
 import javax.inject.Inject
 
 // A FragmentActivity because BiometricPrompt shows its dialog as a fragment.
@@ -64,6 +73,13 @@ class MainActivity : FragmentActivity() {
                 onDispose {}
             }
 
+            // Saveable, so rotating the phone doesn't replay the splash.
+            var splashVisible by rememberSaveable { mutableStateOf(true) }
+            LaunchedEffect(Unit) {
+                delay(SPLASH_MILLIS)
+                splashVisible = false
+            }
+
             // With the lock on, the recent apps screen shows a blank card instead of the user's data.
             LaunchedEffect(appLockEnabled) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(!appLockEnabled)
@@ -84,6 +100,13 @@ class MainActivity : FragmentActivity() {
                         val title = getString(R.string.lock_prompt_title)
                         LockScreen(onUnlock = { authenticate(title, onSuccess = viewModel::unlock) })
                     }
+                    AnimatedVisibility(
+                        visible = splashVisible,
+                        enter = EnterTransition.None,
+                        exit = fadeOut(tween(durationMillis = 350)),
+                    ) {
+                        ZelligeSplash()
+                    }
                 }
             }
         }
@@ -100,3 +123,5 @@ class MainActivity : FragmentActivity() {
         viewModel.onBackground(SystemClock.elapsedRealtime())
     }
 }
+
+private const val SPLASH_MILLIS = 1200L

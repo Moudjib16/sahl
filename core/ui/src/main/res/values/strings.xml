@@ -9,4 +9,5 @@
     <string name="swatch_plum">Plum</string>
     <string name="swatch_sky">Sky</string>
     <string name="swatch_slate">Slate</string>
+    <string name="splash_wordmark" translatable="false">سهل</string>
 </resources>

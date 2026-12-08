@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Sahl" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Sahl" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- The system splash and the first frames use this, so they blend into ZelligeSplash. -->
+        <item name="android:windowBackground">@color/splash_background</item>
+    </style>
 </resources>

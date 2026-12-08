@@ -5,10 +5,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-private val Chalk = Color(0xFFF5F7FA)
-private val InkIndigo = Color(0xFF1E2A5A)
-private val ZelligeTeal = Color(0xFF12807A)
-private val Saffron = Color(0xFFE0A526)
+internal val Chalk = Color(0xFFF5F7FA)
+internal val InkIndigo = Color(0xFF1E2A5A)
+internal val ZelligeTeal = Color(0xFF12807A)
+internal val Saffron = Color(0xFFE0A526)
 private val Brick = Color(0xFFB23A3A)
 
 private val Night = Color(0xFF0F1428)
