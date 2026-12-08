@@ -65,6 +65,15 @@ interface TransactionDao {
     )
     fun observe(from: LocalDate, until: LocalDate, accountId: Long?, categoryId: Long?): Flow<List<Transaction>>
 
+    /** Income minus expenses across every account, for days before [before]. */
+    @Query(
+        """
+        SELECT COALESCE(SUM(CASE type WHEN 'INCOME' THEN amountMinor ELSE -amountMinor END), 0)
+        FROM transactions WHERE date < :before
+        """,
+    )
+    fun observeNetBefore(before: LocalDate): Flow<Long>
+
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun getById(id: Long): Transaction?
 

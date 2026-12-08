@@ -90,6 +90,13 @@
     <string name="budget_monthly_limit">Monthly limit</string>
     <string name="budget_remove_limit">Remove limit</string>
 
+    <string name="budget_stats_by_category">Spending by category</string>
+    <string name="budget_stats_income_expenses">Income and expenses</string>
+    <string name="budget_stats_balance">Balance across accounts</string>
+    <string name="budget_stats_no_spending">No spending recorded this month.</string>
+    <string name="budget_stats_balance_description">Balance went from %1$s on %2$s to %3$s on %4$s</string>
+    <string name="budget_percent">%1$d%%</string>
+
     <string name="budget_default_account">Cash</string>
     <string name="budget_category_food">Food</string>
     <string name="budget_category_transport">Transport</string>

@@ -65,6 +65,25 @@ class BudgetViewModel @Inject constructor(
         BudgetsUiState(lines.sortedForDisplay(), currencyCode, isLoading = false)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BudgetsUiState())
 
+    val stats: StateFlow<StatsUiState> = month.flatMapLatest { month ->
+        val first = month.minusMonths(STATS_MONTHS - 1L)
+        combine(
+            repository.observeTransactionsBetween(first, month),
+            repository.observeTotalBalanceBefore(month.atDay(1)),
+            repository.categories,
+            preferences.currencyCode,
+        ) { transactions, startBalance, categories, currencyCode ->
+            val inMonth = transactions.filter { YearMonth.from(it.date) == month }
+            StatsUiState(
+                spending = categorySpending(inMonth, categories),
+                months = monthTotals(transactions, (0 until STATS_MONTHS).map { first.plusMonths(it.toLong()) }),
+                balances = dailyBalances(startBalance, inMonth, month, repository.today()),
+                currencyCode = currencyCode,
+                isLoading = false,
+            )
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
+
     private val _deleted = Channel<Transaction>(Channel.BUFFERED)
 
     /** Transactions just deleted, for the screen to offer Undo. */

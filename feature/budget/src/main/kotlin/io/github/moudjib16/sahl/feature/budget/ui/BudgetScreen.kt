@@ -69,6 +69,7 @@ internal fun BudgetScreen(
     val month by viewModel.month.collectAsStateWithLifecycle()
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
     val budgets by viewModel.budgets.collectAsStateWithLifecycle()
+    val stats by viewModel.stats.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val deletedMessage = stringResource(R.string.budget_transaction_deleted)
     val undoLabel = stringResource(R.string.budget_undo)
@@ -89,6 +90,7 @@ internal fun BudgetScreen(
         month = month,
         transactions = transactions,
         budgets = budgets,
+        stats = stats,
         snackbarHostState = snackbarHostState,
         onMonthChange = viewModel::showMonth,
         onAccountFilter = viewModel::filterByAccount,
@@ -108,6 +110,7 @@ internal fun BudgetContent(
     month: YearMonth,
     transactions: TransactionsUiState,
     budgets: BudgetsUiState,
+    stats: StatsUiState,
     snackbarHostState: SnackbarHostState,
     onMonthChange: (YearMonth) -> Unit,
     onAccountFilter: (Long?) -> Unit,
@@ -160,11 +163,7 @@ internal fun BudgetContent(
                 onSetLimit = onSetLimit,
                 contentPadding = padding,
             )
-            BudgetTab.STATS -> EmptyState(
-                title = stringResource(R.string.budget_empty_stats_title),
-                message = stringResource(R.string.budget_empty_stats_message),
-                modifier = Modifier.padding(padding),
-            )
+            BudgetTab.STATS -> StatsTab(state = stats, contentPadding = padding)
         }
     }
 }
@@ -222,6 +221,7 @@ private fun BudgetContentPreview() {
                 isLoading = false,
             ),
             budgets = BudgetsUiState(isLoading = false),
+            stats = StatsUiState(isLoading = false),
             snackbarHostState = remember { SnackbarHostState() },
             onMonthChange = {},
             onAccountFilter = {},

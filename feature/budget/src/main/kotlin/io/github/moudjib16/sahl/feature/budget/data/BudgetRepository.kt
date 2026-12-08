@@ -27,6 +27,14 @@ class BudgetRepository @Inject constructor(
     fun observeTransactions(month: YearMonth, accountId: Long? = null, categoryId: Long? = null): Flow<List<Transaction>> =
         transactionDao.observe(month.atDay(1), month.plusMonths(1).atDay(1), accountId, categoryId)
 
+    /** Every transaction from the start of [from] to the end of [through]. */
+    fun observeTransactionsBetween(from: YearMonth, through: YearMonth): Flow<List<Transaction>> =
+        transactionDao.observe(from.atDay(1), through.plusMonths(1).atDay(1), null, null)
+
+    /** The total of all accounts at the start of [date]: starting balances plus everything recorded before it. */
+    fun observeTotalBalanceBefore(date: LocalDate): Flow<Long> =
+        combine(accounts, transactionDao.observeNetBefore(date)) { accounts, net -> accounts.sumOf { it.account.initialBalanceMinor } + net }
+
     suspend fun getTransaction(id: Long): Transaction? = transactionDao.getById(id)
 
     /** Inserts a new transaction (id 0) or updates an existing one, and returns its id. */
