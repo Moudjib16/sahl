@@ -3,6 +3,7 @@ package io.github.moudjib16.sahl.feature.todo.data
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -48,6 +49,31 @@ class TodoBackupTest {
         assertEquals(source.taskDao().getAll(), target.taskDao().getAll())
         val report = target.taskDao().getAll().single { it.title == "Report" }
         assertEquals(mapOf(report.id to report.reminderAt), reminders.scheduled)
+    }
+
+    // Written by version 1 of the app; old backup files must keep restoring as the format grows.
+    @Test
+    fun aVersionOneBackupStillRestores() = runTest {
+        val fixture = Json.parseToJsonElement(javaClass.getResource("/backup-v1-todo.json")!!.readText())
+        val target = database()
+        val reminders = FakeReminderScheduler()
+
+        TodoBackup(target, reminders, clock).prepareImport(fixture)()
+
+        assertEquals(listOf("Personal", "Errands"), target.taskListDao().getAll().sortedBy { it.position }.map { it.name })
+        val passport = Task(
+            id = 2,
+            listId = 2,
+            title = "Renew the passport",
+            notes = "Bring two photos",
+            dueAt = Instant.parse("2026-12-09T08:00:00Z"),
+            priority = Priority.MEDIUM,
+            reminderAt = Instant.parse("2026-12-09T08:00:00Z"),
+            createdAt = Instant.parse("2026-12-08T19:20:00Z"),
+        )
+        assertEquals(passport, target.taskDao().getAll().single { it.id == 2L })
+        assertEquals(true, target.taskDao().getAll().single { it.id == 1L }.isDone)
+        assertEquals(mapOf(2L to passport.reminderAt), reminders.scheduled)
     }
 
     @Test

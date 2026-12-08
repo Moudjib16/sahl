@@ -1,0 +1,44 @@
+{
+  "lists": [
+    {
+      "id": 1,
+      "name": "Personal",
+      "color": -15564678,
+      "icon": "list",
+      "position": 0
+    },
+    {
+      "id": 2,
+      "name": "Errands",
+      "color": -15564678,
+      "icon": "list",
+      "position": 1
+    }
+  ],
+  "tasks": [
+    {
+      "id": 1,
+      "listId": 1,
+      "title": "Pay the electricity bill",
+      "notes": null,
+      "dueAt": 1796630400000,
+      "priority": "HIGH",
+      "isDone": true,
+      "completedAt": 1796682736396,
+      "reminderAt": 1796679000000,
+      "createdAt": 1796678081157
+    },
+    {
+      "id": 2,
+      "listId": 2,
+      "title": "Renew the passport",
+      "notes": "Bring two photos",
+      "dueAt": 1796803200000,
+      "priority": "MEDIUM",
+      "isDone": false,
+      "completedAt": null,
+      "reminderAt": 1796803200000,
+      "createdAt": 1796757600000
+    }
+  ]
+}
