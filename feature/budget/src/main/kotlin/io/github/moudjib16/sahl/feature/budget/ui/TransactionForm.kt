@@ -24,11 +24,14 @@ data class TransactionForm(
         (amountMinor(currencyCode) ?: 0) > 0 && categoryId != 0L && accountId != 0L
 }
 
-internal fun Transaction.toForm(currencyCode: String): TransactionForm = TransactionForm(
-    // "1500", not "1500.00", so the keypad edits what the user would have typed.
-    amountText = BigDecimal.valueOf(amountMinor, Currency.getInstance(currencyCode).defaultFractionDigits)
+/** Minor units as the user would type them: "1500", not "1500.00". */
+internal fun amountText(amountMinor: Long, currencyCode: String): String =
+    BigDecimal.valueOf(amountMinor, Currency.getInstance(currencyCode).defaultFractionDigits)
         .stripTrailingZeros()
-        .toPlainString(),
+        .toPlainString()
+
+internal fun Transaction.toForm(currencyCode: String): TransactionForm = TransactionForm(
+    amountText = amountText(amountMinor, currencyCode),
     type = type,
     categoryId = categoryId,
     accountId = accountId,

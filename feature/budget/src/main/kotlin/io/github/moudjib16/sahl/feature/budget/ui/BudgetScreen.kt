@@ -4,10 +4,13 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -59,6 +62,7 @@ internal enum class BudgetTab(val label: Int) {
 internal fun BudgetScreen(
     onAddTransaction: () -> Unit,
     onOpenTransaction: (transactionId: Long) -> Unit,
+    onOpenAccounts: () -> Unit,
     viewModel: BudgetViewModel = hiltViewModel(),
 ) {
     val month by viewModel.month.collectAsStateWithLifecycle()
@@ -89,6 +93,7 @@ internal fun BudgetScreen(
         onDeleteTransaction = viewModel::delete,
         onAddTransaction = onAddTransaction,
         onOpenTransaction = { onOpenTransaction(it.id) },
+        onOpenAccounts = onOpenAccounts,
     )
 }
 
@@ -104,6 +109,7 @@ internal fun BudgetContent(
     onDeleteTransaction: (Transaction) -> Unit,
     onAddTransaction: () -> Unit,
     onOpenTransaction: (Transaction) -> Unit,
+    onOpenAccounts: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(BudgetTab.TRANSACTIONS) }
     Scaffold(
@@ -115,7 +121,10 @@ internal fun BudgetContent(
         },
         topBar = {
             Column {
-                CenterAlignedTopAppBar(title = { MonthPicker(month, onMonthChange) })
+                CenterAlignedTopAppBar(
+                    title = { MonthPicker(month, onMonthChange) },
+                    actions = { BudgetMenu(onOpenAccounts) },
+                )
                 PrimaryTabRow(selectedTabIndex = tab.ordinal) {
                     BudgetTab.entries.forEach { entry ->
                         Tab(
@@ -211,6 +220,24 @@ private fun BudgetContentPreview() {
             onDeleteTransaction = {},
             onAddTransaction = {},
             onOpenTransaction = {},
+            onOpenAccounts = {},
         )
+    }
+}
+
+/** Less frequent destinations: managing accounts and, later, categories. */
+@Composable
+private fun BudgetMenu(onOpenAccounts: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(SahlIcons.MoreVert, contentDescription = stringResource(R.string.budget_more_options))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.budget_accounts)) },
+                onClick = { expanded = false; onOpenAccounts() },
+            )
+        }
     }
 }

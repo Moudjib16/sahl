@@ -40,6 +40,24 @@
     <string name="budget_keypad_separator">Decimal separator</string>
     <string name="budget_keypad_backspace">Delete last digit</string>
 
+    <string name="budget_more_options">More options</string>
+    <string name="budget_back">Back</string>
+    <string name="budget_cancel">Cancel</string>
+    <string name="budget_accounts">Accounts</string>
+    <string name="budget_new_account">New account</string>
+    <string name="budget_edit_account">Edit account</string>
+    <string name="budget_account_name">Name</string>
+    <string name="budget_total_balance">Total balance</string>
+    <string name="budget_starting_balance">Starting balance</string>
+    <string name="budget_invalid_amount">Enter an amount like 1500 or 12.50</string>
+    <string name="budget_archived">Archived</string>
+    <string name="budget_archive">Archive</string>
+    <string name="budget_unarchive">Restore from archive</string>
+    <string name="budget_account_cash">Cash</string>
+    <string name="budget_account_bank">Bank</string>
+    <string name="budget_account_ccp">CCP</string>
+    <string name="budget_account_other">Other</string>
+
     <string name="budget_default_account">Cash</string>
     <string name="budget_category_food">Food</string>
     <string name="budget_category_transport">Transport</string>
