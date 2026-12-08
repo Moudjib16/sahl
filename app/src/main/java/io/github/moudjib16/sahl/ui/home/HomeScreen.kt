@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.moudjib16.sahl.R
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
+import io.github.moudjib16.sahl.core.ui.EmptyState
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -43,6 +44,14 @@ internal fun HomeScreen(
             item { Header(Modifier.padding(bottom = 12.dp)) }
             items(features, key = { it.id }) { feature ->
                 feature.DashboardCard(onOpen = { onOpenFeature(feature) })
+            }
+            if (features.isEmpty()) {
+                item {
+                    EmptyState(
+                        title = stringResource(R.string.home_empty_title),
+                        message = stringResource(R.string.home_empty_message),
+                    )
+                }
             }
         }
     }
