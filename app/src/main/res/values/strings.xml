@@ -14,11 +14,11 @@
 
     <string name="settings_backup">Backup</string>
     <string name="settings_export">Export backup</string>
-    <string name="settings_export_summary">Save your tasks and budget to a file you choose.</string>
+    <string name="settings_export_summary">Save all your data to a file you choose.</string>
     <string name="settings_restore">Restore from backup</string>
     <string name="settings_restore_summary">Replace everything in the app with a backup file.</string>
     <string name="settings_restore_confirm_title">Replace all data?</string>
-    <string name="settings_restore_confirm_message">Your current tasks, lists, accounts, transactions and budgets will be replaced with this backup from %1$s.</string>
+    <string name="settings_restore_confirm_message">Your data in the app will be replaced with this backup from %1$s.</string>
     <string name="settings_restore_confirm">Replace</string>
     <string name="settings_exported">Backup saved</string>
     <string name="settings_export_failed">Couldn\'t save the backup. Try another location.</string>
@@ -30,7 +30,9 @@
     <string name="settings_dynamic_color">Wallpaper colors</string>
     <string name="settings_dynamic_color_summary">Use colors from your wallpaper instead of Sahl\'s own.</string>
     <string name="settings_features">Features</string>
-    <string name="settings_feature_summary">Show on Home and in the navigation bar</string>
+    <string name="settings_feature_summary">Show on Home</string>
+    <string name="settings_navigation_bar">Navigation bar</string>
+    <string name="settings_navigation_bar_summary">Pin up to %1$d features next to Home and Settings. The rest open from Home.</string>
     <string name="settings_money">Money</string>
     <string name="settings_currency">Currency</string>
     <string name="settings_currency_note">Amounts keep their numbers; only the currency they are shown in changes.</string>

@@ -20,6 +20,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +51,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.R
 import io.github.moudjib16.sahl.backup.PreparedRestore
+import io.github.moudjib16.sahl.core.datastore.MAX_PINNED_FEATURES
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.ConfirmDialog
@@ -90,6 +92,7 @@ internal fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         onDynamicColorChange = viewModel::setDynamicColor,
         onCurrencyChange = viewModel::setCurrencyCode,
         onFeatureVisibleChange = viewModel::setFeatureVisible,
+        onFeaturePinnedChange = viewModel::setFeaturePinned,
         appLockAvailable = appLockAvailable,
         onAppLockChange = { enabled ->
             // Turning the lock on first proves the user can open it, so nobody locks themselves out.
@@ -114,6 +117,7 @@ internal fun SettingsContent(
     onDynamicColorChange: (Boolean) -> Unit,
     onCurrencyChange: (String) -> Unit,
     onFeatureVisibleChange: (featureId: String, visible: Boolean) -> Unit,
+    onFeaturePinnedChange: (featureId: String, pinned: Boolean) -> Unit,
     appLockAvailable: Boolean,
     onAppLockChange: (Boolean) -> Unit,
     onExport: () -> Unit,
@@ -168,6 +172,32 @@ internal fun SettingsContent(
                     checked = feature.id !in uiState.hiddenFeatures,
                     onCheckedChange = { onFeatureVisibleChange(feature.id, it) },
                     icon = { Icon(feature.icon, contentDescription = null) },
+                )
+            }
+
+            SectionTitle(stringResource(R.string.settings_navigation_bar))
+            Text(
+                text = stringResource(R.string.settings_navigation_bar_summary, MAX_PINNED_FEATURES),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+            val visibleFeatures = features.filterNot { it.id in uiState.hiddenFeatures }
+            val barFull = visibleFeatures.count { it.id in uiState.pinnedFeatures } >= MAX_PINNED_FEATURES
+            visibleFeatures.forEach { feature ->
+                val pinned = feature.id in uiState.pinnedFeatures
+                ListItem(
+                    modifier = Modifier
+                        .toggleable(
+                            value = pinned,
+                            enabled = pinned || !barFull,
+                            role = Role.Checkbox,
+                            onValueChange = { onFeaturePinnedChange(feature.id, it) },
+                        )
+                        .padding(horizontal = 4.dp),
+                    leadingContent = { Icon(feature.icon, contentDescription = null) },
+                    headlineContent = { Text(stringResource(feature.title)) },
+                    trailingContent = { Checkbox(checked = pinned, onCheckedChange = null, enabled = pinned || !barFull) },
                 )
             }
 

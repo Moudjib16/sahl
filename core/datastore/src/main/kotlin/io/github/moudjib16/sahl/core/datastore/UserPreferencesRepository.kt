@@ -14,6 +14,9 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** The bar also holds Home and Settings, and five items is what fits on a phone. */
+const val MAX_PINNED_FEATURES = 3
+
 @Singleton
 class UserPreferencesRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
@@ -59,6 +62,22 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { prefs ->
             val current = prefs[HIDDEN_FEATURES].orEmpty()
             prefs[HIDDEN_FEATURES] = if (hidden) current + featureId else current - featureId
+            // A hidden feature would otherwise keep one of the few bar slots without showing in it.
+            if (hidden) prefs[PINNED_FEATURES] = (prefs[PINNED_FEATURES] ?: DEFAULT_PINNED) - featureId
+        }
+    }
+
+    /**
+     * Ids of features in the navigation bar, at most [MAX_PINNED_FEATURES]. Unset means Todo and
+     * Budget, the two features of version 1, so features added later start on Home only.
+     */
+    val pinnedFeatures: Flow<Set<String>> = preferences.map { it[PINNED_FEATURES] ?: DEFAULT_PINNED }
+
+    suspend fun setFeaturePinned(featureId: String, pinned: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[PINNED_FEATURES] ?: DEFAULT_PINNED
+            if (pinned && current.size >= MAX_PINNED_FEATURES) return@edit
+            prefs[PINNED_FEATURES] = if (pinned) current + featureId else current - featureId
         }
     }
 
@@ -68,6 +87,8 @@ class UserPreferencesRepository @Inject constructor(
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val APP_LOCK = booleanPreferencesKey("app_lock")
         val HIDDEN_FEATURES = stringSetPreferencesKey("hidden_features")
+        val PINNED_FEATURES = stringSetPreferencesKey("pinned_features")
+        val DEFAULT_PINNED = setOf("todo", "budget")
         const val DEFAULT_CURRENCY = "DZD"
     }
 }

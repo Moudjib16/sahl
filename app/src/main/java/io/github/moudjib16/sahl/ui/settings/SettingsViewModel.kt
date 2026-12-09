@@ -29,6 +29,7 @@ data class SettingsUiState(
     val dynamicColor: Boolean = false,
     val currencyCode: String = "DZD",
     val hiddenFeatures: Set<String> = emptySet(),
+    val pinnedFeatures: Set<String> = emptySet(),
     val appLockEnabled: Boolean = false,
 )
 
@@ -44,10 +45,11 @@ class SettingsViewModel @Inject constructor(
         preferences.themeMode,
         preferences.dynamicColor,
         preferences.currencyCode,
-        preferences.hiddenFeatures,
+        combine(preferences.hiddenFeatures, preferences.pinnedFeatures, ::Pair),
         preferences.appLockEnabled,
-        ::SettingsUiState,
-    ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+    ) { themeMode, dynamicColor, currencyCode, (hidden, pinned), appLockEnabled ->
+        SettingsUiState(themeMode, dynamicColor, currencyCode, hidden, pinned, appLockEnabled)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     val features: List<AppFeature> = features.sortedBy { it.order }
 
@@ -65,6 +67,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setFeatureVisible(featureId: String, visible: Boolean) {
         viewModelScope.launch { preferences.setFeatureHidden(featureId, hidden = !visible) }
+    }
+
+    fun setFeaturePinned(featureId: String, pinned: Boolean) {
+        viewModelScope.launch { preferences.setFeaturePinned(featureId, pinned) }
     }
 
     /** A backup that has been read and checked, waiting for the user to confirm replacing their data. */
