@@ -87,6 +87,7 @@ fun SahlApp(
                 HomeScreen(
                     features = visibleFeatures,
                     onOpenFeature = { navController.navigateToTopLevel(it.startRoute) },
+                    onNavigate = { navController.navigate(it) },
                 )
             }
             features.forEach { feature -> with(feature) { registerGraph(navController) } }

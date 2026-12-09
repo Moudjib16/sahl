@@ -35,5 +35,5 @@ class CounterFeature @Inject constructor() : AppFeature {
     }
 
     @Composable
-    override fun DashboardCard(onOpen: () -> Unit) = CounterDashboardCard(onOpen)
+    override fun DashboardCard(onOpen: () -> Unit, onNavigate: (route: Any) -> Unit) = CounterDashboardCard(onOpen)
 }
