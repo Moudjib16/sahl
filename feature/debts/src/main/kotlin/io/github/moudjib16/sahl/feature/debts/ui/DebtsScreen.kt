@@ -171,7 +171,7 @@ private fun TotalTile(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(label, style = MaterialTheme.typography.labelLarge)
-            MoneyText(amountMinor, currencyCode, style = MaterialTheme.typography.titleLarge)
+            MoneyText(amountMinor, currencyCode, style = MaterialTheme.typography.titleMedium)
         }
     }
 }
