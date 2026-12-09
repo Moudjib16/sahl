@@ -1,0 +1,17 @@
+package io.github.moudjib16.sahl.feature.countdown.di
+
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
+import io.github.moudjib16.sahl.core.featureapi.BackupContributor
+import io.github.moudjib16.sahl.feature.countdown.data.CountdownBackup
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class CountdownFeatureModule {
+    @Binds
+    @IntoSet
+    abstract fun bindBackup(backup: CountdownBackup): BackupContributor
+}
