@@ -49,4 +49,16 @@ class CurrentDateTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    @Test
+    fun emitsEachMinuteOnTheMinute() = runTest {
+        val clock = virtualClock(Instant.parse("2026-12-09T08:00:40Z"), ZoneId.of("Africa/Algiers"))
+
+        currentMinute(clock).test {
+            assertEquals(Instant.parse("2026-12-09T08:00:00Z"), awaitItem().toInstant())
+            assertEquals(Instant.parse("2026-12-09T08:01:00Z"), awaitItem().toInstant())
+            assertEquals(Duration.ofSeconds(20).toMillis(), testScheduler.currentTime)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

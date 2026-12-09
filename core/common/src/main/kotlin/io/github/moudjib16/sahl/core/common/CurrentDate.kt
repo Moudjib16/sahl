@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.flow
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 
 /**
  * Today in the clock's time zone, emitted again at each local midnight, so screens built on dates
@@ -17,6 +19,18 @@ fun currentDate(clock: Clock): Flow<LocalDate> = flow {
     while (true) {
         emit(LocalDate.now(clock))
         delay(millisUntilNextDay(clock))
+    }
+}.distinctUntilChanged()
+
+/**
+ * The current moment to the minute, emitted again at the start of each minute, for screens that
+ * show hours or minutes left. Like [currentDate], it runs only while collected.
+ */
+fun currentMinute(clock: Clock): Flow<ZonedDateTime> = flow {
+    while (true) {
+        val now = ZonedDateTime.now(clock).truncatedTo(ChronoUnit.MINUTES)
+        emit(now)
+        delay(Duration.between(clock.instant(), now.plusMinutes(1).toInstant()).toMillis().coerceAtLeast(1))
     }
 }.distinctUntilChanged()
 
