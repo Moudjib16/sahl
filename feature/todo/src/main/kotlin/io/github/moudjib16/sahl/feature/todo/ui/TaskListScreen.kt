@@ -341,7 +341,12 @@ private fun SwipeableTaskRow(
                     // Under "All" the completed task stays in the list, so the row has to slide back.
                     scope.launch { state.reset() }
                 }
-                SwipeToDismissBoxValue.EndToStart -> onDelete()
+                SwipeToDismissBoxValue.EndToStart -> {
+                    onDelete()
+                    // The swipe state is saved under the task's key; undo brings the same key back, and a
+                    // saved "dismissed" state would delete the task again at once.
+                    scope.launch { state.snapTo(SwipeToDismissBoxValue.Settled) }
+                }
                 SwipeToDismissBoxValue.Settled -> Unit
             }
         },
