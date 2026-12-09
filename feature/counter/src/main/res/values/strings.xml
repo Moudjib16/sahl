@@ -1,0 +1,38 @@
+<resources>
+    <string name="counter_title">Counters</string>
+
+    <string name="counter_empty_title">No counters yet</string>
+    <string name="counter_empty_message">Count laps, dhikr or anything else, one tap at a time.</string>
+    <string name="counter_new">New counter</string>
+    <string name="counter_edit">Edit counter</string>
+    <string name="counter_name">Name</string>
+    <string name="counter_step">Adds per tap</string>
+    <string name="counter_target_label">Target</string>
+    <string name="counter_no_target">None</string>
+    <string name="counter_save">Save</string>
+    <string name="counter_cancel">Cancel</string>
+
+    <string name="counter_target">Target %1$s</string>
+    <string name="counter_step_summary">Adds %1$d per tap</string>
+    <string name="counter_target_and_step">Target %1$s, adds %2$d per tap</string>
+    <string name="counter_of_target">of %1$s</string>
+
+    <string name="counter_more_options">More options for %1$s</string>
+    <string name="counter_move_up">Move up</string>
+    <string name="counter_move_down">Move down</string>
+    <string name="counter_delete">Delete</string>
+    <string name="counter_deleted">Counter deleted</string>
+    <string name="counter_undo">Undo</string>
+
+    <string name="counter_back">Back</string>
+    <string name="counter_more">More options</string>
+    <string name="counter_reset">Reset</string>
+    <string name="counter_reset_title">Reset %1$s?</string>
+    <string name="counter_reset_message">The count goes back to 0.</string>
+    <string name="counter_add_step">Add %1$d</string>
+    <string name="counter_subtract_step">Subtract %1$d</string>
+    <string name="counter_tap_hint">Tap anywhere to add %1$d</string>
+    <string name="counter_add_step_to">Add %1$d to %2$s</string>
+    <string name="counter_plus_step">+%1$d</string>
+    <string name="counter_name_and_target">%1$s, target %2$s</string>
+</resources>
