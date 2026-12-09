@@ -63,4 +63,23 @@ class UserPreferencesRepositoryTest {
         repository.setFeatureHidden("budget", false)
         assertEquals(setOf("todo"), repository.hiddenFeatures.first())
     }
+
+    @Test
+    fun todoAndBudgetArePinnedUntilChangedAndAtMostThreeFit() = runTest {
+        val repository = repository(backgroundScope)
+        assertEquals(setOf("todo", "budget"), repository.pinnedFeatures.first())
+        repository.setFeaturePinned("counter", true)
+        repository.setFeaturePinned("notes", true)
+        assertEquals(setOf("todo", "budget", "counter"), repository.pinnedFeatures.first())
+        repository.setFeaturePinned("todo", false)
+        assertEquals(setOf("budget", "counter"), repository.pinnedFeatures.first())
+    }
+
+    @Test
+    fun hidingAFeatureUnpinsIt() = runTest {
+        val repository = repository(backgroundScope)
+        repository.setFeatureHidden("budget", true)
+        repository.setFeatureHidden("budget", false)
+        assertEquals(setOf("todo"), repository.pinnedFeatures.first())
+    }
 }

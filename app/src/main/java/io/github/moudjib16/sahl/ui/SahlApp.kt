@@ -40,9 +40,17 @@ data object HomeRoute
 @Serializable
 data object SettingsRoute
 
-/** [features] all keep their screens, so links such as reminders still open; only [visibleFeatures] show in the bar and on Home. */
+/**
+ * [features] all keep their screens, so links such as reminders still open; only [visibleFeatures]
+ * show on Home, and only [pinnedFeatures] in the bar.
+ */
 @Composable
-fun SahlApp(features: List<AppFeature>, visibleFeatures: List<AppFeature>, modifier: Modifier = Modifier) {
+fun SahlApp(
+    features: List<AppFeature>,
+    visibleFeatures: List<AppFeature>,
+    pinnedFeatures: List<AppFeature>,
+    modifier: Modifier = Modifier,
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
@@ -55,11 +63,13 @@ fun SahlApp(features: List<AppFeature>, visibleFeatures: List<AppFeature>, modif
         bottomBar = {
             AnimatedVisibility(showBottomBar, enter = expandVertically(), exit = shrinkVertically()) {
                 NavigationBar {
-                    TopLevelItem(destination, HomeRoute, SahlIcons.Home, stringResource(R.string.nav_home), navController)
-                    visibleFeatures.forEach { feature ->
-                        TopLevelItem(destination, feature.startRoute, feature.icon, stringResource(feature.title), navController)
+                    // A feature that is not in the bar is opened from Home, so Home stays selected while it shows.
+                    val onHome = destination.isOn(HomeRoute) || features.any { it !in pinnedFeatures && destination.isOn(it.startRoute) }
+                    TopLevelItem(onHome, HomeRoute, SahlIcons.Home, stringResource(R.string.nav_home), navController)
+                    pinnedFeatures.forEach { feature ->
+                        TopLevelItem(destination.isOn(feature.startRoute), feature.startRoute, feature.icon, stringResource(feature.title), navController)
                     }
-                    TopLevelItem(destination, SettingsRoute, SahlIcons.Settings, stringResource(R.string.nav_settings), navController)
+                    TopLevelItem(destination.isOn(SettingsRoute), SettingsRoute, SahlIcons.Settings, stringResource(R.string.nav_settings), navController)
                 }
             }
         },
@@ -87,19 +97,21 @@ fun SahlApp(features: List<AppFeature>, visibleFeatures: List<AppFeature>, modif
 
 @Composable
 private fun RowScope.TopLevelItem(
-    destination: NavDestination?,
+    selected: Boolean,
     route: Any,
     icon: ImageVector,
     label: String,
     navController: NavController,
 ) {
     NavigationBarItem(
-        selected = destination?.hierarchy?.any { it.hasRoute(route::class) } == true,
+        selected = selected,
         onClick = { navController.navigateToTopLevel(route) },
         icon = { Icon(icon, contentDescription = null) },
         label = { Text(label) },
     )
 }
+
+private fun NavDestination?.isOn(route: Any) = this?.hierarchy?.any { it.hasRoute(route::class) } == true
 
 // Standard top-level navigation: one copy of each tab on the back stack, with its state kept.
 private fun NavController.navigateToTopLevel(route: Any) = navigate(route) {

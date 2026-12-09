@@ -31,6 +31,9 @@ class MainActivityViewModel @Inject constructor(
     val hiddenFeatures: StateFlow<Set<String>> = preferences.hiddenFeatures
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
+    val pinnedFeatures: StateFlow<Set<String>> = preferences.pinnedFeatures
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
     // Eager, so the lock decision on return never waits for a collector.
     val appLockEnabled: StateFlow<Boolean> = preferences.appLockEnabled
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)

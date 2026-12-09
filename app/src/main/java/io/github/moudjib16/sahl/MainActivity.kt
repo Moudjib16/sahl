@@ -55,6 +55,7 @@ class MainActivity : FragmentActivity() {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
             val hiddenFeatures by viewModel.hiddenFeatures.collectAsStateWithLifecycle()
+            val pinnedFeatures by viewModel.pinnedFeatures.collectAsStateWithLifecycle()
             val appLockEnabled by viewModel.appLockEnabled.collectAsStateWithLifecycle()
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -90,9 +91,11 @@ class MainActivity : FragmentActivity() {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     // The app stays composed under the lock so its navigation and form state survive.
                     if (lockState != LockState.UNKNOWN) {
+                        val visibleFeatures = sortedFeatures.filterNot { it.id in hiddenFeatures }
                         SahlApp(
                             features = sortedFeatures,
-                            visibleFeatures = sortedFeatures.filterNot { it.id in hiddenFeatures },
+                            visibleFeatures = visibleFeatures,
+                            pinnedFeatures = visibleFeatures.filter { it.id in pinnedFeatures },
                             modifier = if (lockState == LockState.LOCKED) Modifier.clearAndSetSemantics {} else Modifier,
                         )
                     }
