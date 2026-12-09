@@ -21,6 +21,10 @@ interface AppFeature {
 
     fun NavGraphBuilder.registerGraph(navController: NavController)
 
+    /**
+     * The feature's summary on Home. [onOpen] opens the feature like its navigation bar item;
+     * [onNavigate] opens one of its own routes on top of Home, such as a screen for a new item.
+     */
     @Composable
-    fun DashboardCard(onOpen: () -> Unit)
+    fun DashboardCard(onOpen: () -> Unit, onNavigate: (route: Any) -> Unit)
 }

@@ -26,5 +26,5 @@ class CountdownFeature @Inject constructor() : AppFeature {
     }
 
     @Composable
-    override fun DashboardCard(onOpen: () -> Unit) = CountdownDashboardCard(onOpen)
+    override fun DashboardCard(onOpen: () -> Unit, onNavigate: (route: Any) -> Unit) = CountdownDashboardCard(onOpen)
 }

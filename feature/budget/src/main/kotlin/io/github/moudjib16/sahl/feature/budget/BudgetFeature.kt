@@ -56,5 +56,5 @@ class BudgetFeature @Inject constructor() : AppFeature {
     }
 
     @Composable
-    override fun DashboardCard(onOpen: () -> Unit) = BudgetDashboardCard(stringResource(title), onOpen)
+    override fun DashboardCard(onOpen: () -> Unit, onNavigate: (route: Any) -> Unit) = BudgetDashboardCard(stringResource(title), onOpen)
 }

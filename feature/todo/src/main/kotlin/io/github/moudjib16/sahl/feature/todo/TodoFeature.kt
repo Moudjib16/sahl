@@ -51,5 +51,5 @@ class TodoFeature @Inject constructor() : AppFeature {
     }
 
     @Composable
-    override fun DashboardCard(onOpen: () -> Unit) = TodoDashboardCard(onOpen)
+    override fun DashboardCard(onOpen: () -> Unit, onNavigate: (route: Any) -> Unit) = TodoDashboardCard(onOpen)
 }

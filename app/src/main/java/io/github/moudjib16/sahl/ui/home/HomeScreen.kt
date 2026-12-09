@@ -29,6 +29,7 @@ import java.util.Locale
 internal fun HomeScreen(
     features: List<AppFeature>,
     onOpenFeature: (AppFeature) -> Unit,
+    onNavigate: (route: Any) -> Unit,
 ) {
     Scaffold { padding ->
         val layoutDirection = LocalLayoutDirection.current
@@ -43,7 +44,7 @@ internal fun HomeScreen(
         ) {
             item { Header(Modifier.padding(bottom = 12.dp)) }
             items(features, key = { it.id }) { feature ->
-                feature.DashboardCard(onOpen = { onOpenFeature(feature) })
+                feature.DashboardCard(onOpen = { onOpenFeature(feature) }, onNavigate = onNavigate)
             }
             if (features.isEmpty()) {
                 item {
