@@ -13,9 +13,9 @@ interface CountdownDao {
     @Query("SELECT * FROM countdowns ORDER BY date, id")
     fun observeAll(): Flow<List<Countdown>>
 
-    /** The soonest countdown on or after [today], as a list of zero or one, so "none" differs from "not loaded yet". */
+    /** The soonest countdown that is not archived, on or after [today]. */
     @Query("SELECT * FROM countdowns WHERE archived = 0 AND date >= :today ORDER BY date, id LIMIT 1")
-    fun observeNext(today: LocalDate): Flow<List<Countdown>>
+    fun observeNext(today: LocalDate): Flow<Countdown?>
 
     @Query("SELECT * FROM countdowns")
     suspend fun getAll(): List<Countdown>
