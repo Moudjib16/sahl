@@ -1,4 +1,4 @@
-package io.github.moudjib16.sahl.feature.counter.ui
+package io.github.moudjib16.sahl.core.ui
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import io.github.moudjib16.sahl.core.ui.eightPointStarPath
 
 /**
  * The eight-point star as a progress dial: [progress] (0 to 1) is traced clockwise from the top
@@ -27,7 +26,7 @@ import io.github.moudjib16.sahl.core.ui.eightPointStarPath
  * With no target, pass null and the outline is simply drawn in full.
  */
 @Composable
-internal fun StarDial(
+fun StarDial(
     progress: Float?,
     reached: Boolean,
     color: Color,
