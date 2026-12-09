@@ -46,6 +46,6 @@ class DebtsRepository @Inject constructor(
 
     suspend fun deleteRepayment(repayment: Repayment) = dao.deleteRepayment(repayment)
 
-    /** Puts a deleted repayment back with its id, for undo. */
-    suspend fun restoreRepayment(repayment: Repayment) = dao.insertRepayment(repayment)
+    /** Puts a deleted repayment back with its id, for undo; refused if the debt has been paid down in the meantime. */
+    suspend fun restoreRepayment(repayment: Repayment): Boolean = dao.addRepayment(repayment)
 }

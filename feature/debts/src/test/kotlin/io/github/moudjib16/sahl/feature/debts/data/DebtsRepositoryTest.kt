@@ -89,6 +89,18 @@ class DebtsRepositoryTest {
     }
 
     @Test
+    fun undoingADeletedRepaymentIsRefusedWhenItWouldOverpay() = runTest {
+        val id = lend("Sara", 10_000)
+        repository.addRepayment(id, 6_000, today, "")
+        val repayment = repository.repayments(id).first().single()
+        repository.deleteRepayment(repayment)
+        repository.addRepayment(id, 7_000, today, "")
+
+        assertFalse(repository.restoreRepayment(repayment))
+        assertEquals(3_000L, summary(id).remainingMinor)
+    }
+
+    @Test
     fun deletingADebtDeletesItsRepayments() = runTest {
         val id = lend("Sara", 10_000)
         repository.addRepayment(id, 2_000, today, "")
