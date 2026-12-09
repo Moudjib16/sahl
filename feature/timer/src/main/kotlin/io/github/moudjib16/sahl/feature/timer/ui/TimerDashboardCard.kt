@@ -39,6 +39,7 @@ import javax.inject.Inject
 data class TimerCardState(
     val timer: ActiveTimer?,
     val minutesLeft: Int,
+    val elapsed: Boolean,
     val todaySeconds: Int,
 )
 
@@ -53,9 +54,9 @@ class TimerDashboardViewModel @Inject constructor(repository: TimerRepository, c
     }
 
     /** Null until the first values have loaded. */
-    val state: StateFlow<TimerCardState?> = combine(repository.timer, currentMinute(clock), todaySeconds) { timer, now, today ->
-        val seconds = timer?.let { TimerMachine.remainingSeconds(it, now.toInstant()) } ?: 0
-        TimerCardState(timer, minutesLeft = (seconds + 59) / 60, todaySeconds = today)
+    val state: StateFlow<TimerCardState?> = combine(repository.timer, currentMinute(clock), todaySeconds) { timer, _, today ->
+        val seconds = timer?.let { TimerMachine.remainingSeconds(it, clock.instant()) } ?: 0
+        TimerCardState(timer, minutesLeft = (seconds + 59) / 60, elapsed = timer != null && seconds == 0, todaySeconds = today)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
@@ -68,7 +69,11 @@ internal fun TimerDashboardCard(onOpen: () -> Unit, viewModel: TimerDashboardVie
         when (timer?.status) {
             TimerStatus.RUNNING, TimerStatus.PAUSED -> {
                 Text(
-                    text = stringResource(if (timer.status == TimerStatus.RUNNING) R.string.timer_card_left else R.string.timer_card_paused, card.minutesLeft),
+                    text = when {
+                        timer.status == TimerStatus.PAUSED -> stringResource(R.string.timer_card_paused, card.minutesLeft)
+                        card.elapsed -> stringResource(R.string.timer_card_up)
+                        else -> stringResource(R.string.timer_card_left, card.minutesLeft)
+                    },
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 Text(kindName(timer.kind), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

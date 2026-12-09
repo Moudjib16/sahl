@@ -40,5 +40,6 @@
     <string name="timer_card_none">No focus yet today</string>
     <string name="timer_card_today">%1$s focused today</string>
     <string name="timer_card_left">%d min left</string>
+    <string name="timer_card_up">Time is up</string>
     <string name="timer_card_paused">Paused, %d min left</string>
 </resources>

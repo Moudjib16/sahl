@@ -14,8 +14,13 @@ class AndroidAlarmScheduler @Inject constructor(
     // setAlarmClock fires on time even in Doze and, unlike other exact alarms, needs no permission.
     // The price is the alarm icon in the status bar while a timer runs.
     override fun schedule(at: Instant) {
-        val info = AlarmManager.AlarmClockInfo(at.toEpochMilli(), TimerIntents.openTimer(context))
-        alarmManager.setAlarmClock(info, TimerIntents.broadcast(context, TimerIntents.ACTION_ALARM))
+        val ring = TimerIntents.broadcast(context, TimerIntents.ACTION_ALARM)
+        try {
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(at.toEpochMilli(), TimerIntents.openTimer(context)), ring)
+        } catch (_: SecurityException) {
+            // Some phones can revoke exact alarms; an inexact alarm may ring a little late but still rings.
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), ring)
+        }
     }
 
     override fun cancel() = alarmManager.cancel(TimerIntents.broadcast(context, TimerIntents.ACTION_ALARM))
