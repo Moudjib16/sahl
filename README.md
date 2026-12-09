@@ -8,13 +8,20 @@
 [![Release](https://img.shields.io/github/v/release/Moudjib16/sahl)](https://github.com/Moudjib16/sahl/releases/latest)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 
-Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools in one place. Version 1.0 has a task list and a budget tracker; each tool is its own module, you choose which ones appear on Home, and more will be added over time. Everything stays on the phone: there is no account and no server, and the app doesn't even have the internet permission. You can check that in the app's permission list in Android settings.
+Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools in one place: tasks, a budget, counters, countdowns, notes, shopping lists and habits. Each tool is its own module, and you choose which ones appear on Home and in the navigation bar. The 1.0 release has Tasks and Budget; the other five are on `main` and come with the next release. Everything stays on the phone: there is no account and no server, and the app doesn't even have the internet permission. You can check that in the app's permission list in Android settings.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="24%" alt="Home screen with today's tasks and this month's budget">
-  <img src="docs/screenshots/tasks.png" width="24%" alt="Task list with overdue, upcoming and completed tasks">
-  <img src="docs/screenshots/budgets.png" width="24%" alt="Monthly limits per category with progress bars">
-  <img src="docs/screenshots/stats.png" width="24%" alt="Charts for spending by category and income against expenses">
+  <img src="docs/screenshots/home.png" width="30%" alt="Home screen showing cards for today's tasks, budget, counters, countdowns and notes">
+  <img src="docs/screenshots/tasks.png" width="30%" alt="Task list with overdue, upcoming and completed tasks">
+  <img src="docs/screenshots/budgets.png" width="30%" alt="Monthly limits per category with progress bars">
+  <br>
+  <img src="docs/screenshots/stats.png" width="30%" alt="Charts for spending by category and income against expenses">
+  <img src="docs/screenshots/counters.png" width="30%" alt="Tally counter with a target traced around the eight-point star">
+  <img src="docs/screenshots/countdowns.png" width="30%" alt="Countdowns in hours and days, with past dates separated below">
+  <br>
+  <img src="docs/screenshots/notes.png" width="30%" alt="Plain-text notes with pinned and recent items">
+  <img src="docs/screenshots/shopping.png" width="30%" alt="Shopping list with quick add, quantities and items in the cart">
+  <img src="docs/screenshots/habits.png" width="30%" alt="Habit calendar with current and best streaks and eight-point stars">
 </p>
 
 ## What it does
@@ -23,9 +30,19 @@ Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools 
 
 **Budget.** Cash, CCP (Algérie Poste) and bank accounts with their balances. Income and expenses grouped by day and filtered by account or category. A monthly limit per category that turns saffron past 80% and red once it's exceeded; a new month starts with the previous month's limits. Charts for spending by category, income against expenses over six months, and the balance through the month.
 
-**Home.** One card per tool: what's due today, with a row of stars that fill in as tasks get done, and how much of the month's budget is left.
+**Counters.** Tally counters for laps, dhikr or stock. The whole screen is one large button that adds a step, with a smaller one to take a step back, and every tap gives a light vibration. An optional target is traced around the eight-point star, which fills when you reach it. Counts never go below zero.
 
-**Settings.** Light, dark and AMOLED themes, with your wallpaper colours as an option. A currency (DZD by default). Tools you don't use can be hidden. App lock asks for your fingerprint, face or screen lock when Sahl opens and after a minute away. Backup writes all data to a JSON file you choose, and restore brings it back. The file is plain, unencrypted JSON that holds your balances and transactions, so keep it somewhere private.
+**Countdowns.** Days left until an exam, a trip or a birthday, with "Today" and "Tomorrow" instead of 0 and 1. A countdown can have a time and count in hours instead of days, and a day when the clocks change counts as 23 or 25 hours. Dates that have passed move to their own section until you archive them.
+
+**Notes.** Plain-text notes with no save button: a note is saved as you type and again when you leave it, so going back, switching apps or Android closing the app never loses a sentence. Pin, search, share as text, and delete with undo.
+
+**Shopping.** Several lists. Quick add keeps the keyboard open for the next item and takes an optional quantity. Tap an item to put it in the cart, swipe it away to delete it, and clear the cart at the end; it's made to be used with one hand in a shop.
+
+**Habits.** Habits on the weekdays you choose. Tick today from the list, or any earlier day from a month calendar. Days a habit isn't scheduled neither break nor extend its streak, and each habit shows its current and best streak.
+
+**Home and navigation.** One card per tool: what's due today, with stars that fill as tasks get done, how much of the month's budget is left, the counter you used last with a quick +1, the next countdown, your latest notes, what's left to buy and today's habits. The navigation bar holds Home, Settings and up to three tools you pin; the others open from their card on Home.
+
+**Settings.** Light, dark and AMOLED themes, with your wallpaper colours as an option. A currency (DZD by default). Tools you don't use can be hidden, and up to three can be pinned to the navigation bar. App lock asks for your fingerprint, face or screen lock when Sahl opens and after a minute away. Backup writes all data to a JSON file you choose, and restore brings it back. The file is plain, unencrypted JSON that holds your balances, transactions and notes, so keep it somewhere private.
 
 ## Install
 
@@ -49,7 +66,7 @@ On Windows, use `gradlew.bat`. If Gradle can't find a JDK, point `JAVA_HOME` at 
 
 Debug builds install as a separate app, "Sahl debug", so they never touch the data of an installed release.
 
-The unit tests cover the Room DAOs and repositories, the view models, form validation, money formatting, app lock timing, and backup and restore for each feature. CI runs them with a debug build on every pull request and every push to `main`.
+The unit tests cover the Room DAOs and repositories, the view models, form validation, money formatting, app lock timing, date maths across month ends, leap years and clock changes, habit streaks, and backup and restore for each feature. CI runs them with a debug build on every pull request and every push to `main`.
 
 Release builds are shrunk with R8, signed by CI and attached to a GitHub release when a `v*` tag is pushed. Signing a release locally is described in [docs/RELEASING.md](docs/RELEASING.md).
 
@@ -60,13 +77,18 @@ Kotlin and Jetpack Compose with Material 3, MVVM, Hilt, Room, DataStore, WorkMan
 ```
 app/                 the shell: navigation, Home, Settings, backup and app lock
 build-logic/         Gradle convention plugins shared by the modules
-core/common          plain Kotlin utilities such as money formatting
+core/common          money formatting, and the current date and time as flows that move on at midnight
 core/datastore       user preferences
 core/feature-api     the contract every feature implements
 core/notifications   notification channels
 core/ui              theme, fonts and shared components
 feature/todo         tasks and reminders
 feature/budget       accounts, transactions, monthly limits and charts
+feature/counter      tally counters
+feature/countdown    countdowns to dates
+feature/notes        plain-text notes
+feature/shopping     shopping lists
+feature/habits       habits, streaks and the month calendar
 ```
 
 Each tool is a separate feature module that registers itself with Hilt through `AppFeature` and `BackupContributor`. The shell builds navigation, the Home cards and backups from whatever features are installed, and features never depend on each other. Each feature also keeps its own database. Adding a tool means adding a `feature/<name>` module, including it in `settings.gradle.kts` and adding it as a dependency of `app`.
@@ -75,7 +97,7 @@ Money is stored as whole numbers of centimes, never as floating point, and forma
 
 ## Fonts and icons
 
-The app bundles [Alexandria](https://github.com/Gue3bara/Alexandria) and [IBM Plex Sans Arabic](https://github.com/IBM/plex), both under the SIL Open Font License 1.1; the license texts are in `core/ui/licenses/`. Icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0).
+The app bundles [Alexandria](https://github.com/Gue3bara/Alexandria) and [IBM Plex Sans Arabic](https://github.com/IBM/plex), both under the SIL Open Font License 1.1; the license texts are in `core/ui/licenses/`. Most icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0); the few it doesn't have, such as the tally marks, hourglass and basket, are drawn for Sahl in the same sharp style.
 
 ## License
 
