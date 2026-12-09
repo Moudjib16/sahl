@@ -1,0 +1,44 @@
+<resources>
+    <string name="timer_title">Study timer</string>
+
+    <string name="timer_focus">Focus</string>
+    <string name="timer_short_break">Short break</string>
+    <string name="timer_long_break">Long break</string>
+
+    <string name="timer_pause">Pause</string>
+    <string name="timer_resume">Resume</string>
+    <string name="timer_stop">Stop</string>
+    <string name="timer_skip">Skip</string>
+    <string name="timer_start">Start</string>
+    <string name="timer_start_phase">Start %1$s</string>
+
+    <string name="timer_notification_paused">Paused, %1$s left</string>
+    <string name="timer_notification_next">Next: %1$s, %2$d min</string>
+    <string name="timer_focus_finished">Focus finished</string>
+    <string name="timer_break_finished">Break over</string>
+
+    <string name="timer_label_hint">What are you studying? (optional)</string>
+    <string name="timer_lengths">%1$d min focus, %2$d min break</string>
+    <string name="timer_start_phase_minutes">Start %1$s, %2$d min</string>
+    <string name="timer_notifications_off">Allow notifications in Android settings so the timer can ring when Sahl is closed.</string>
+
+    <string name="timer_settings_title">Timer lengths</string>
+    <string name="timer_setting_focus">Focus (minutes)</string>
+    <string name="timer_setting_short_break">Short break (minutes)</string>
+    <string name="timer_setting_long_break">Long break (minutes)</string>
+    <string name="timer_setting_every">Long break after every (focus phases)</string>
+    <string name="timer_save">Save</string>
+    <string name="timer_cancel">Cancel</string>
+
+    <string name="timer_today">Today</string>
+    <string name="timer_this_week">This week</string>
+    <string name="timer_no_label">No label</string>
+    <string name="timer_stats_empty">Focus time you finish adds up here, per label.</string>
+    <string name="timer_duration_hm">%1$d h %2$d min</string>
+    <string name="timer_duration_m">%d min</string>
+
+    <string name="timer_card_none">No focus yet today</string>
+    <string name="timer_card_today">%1$s focused today</string>
+    <string name="timer_card_left">%d min left</string>
+    <string name="timer_card_paused">Paused, %d min left</string>
+</resources>
