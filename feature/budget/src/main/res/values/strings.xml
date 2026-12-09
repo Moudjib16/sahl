@@ -39,9 +39,6 @@
     <string name="budget_account">Account</string>
     <string name="budget_date">Date</string>
     <string name="budget_note">Note</string>
-    <string name="budget_amount_description">Amount, %1$s %2$s</string>
-    <string name="budget_keypad_separator">Decimal separator</string>
-    <string name="budget_keypad_backspace">Delete last digit</string>
 
     <string name="budget_more_options">More options</string>
     <string name="budget_back">Back</string>

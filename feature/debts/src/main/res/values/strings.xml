@@ -1,0 +1,72 @@
+<resources>
+    <string name="debts_title">Debts</string>
+
+    <string name="debts_owed_to_me">Owed to me</string>
+    <string name="debts_i_owe">I owe</string>
+    <string name="debts_people">People</string>
+    <string name="debts_settled">Settled</string>
+    <string name="debts_net">Net balance</string>
+    <string name="debts_new">New debt</string>
+
+    <string name="debts_empty_owed_title">Nobody owes you</string>
+    <string name="debts_empty_owed_message">Lend something and write it down here, so it is not forgotten.</string>
+    <string name="debts_empty_owe_title">You owe nobody</string>
+    <string name="debts_empty_owe_message">When you borrow, add it here and tick it off as you pay it back.</string>
+    <string name="debts_empty_people_title">No open debts</string>
+    <string name="debts_empty_people_message">People you owe or who owe you appear here with what is left between you.</string>
+    <string name="debts_empty_settled_title">Nothing settled yet</string>
+    <string name="debts_empty_settled_message">A debt moves here once it is paid off.</string>
+
+    <string name="debts_person_owes_you">Owes you %1$s</string>
+    <string name="debts_you_owe_person">You owe %1$s</string>
+    <string name="debts_even">All even</string>
+    <plurals name="debts_open_count">
+        <item quantity="one">%d open debt</item>
+        <item quantity="other">%d open debts</item>
+    </plurals>
+    <string name="debts_of_total">of %1$s</string>
+    <string name="debts_paid_off">Paid off</string>
+    <string name="debts_all_clear">All settled</string>
+    <string name="debts_none_yet">No debts yet</string>
+    <plurals name="debts_overdue_count">
+        <item quantity="one">%d overdue</item>
+        <item quantity="other">%d overdue</item>
+    </plurals>
+
+    <string name="debts_today">Today</string>
+    <string name="debts_yesterday">Yesterday</string>
+    <string name="debts_due_today">Due today</string>
+    <string name="debts_due">Due %1$s</string>
+    <string name="debts_overdue_since">Overdue since %1$s</string>
+
+    <string name="debts_edit_new">New debt</string>
+    <string name="debts_edit_existing">Edit debt</string>
+    <string name="debts_close">Close</string>
+    <string name="debts_save">Save</string>
+    <string name="debts_person">Person</string>
+    <string name="debts_note">Note</string>
+    <string name="debts_date">Date</string>
+    <string name="debts_due_date">Due date</string>
+    <string name="debts_no_due_date">No due date</string>
+    <string name="debts_clear_due_date">Remove due date</string>
+    <string name="debts_repaid_so_far">Repaid so far: %1$s. The amount cannot be lower.</string>
+
+    <string name="debts_back">Back</string>
+    <string name="debts_more">More options</string>
+    <string name="debts_edit">Edit</string>
+    <string name="debts_delete">Delete</string>
+    <string name="debts_delete_title">Delete this debt?</string>
+    <string name="debts_delete_message">Its repayments are deleted too.</string>
+    <string name="debts_remaining">Remaining</string>
+    <string name="debts_paid_so_far">%1$s paid back</string>
+    <string name="debts_started">Since %1$s</string>
+    <string name="debts_add_repayment">Add repayment</string>
+    <string name="debts_repayments">Repayments</string>
+    <string name="debts_repayments_empty">Nothing paid back yet.</string>
+    <string name="debts_repayment_deleted">Repayment deleted</string>
+    <string name="debts_undo">Undo</string>
+    <string name="debts_delete_repayment">Delete repayment</string>
+    <string name="debts_record">Record</string>
+    <string name="debts_pay_all">Pay the rest (%1$s)</string>
+    <string name="debts_repayment_title">Repayment</string>
+</resources>

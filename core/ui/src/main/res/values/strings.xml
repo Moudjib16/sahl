@@ -2,6 +2,9 @@
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
     <string name="pick_time">Pick a time</string>
+    <string name="amount_description">Amount, %1$s %2$s</string>
+    <string name="keypad_separator">Decimal separator</string>
+    <string name="keypad_backspace">Delete last digit</string>
     <string name="swatch_teal">Teal</string>
     <string name="swatch_saffron">Saffron</string>
     <string name="swatch_brick">Brick</string>

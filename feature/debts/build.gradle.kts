@@ -1,0 +1,18 @@
+plugins {
+    id("sahl.feature")
+    id("sahl.room")
+}
+
+android {
+    namespace = "io.github.moudjib16.sahl.feature.debts"
+    testOptions.unitTests.isIncludeAndroidResources = true
+}
+
+dependencies {
+    implementation(project(":core:datastore"))
+
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+}

@@ -1,4 +1,4 @@
-package io.github.moudjib16.sahl.feature.budget.ui
+package io.github.moudjib16.sahl.core.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
