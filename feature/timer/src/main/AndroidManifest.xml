@@ -4,6 +4,13 @@
     <!-- Alarms are dropped on reboot, so a running timer is re-armed when the phone starts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Since Android 12 even setAlarmClock needs one of these. USE_EXACT_ALARM is granted at install for timer apps
+         on 13+; Android 12 only has the older permission, which is granted by default there. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+
     <application>
         <receiver
             android:name=".alarm.TimerReceiver"
