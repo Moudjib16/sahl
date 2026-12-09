@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
+import io.github.moudjib16.sahl.core.ui.StarMarker
 import io.github.moudjib16.sahl.core.ui.SwatchColors
 import io.github.moudjib16.sahl.feature.counter.R
 import io.github.moudjib16.sahl.feature.counter.data.Counter
