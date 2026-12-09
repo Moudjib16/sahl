@@ -1,4 +1,4 @@
-package io.github.moudjib16.sahl.feature.budget.ui
+package io.github.moudjib16.sahl.core.ui
 
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
@@ -7,7 +7,7 @@ import java.text.NumberFormat
  * What the keypad types: plain text such as "1500" or "12.5", always with '.' as the separator,
  * so [io.github.moudjib16.sahl.core.common.MoneyFormatter.parse] can read it.
  */
-internal object AmountInput {
+object AmountInput {
     // Twelve digits keep any amount far inside a Long once converted to minor units.
     private const val MAX_WHOLE_DIGITS = 12
 
