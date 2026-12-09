@@ -29,8 +29,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
-/** Today's scheduled habits, each with its color and whether it is done. */
-data class TodayHabits(val habits: List<Pair<Int, Boolean>>) {
+/** Today's scheduled habits, each with its color and whether it is done; [hasHabits] tells "none yet" from "none today". */
+data class TodayHabits(val habits: List<Pair<Int, Boolean>>, val hasHabits: Boolean) {
     val done get() = habits.count { it.second }
 }
 
@@ -39,8 +39,10 @@ class HabitsDashboardViewModel @Inject constructor(repository: HabitsRepository)
     val today: StateFlow<TodayHabits?> =
         combine(repository.today, repository.habits, repository.checks) { today, habits, checks ->
             val done = checks.datesByHabit()
+            val active = habits.filter { !it.archived }
             TodayHabits(
-                habits.filter { !it.archived && it.isScheduledOn(today) }.map { it.color to (today in done[it.id].orEmpty()) },
+                active.filter { it.isScheduledOn(today) }.map { it.color to (today in done[it.id].orEmpty()) },
+                hasHabits = active.isNotEmpty(),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
@@ -53,6 +55,7 @@ internal fun HabitsDashboardCard(onOpen: () -> Unit, viewModel: HabitsDashboardV
     SummaryCard(title = stringResource(R.string.habits_title), onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
         val state = today ?: return@SummaryCard
         val headline = when {
+            !state.hasHabits -> stringResource(R.string.habits_empty_title)
             state.habits.isEmpty() -> stringResource(R.string.habits_nothing_today)
             state.done == state.habits.size -> stringResource(R.string.habits_card_all_done)
             else -> stringResource(R.string.habits_card_progress, state.done, state.habits.size)
