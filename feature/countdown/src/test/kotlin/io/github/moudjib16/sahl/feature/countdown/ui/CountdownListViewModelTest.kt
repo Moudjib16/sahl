@@ -9,6 +9,7 @@ import io.github.moudjib16.sahl.feature.countdown.data.CountdownDatabase
 import io.github.moudjib16.sahl.feature.countdown.data.CountdownRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -44,7 +45,9 @@ class CountdownListViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher(scheduler))
+        // Queries on the test scheduler too, so runTest cannot skip ahead to midnight while one is in flight.
         database = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), CountdownDatabase::class.java)
+            .setQueryCoroutineContext(StandardTestDispatcher(scheduler))
             .allowMainThreadQueries()
             .build()
     }
