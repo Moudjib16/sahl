@@ -4,7 +4,6 @@
   <img src="docs/thumbnail.png" alt="سهل, Sahl's name in Arabic, ringed by zellige tiles">
 </p>
 
-[![CI](https://github.com/Moudjib16/sahl/actions/workflows/ci.yml/badge.svg)](https://github.com/Moudjib16/sahl/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Moudjib16/sahl)](https://github.com/Moudjib16/sahl/releases/latest)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 
@@ -24,6 +23,9 @@ Everything stays on the phone. There is no account and no server, and the app do
   <img src="docs/screenshots/notes.png" width="30%" alt="Plain-text notes with pinned and recent items">
   <img src="docs/screenshots/shopping.png" width="30%" alt="Shopping list with quick add, quantities and items in the cart">
   <img src="docs/screenshots/habits.png" width="30%" alt="Habit calendar with current and best streaks and eight-point stars">
+  <br>
+  <img src="docs/screenshots/debts.png" width="30%" alt="Debts owed to you and by you, with a net balance, an overdue debt and a partly repaid one">
+  <img src="docs/screenshots/timer.png" width="30%" alt="Study timer inside the eight-point star, with focus time today, this week and per label">
 </p>
 
 ## What it does
@@ -74,7 +76,7 @@ On Windows, use `gradlew.bat`. If Gradle can't find a JDK, point `JAVA_HOME` at 
 
 Debug builds install as a separate app, "Sahl debug", so they never touch the data of an installed release.
 
-The unit tests cover the Room DAOs and repositories, the view models, form validation, money formatting, app lock timing, date maths across month ends, leap years and clock changes, habit streaks, and backup and restore for each feature. CI runs them with a debug build on every pull request and every push to `main`.
+The unit tests cover the Room DAOs and repositories, the view models, form validation, money formatting, app lock timing, date maths across month ends, leap years and clock changes, habit streaks, and backup and restore for each feature. Run them with `./gradlew test`.
 
 Release builds are shrunk with R8, signed by CI and attached to a GitHub release when a `v*` tag is pushed. Signing a release locally is described in [docs/RELEASING.md](docs/RELEASING.md).
 
