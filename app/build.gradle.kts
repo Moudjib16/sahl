@@ -73,6 +73,7 @@ dependencies {
     implementation(project(":feature:counter"))
     implementation(project(":feature:countdown"))
     implementation(project(":feature:notes"))
+    implementation(project(":feature:shopping"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.biometric)
