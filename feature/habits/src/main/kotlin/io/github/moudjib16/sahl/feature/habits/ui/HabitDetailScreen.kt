@@ -50,7 +50,6 @@ import io.github.moudjib16.sahl.core.ui.eightPointStarPath
 import io.github.moudjib16.sahl.feature.habits.R
 import io.github.moudjib16.sahl.feature.habits.data.Habit
 import io.github.moudjib16.sahl.feature.habits.data.HabitStats
-import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -155,11 +154,9 @@ internal fun HabitDetailContent(
 
 @Composable
 private fun StatsRow(stats: HabitStats) {
-    val percent = remember { NumberFormat.getPercentInstance() }
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Stat(stats.currentStreak.toString(), stringResource(R.string.habits_current_streak), Modifier.weight(1f))
         Stat(stats.bestStreak.toString(), stringResource(R.string.habits_best_streak), Modifier.weight(1f))
-        Stat(stats.rate?.let(percent::format) ?: stringResource(R.string.habits_no_rate), stringResource(R.string.habits_rate), Modifier.weight(1f))
     }
 }
 
@@ -320,7 +317,7 @@ private fun HabitDetailContentPreview() {
                 today = today,
                 start = LocalDate.of(2026, 11, 20),
                 done = (1..9).filter { it != 4 }.map { LocalDate.of(2026, 12, it) }.toSet(),
-                stats = HabitStats(currentStreak = 5, bestStreak = 12, rate = 0.85f),
+                stats = HabitStats(currentStreak = 5, bestStreak = 12),
             ),
             month = YearMonth.of(2026, 12),
             onBack = {},

@@ -2,20 +2,12 @@ package io.github.moudjib16.sahl.feature.habits.data
 
 import java.time.LocalDate
 
-/** How many past days the completion rate looks at, today included. */
-const val RATE_DAYS = 30L
-
-data class HabitStats(
-    val currentStreak: Int,
-    val bestStreak: Int,
-    /** Share of scheduled days done in the last [RATE_DAYS] days, or null when none were scheduled yet. */
-    val rate: Float?,
-)
+data class HabitStats(val currentStreak: Int, val bestStreak: Int)
 
 /**
  * Streaks count scheduled days only: a day the habit is not scheduled neither breaks nor extends
  * a run, and days before [since] (when the habit was created) do not count at all. Today, when
- * not yet done, is still open: it neither breaks the streak nor lowers the rate.
+ * not yet done, is still open: it does not break the streak.
  */
 fun Habit.stats(done: Set<LocalDate>, since: LocalDate, today: LocalDate): HabitStats {
     // Ticks added by hand before the creation day are history the user chose to record.
@@ -46,16 +38,5 @@ fun Habit.stats(done: Set<LocalDate>, since: LocalDate, today: LocalDate): Habit
         day = day.plusDays(1)
     }
 
-    var scheduled = 0
-    var hits = 0
-    day = maxOf(start, today.minusDays(RATE_DAYS - 1))
-    while (!day.isAfter(today)) {
-        if (isScheduledOn(day) && !(day == today && todayOpen)) {
-            scheduled++
-            if (day in done) hits++
-        }
-        day = day.plusDays(1)
-    }
-
-    return HabitStats(current, best, if (scheduled == 0) null else hits.toFloat() / scheduled)
+    return HabitStats(current, best)
 }

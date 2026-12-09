@@ -27,15 +27,14 @@ class HabitStatsTest {
             "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-05", "2026-12-06", "2026-12-08", "2026-12-09", "2026-12-10",
         )
 
-        assertEquals(HabitStats(currentStreak = 3, bestStreak = 3, rate = 0.8f), stats)
+        assertEquals(HabitStats(currentStreak = 3, bestStreak = 3), stats)
     }
 
     @Test
-    fun todayNotYetDoneKeepsTheStreakAndDoesNotLowerTheRate() {
+    fun todayNotYetDoneKeepsTheStreak() {
         val stats = habit().statsOn(today = "2026-12-10", since = "2026-12-01", "2026-12-07", "2026-12-08", "2026-12-09")
 
         assertEquals(3, stats.currentStreak)
-        assertEquals(3f / 9, stats.rate!!, 0.0001f)
     }
 
     @Test
@@ -46,7 +45,7 @@ class HabitStatsTest {
             today = "2026-12-14", since = "2026-12-07",
             "2026-12-07", "2026-12-09", "2026-12-11", "2026-12-12", "2026-12-14",
         )
-        assertEquals(HabitStats(currentStreak = 4, bestStreak = 4, rate = 1f), allDone)
+        assertEquals(HabitStats(currentStreak = 4, bestStreak = 4), allDone)
 
         val wednesdayMissed = mondayWednesdayFriday.statsOn(today = "2026-12-14", since = "2026-12-07", "2026-12-07", "2026-12-11", "2026-12-14")
         assertEquals(2, wednesdayMissed.currentStreak)
@@ -54,16 +53,10 @@ class HabitStatsTest {
 
     @Test
     fun daysBeforeCreationDoNotCountUnlessTicked() {
-        assertEquals(HabitStats(3, 3, 1f), habit().statsOn(today = "2026-12-07", since = "2026-12-05", "2026-12-05", "2026-12-06", "2026-12-07"))
+        assertEquals(HabitStats(3, 3), habit().statsOn(today = "2026-12-07", since = "2026-12-05", "2026-12-05", "2026-12-06", "2026-12-07"))
 
         val backfilled = habit().statsOn(today = "2026-12-07", since = "2026-12-05", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07")
         assertEquals(5, backfilled.currentStreak)
-    }
-
-    @Test
-    fun aNewHabitWithNothingScheduledYetHasNoRate() {
-        // Created on Saturday 12 December for weekdays only; today is still that Saturday.
-        assertEquals(HabitStats(0, 0, null), habit(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY).statsOn(today = "2026-12-12", since = "2026-12-12"))
     }
 
     /** The acceptance check: a month of weekday ticks, counted by hand. */
@@ -80,12 +73,9 @@ class HabitStatsTest {
         )
 
         // Best run: 12, 13, 16 to 20, 23 = 8 days. Current: 25 to 27 = 3, today still open.
-        // Rate: 18 done out of the 20 weekdays before today.
-        assertEquals(HabitStats(currentStreak = 3, bestStreak = 8, rate = 0.9f), weekdays.statsOn("2026-11-30", "2026-11-01", *done))
+        assertEquals(HabitStats(currentStreak = 3, bestStreak = 8), weekdays.statsOn("2026-11-30", "2026-11-01", *done))
 
-        // Ticking today extends the streak and counts today: 19 of 21.
-        val withToday = weekdays.statsOn("2026-11-30", "2026-11-01", *done, "2026-11-30")
-        assertEquals(4, withToday.currentStreak)
-        assertEquals(19f / 21, withToday.rate!!, 0.0001f)
+        // Ticking today extends the streak.
+        assertEquals(HabitStats(currentStreak = 4, bestStreak = 8), weekdays.statsOn("2026-11-30", "2026-11-01", *done, "2026-11-30"))
     }
 }

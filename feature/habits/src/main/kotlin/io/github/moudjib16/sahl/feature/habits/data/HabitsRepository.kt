@@ -23,7 +23,7 @@ class HabitsRepository @Inject constructor(
 
     fun checks(habitId: Long): Flow<List<HabitCheck>> = dao.observeChecks(habitId)
 
-    /** The local day the habit was created, from which its streaks and rate start. */
+    /** The local day the habit was created, from which its streaks start. */
     fun startDate(habit: Habit): LocalDate = habit.createdAt.atZone(clock.zone).toLocalDate()
 
     suspend fun add(name: String, color: Int, weekdays: Int) {

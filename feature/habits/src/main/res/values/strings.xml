@@ -34,8 +34,6 @@
 
     <string name="habits_current_streak">Current streak</string>
     <string name="habits_best_streak">Best streak</string>
-    <string name="habits_rate">Last 30 days</string>
-    <string name="habits_no_rate">None yet</string>
     <string name="habits_previous_month">Previous month</string>
     <string name="habits_next_month">Next month</string>
     <string name="habits_day_done">%1$s, done</string>
