@@ -65,8 +65,6 @@
     <string name="todo_add_reminder">Add reminder</string>
     <string name="todo_remove_reminder">Remove reminder</string>
     <string name="todo_notifications_off">Notifications are off for Sahl, so this reminder won\'t appear. You can turn them on in system settings.</string>
-    <string name="todo_pick_time">Pick a time</string>
-    <string name="todo_ok">OK</string>
     <string name="todo_cancel">Cancel</string>
 
 
