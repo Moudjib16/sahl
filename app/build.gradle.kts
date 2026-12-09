@@ -76,6 +76,7 @@ dependencies {
     implementation(project(":feature:shopping"))
     implementation(project(":feature:habits"))
     implementation(project(":feature:debts"))
+    implementation(project(":feature:timer"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.biometric)
