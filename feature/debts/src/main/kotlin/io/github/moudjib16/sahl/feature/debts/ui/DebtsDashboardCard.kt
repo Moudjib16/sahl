@@ -27,10 +27,10 @@ import kotlinx.coroutines.flow.stateIn
 import java.time.Clock
 import javax.inject.Inject
 
-/** Null until the first values have loaded. */
 data class DebtsDashboardState(
     val currencyCode: String,
     val netMinor: Long,
+    val debtCount: Int,
     val openCount: Int,
     val overdueCount: Int,
 )
@@ -41,6 +41,7 @@ class DebtsDashboardViewModel @Inject constructor(
     preferences: UserPreferencesRepository,
     clock: Clock,
 ) : ViewModel() {
+    /** Null until the first values have loaded. */
     val state: StateFlow<DebtsDashboardState?> = combine(
         repository.summaries,
         preferences.currencyCode,
@@ -49,6 +50,7 @@ class DebtsDashboardViewModel @Inject constructor(
         DebtsDashboardState(
             currencyCode = currencyCode,
             netMinor = summaries.netMinor(),
+            debtCount = summaries.size,
             openCount = summaries.count { !it.isSettled },
             overdueCount = summaries.count { it.isOverdue(today) },
         )
@@ -61,7 +63,8 @@ internal fun DebtsDashboardCard(onOpen: () -> Unit, viewModel: DebtsDashboardVie
     SummaryCard(title = stringResource(R.string.debts_title), onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
         val summary = state ?: return@SummaryCard
         if (summary.openCount == 0) {
-            Text(stringResource(R.string.debts_all_clear), style = MaterialTheme.typography.headlineSmall)
+            // Nothing open can mean nothing was ever written down, or everything was paid back.
+            Text(stringResource(if (summary.debtCount == 0) R.string.debts_none_yet else R.string.debts_all_clear), style = MaterialTheme.typography.headlineSmall)
             return@SummaryCard
         }
         MoneyText(

@@ -59,6 +59,8 @@ import io.github.moudjib16.sahl.feature.debts.data.DebtSummary
 import io.github.moudjib16.sahl.feature.debts.data.Repayment
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Currency
 
 @Composable
@@ -236,7 +238,7 @@ private fun SummaryBlock(summary: DebtSummary, today: LocalDate, currencyCode: S
             }
         }
         Text(
-            text = stringResource(R.string.debts_started, dateLabel(debt.date, today)),
+            text = stringResource(R.string.debts_started, debt.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
