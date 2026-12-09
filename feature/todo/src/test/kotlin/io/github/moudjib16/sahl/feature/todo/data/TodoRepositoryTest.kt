@@ -2,7 +2,11 @@ package io.github.moudjib16.sahl.feature.todo.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import app.cash.turbine.test
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -13,9 +17,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class TodoRepositoryTest {
     private lateinit var database: TodoDatabase
@@ -52,6 +58,33 @@ class TodoRepositoryTest {
         assertEquals(listOf("local morning", "local late night"), titles(TaskFilter.TODAY))
         assertEquals(listOf("local tomorrow"), titles(TaskFilter.UPCOMING))
         assertEquals(listOf("local morning"), titles(TaskFilter.OVERDUE))
+    }
+
+    @Test
+    fun todayMovesOnAtMidnightWhileObserved() = runTest {
+        // Queries run on the test scheduler, so virtual time only moves when the test says so.
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), TodoDatabase::class.java)
+            .addCallback(SeedDefaultList("Personal"))
+            .setQueryCoroutineContext(StandardTestDispatcher(testScheduler))
+            .allowMainThreadQueries()
+            .build()
+        val start = clock.instant()
+        val moving = object : Clock() {
+            override fun getZone(): ZoneId = clock.zone
+            override fun withZone(zone: ZoneId) = throw UnsupportedOperationException()
+            override fun instant(): Instant = start.plusMillis(testScheduler.currentTime)
+        }
+        val repository = TodoRepository(db.taskDao(), db.taskListDao(), moving, reminders)
+        // 08:00 on the 8th in Algiers.
+        repository.saveTask(Task(listId = repository.lists.first().first().id, title = "Call the bank", dueAt = Instant.parse("2026-12-08T07:00:00Z"), createdAt = start))
+
+        repository.observeTasks(TaskFilter.TODAY, null, "").test {
+            assertEquals(emptyList<String>(), awaitItem().map { it.title })
+            advanceTimeBy(Duration.ofMinutes(31).toMillis())
+            assertEquals(listOf("Call the bank"), awaitItem().map { it.title })
+            cancelAndIgnoreRemainingEvents()
+        }
+        db.close()
     }
 
     @Test

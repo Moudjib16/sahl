@@ -1,8 +1,11 @@
 package io.github.moudjib16.sahl.feature.todo.data
 
 import io.github.moudjib16.sahl.feature.todo.reminders.ReminderScheduler
+import io.github.moudjib16.sahl.core.common.currentDate
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
@@ -17,33 +20,40 @@ class TodoRepository @Inject constructor(
 ) {
     val lists: Flow<List<TaskList>> = listDao.observeAll()
 
-    /** Day boundaries follow the device time zone; they are fixed when the flow is created. */
+    /**
+     * Day boundaries follow the device time zone and move on at each midnight while the flow is
+     * collected. "Overdue" compares with the time the day's query started, as before.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun observeTasks(filter: TaskFilter, listId: Long?, query: String): Flow<List<Task>> {
-        val today = LocalDate.now(clock)
-        val startOfToday = today.atStartOfDay(clock.zone).toInstant().toEpochMilli()
-        val startOfTomorrow = today.plusDays(1).atStartOfDay(clock.zone).toInstant().toEpochMilli()
         val search = query.trim()
-        return when (filter) {
-            TaskFilter.TODAY -> taskDao.observe(listId, false, startOfToday, startOfTomorrow, search)
-            TaskFilter.UPCOMING -> taskDao.observe(listId, false, startOfTomorrow, null, search)
-            TaskFilter.OVERDUE -> taskDao.observe(listId, false, null, clock.millis(), search)
-            TaskFilter.COMPLETED -> taskDao.observe(listId, true, null, null, search)
-            TaskFilter.ALL -> taskDao.observe(listId, null, null, null, search)
+        return currentDate(clock).flatMapLatest { today ->
+            val startOfToday = today.startMillis()
+            val startOfTomorrow = today.plusDays(1).startMillis()
+            when (filter) {
+                TaskFilter.TODAY -> taskDao.observe(listId, false, startOfToday, startOfTomorrow, search)
+                TaskFilter.UPCOMING -> taskDao.observe(listId, false, startOfTomorrow, null, search)
+                TaskFilter.OVERDUE -> taskDao.observe(listId, false, null, clock.millis(), search)
+                TaskFilter.COMPLETED -> taskDao.observe(listId, true, null, null, search)
+                TaskFilter.ALL -> taskDao.observe(listId, null, null, null, search)
+            }
         }
     }
 
-    /** The Home card's figures for today; like [observeTasks], the day is fixed when the flow is created. */
-    fun observeToday(): Flow<TodaySummary> {
-        val today = LocalDate.now(clock)
-        val startOfToday = today.atStartOfDay(clock.zone).toInstant().toEpochMilli()
-        val startOfTomorrow = today.plusDays(1).atStartOfDay(clock.zone).toInstant().toEpochMilli()
-        return combine(
+    /** The Home card's figures for today, moving on at midnight like [observeTasks]. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeToday(): Flow<TodaySummary> = currentDate(clock).flatMapLatest { today ->
+        val startOfToday = today.startMillis()
+        val startOfTomorrow = today.plusDays(1).startMillis()
+        combine(
             taskDao.observe(null, null, startOfToday, startOfTomorrow, ""),
             taskDao.observe(null, false, null, startOfToday, ""),
         ) { dueToday, overdue ->
             TodaySummary(dueToday = dueToday.size, doneToday = dueToday.count { it.isDone }, overdue = overdue.size)
         }
     }
+
+    private fun LocalDate.startMillis() = atStartOfDay(clock.zone).toInstant().toEpochMilli()
 
     suspend fun getTask(id: Long): Task? = taskDao.getById(id)
 
