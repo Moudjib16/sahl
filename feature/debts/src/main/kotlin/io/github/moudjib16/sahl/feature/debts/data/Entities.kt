@@ -1,5 +1,6 @@
 package io.github.moudjib16.sahl.feature.debts.data
 
+import androidx.annotation.Keep
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -11,6 +12,8 @@ import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.LocalDate
 
+// Navigation looks this enum up by name when it restores a route, and R8 would otherwise remove it.
+@Keep
 enum class DebtDirection { I_OWE, OWED_TO_ME }
 
 @Entity(tableName = "debts")
