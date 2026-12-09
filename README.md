@@ -11,10 +11,17 @@
 Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools in one place: tasks, a budget, counters, countdowns, notes, shopping lists and habits. Each tool is its own module, and you choose which ones appear on Home and in the navigation bar. The 1.0 release has Tasks and Budget; the other five are on `main` and come with the next release. Everything stays on the phone: there is no account and no server, and the app doesn't even have the internet permission. You can check that in the app's permission list in Android settings.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="24%" alt="Home screen with today's tasks and this month's budget">
-  <img src="docs/screenshots/tasks.png" width="24%" alt="Task list with overdue, upcoming and completed tasks">
-  <img src="docs/screenshots/budgets.png" width="24%" alt="Monthly limits per category with progress bars">
-  <img src="docs/screenshots/stats.png" width="24%" alt="Charts for spending by category and income against expenses">
+  <img src="docs/screenshots/home.png" width="30%" alt="Home screen showing cards for today's tasks, budget, counters, countdowns and notes">
+  <img src="docs/screenshots/tasks.png" width="30%" alt="Task list with overdue, upcoming and completed tasks">
+  <img src="docs/screenshots/budgets.png" width="30%" alt="Monthly limits per category with progress bars">
+  <br>
+  <img src="docs/screenshots/stats.png" width="30%" alt="Charts for spending by category and income against expenses">
+  <img src="docs/screenshots/counters.png" width="30%" alt="Tally counter with a target traced around the eight-point star">
+  <img src="docs/screenshots/countdowns.png" width="30%" alt="Countdowns in hours and days, with past dates separated below">
+  <br>
+  <img src="docs/screenshots/notes.png" width="30%" alt="Plain-text notes with pinned and recent items">
+  <img src="docs/screenshots/shopping.png" width="30%" alt="Shopping list with quick add, quantities and items in the cart">
+  <img src="docs/screenshots/habits.png" width="30%" alt="Habit calendar with current and best streaks and eight-point stars">
 </p>
 
 ## What it does
