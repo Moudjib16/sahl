@@ -8,6 +8,7 @@ enum class SahlChannel(
     @StringRes val title: Int,
     @StringRes val description: Int,
     val importance: Int,
+    val vibrates: Boolean = false,
 ) {
     TaskReminders(
         id = "task_reminders",
@@ -26,5 +27,6 @@ enum class SahlChannel(
         title = R.string.channel_timer_finished,
         description = R.string.channel_timer_finished_description,
         importance = NotificationManagerCompat.IMPORTANCE_HIGH,
+        vibrates = true,
     ),
 }
