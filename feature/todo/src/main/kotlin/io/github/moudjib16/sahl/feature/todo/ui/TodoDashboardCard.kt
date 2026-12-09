@@ -1,22 +1,15 @@
 package io.github.moudjib16.sahl.feature.todo.ui
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -29,8 +22,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.moudjib16.sahl.core.ui.SahlTheme
+import io.github.moudjib16.sahl.core.ui.StarTile
 import io.github.moudjib16.sahl.core.ui.SummaryCard
-import io.github.moudjib16.sahl.core.ui.eightPointStarPath
 import io.github.moudjib16.sahl.feature.todo.R
 import io.github.moudjib16.sahl.feature.todo.data.TodaySummary
 import io.github.moudjib16.sahl.feature.todo.data.TodoRepository
@@ -92,19 +85,6 @@ private fun DayProgressTiles(done: Int, total: Int, modifier: Modifier = Modifie
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-    }
-}
-
-@Composable
-private fun StarTile(filled: Boolean) {
-    val fill by animateFloatAsState(if (filled) 1f else 0f, tween(durationMillis = 400), label = "starTile")
-    val outline = MaterialTheme.colorScheme.outline
-    val color = MaterialTheme.colorScheme.primary
-    Canvas(Modifier.size(18.dp)) {
-        val strokeWidth = 1.dp.toPx()
-        val star = eightPointStarPath(center, size.minDimension / 2 - strokeWidth)
-        drawPath(star, outline, style = Stroke(strokeWidth, join = StrokeJoin.Round))
-        scale(fill, pivot = center) { drawPath(star, color) }
     }
 }
 
