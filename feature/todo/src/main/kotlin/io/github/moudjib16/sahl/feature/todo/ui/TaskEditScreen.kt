@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.notifications.canPostNotifications
 import io.github.moudjib16.sahl.core.ui.DateDialog
 import io.github.moudjib16.sahl.core.ui.TimeDialog
+import io.github.moudjib16.sahl.core.ui.timeText
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.feature.todo.R
@@ -175,7 +176,7 @@ private fun TaskFields(form: TaskForm, lists: List<TaskList>, onFormChange: (Tas
                 if (form.dueTime == null) {
                     AssistChip(onClick = { picker = Picker.DUE_TIME }, label = { Text(stringResource(R.string.todo_add_time)) })
                 } else {
-                    InputChip(selected = true, onClick = { picker = Picker.DUE_TIME }, label = { Text(timeLabel(form.dueTime)) })
+                    InputChip(selected = true, onClick = { picker = Picker.DUE_TIME }, label = { Text(timeText(form.dueTime)) })
                 }
                 IconButton(onClick = { onFormChange(form.copy(dueDate = null, dueTime = null)) }) {
                     Icon(SahlIcons.Close, contentDescription = stringResource(R.string.todo_remove_due))

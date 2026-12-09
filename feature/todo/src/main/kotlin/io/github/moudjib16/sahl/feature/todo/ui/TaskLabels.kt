@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.moudjib16.sahl.core.ui.timeText
 import io.github.moudjib16.sahl.feature.todo.R
 import io.github.moudjib16.sahl.feature.todo.data.DateOnlyTime
 import java.time.Instant
@@ -39,12 +40,9 @@ internal fun dateLabel(date: LocalDate): String {
     }
 }
 
-internal fun timeLabel(time: LocalTime): String =
-    time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
-
 @Composable
 internal fun dateTimeLabel(date: LocalDate, time: LocalTime): String =
-    stringResource(R.string.todo_due_with_time, dateLabel(date), timeLabel(time))
+    stringResource(R.string.todo_due_with_time, dateLabel(date), timeText(time))
 
 @Composable
 internal fun dueLabel(dueAt: Instant): String {
