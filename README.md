@@ -8,7 +8,11 @@
 [![Release](https://img.shields.io/github/v/release/Moudjib16/sahl)](https://github.com/Moudjib16/sahl/releases/latest)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 
-Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools in one place: tasks, a budget, counters, countdowns, notes, shopping lists and habits. Each tool is its own module, and you choose which ones appear on Home and in the navigation bar. The 1.0 release has Tasks and Budget; the other five are on `main` and come with the next release. Everything stays on the phone: there is no account and no server, and the app doesn't even have the internet permission. You can check that in the app's permission list in Android settings.
+Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools in one place: tasks, a budget, counters, countdowns, notes, shopping lists and habits. Each tool is its own module, and you choose which ones appear on Home and in the navigation bar.
+
+Everything stays on the phone. There is no account and no server, and the app doesn't have the internet permission, which you can confirm in its permission list in Android settings.
+
+> The 1.0 release has Tasks and Budget. The other five tools are on `main` and will ship in the next release.
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="30%" alt="Home screen showing cards for today's tasks, budget, counters, countdowns and notes">
@@ -42,7 +46,9 @@ Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools 
 
 **Home and navigation.** One card per tool: what's due today, with stars that fill as tasks get done, how much of the month's budget is left, the counter you used last with a quick +1, the next countdown, your latest notes, what's left to buy and today's habits. The navigation bar holds Home, Settings and up to three tools you pin; the others open from their card on Home.
 
-**Settings.** Light, dark and AMOLED themes, with your wallpaper colours as an option. A currency (DZD by default). Tools you don't use can be hidden, and up to three can be pinned to the navigation bar. App lock asks for your fingerprint, face or screen lock when Sahl opens and after a minute away. Backup writes all data to a JSON file you choose, and restore brings it back. The file is plain, unencrypted JSON that holds your balances, transactions and notes, so keep it somewhere private.
+**Settings.** Light, dark and AMOLED themes, with your wallpaper colours as an option, and a currency (DZD by default). Hide the tools you don't use and pin up to three to the navigation bar. App lock asks for your fingerprint, face or screen lock when Sahl opens and after a minute away.
+
+Backup writes all data to a JSON file you choose, and restore brings it back. The file is plain, unencrypted JSON holding your balances, transactions and notes, so keep it somewhere private.
 
 ## Install
 
