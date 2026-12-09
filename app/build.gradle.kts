@@ -71,6 +71,7 @@ dependencies {
     implementation(project(":feature:todo"))
     implementation(project(":feature:budget"))
     implementation(project(":feature:counter"))
+    implementation(project(":feature:countdown"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.biometric)

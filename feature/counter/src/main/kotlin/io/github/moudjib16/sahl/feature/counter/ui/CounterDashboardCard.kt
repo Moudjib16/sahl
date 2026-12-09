@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.moudjib16.sahl.core.ui.SahlTheme
+import io.github.moudjib16.sahl.core.ui.StarMarker
 import io.github.moudjib16.sahl.core.ui.SummaryCard
 import io.github.moudjib16.sahl.core.ui.SwatchColors
 import io.github.moudjib16.sahl.feature.counter.R

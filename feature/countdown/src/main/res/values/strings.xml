@@ -1,0 +1,56 @@
+<resources>
+    <string name="countdown_title">Countdowns</string>
+
+    <string name="countdown_empty_title">No countdowns yet</string>
+    <string name="countdown_empty_message">Add an exam, a trip or a birthday to see how many days are left.</string>
+    <string name="countdown_nothing_ahead">Nothing coming up</string>
+    <string name="countdown_none_upcoming">No upcoming dates</string>
+
+    <string name="countdown_today">Today</string>
+    <string name="countdown_tomorrow">Tomorrow</string>
+    <string name="countdown_yesterday">Yesterday</string>
+    <string name="countdown_earlier_today">Earlier today</string>
+    <plurals name="countdown_hours_left">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="countdown_minutes_left">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="countdown_date_and_time">%1$s, %2$s</string>
+    <plurals name="countdown_days_left">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="countdown_days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+
+    <string name="countdown_past">Past</string>
+    <string name="countdown_archived">Archived (%1$d)</string>
+    <string name="countdown_show_archived">Show archived countdowns</string>
+    <string name="countdown_hide_archived">Hide archived countdowns</string>
+
+    <string name="countdown_new">New countdown</string>
+    <string name="countdown_edit">Edit countdown</string>
+    <string name="countdown_name">Title</string>
+    <string name="countdown_date">Date</string>
+    <string name="countdown_time">Time</string>
+    <string name="countdown_add_time">Add a time</string>
+    <string name="countdown_remove_time">Remove the time</string>
+    <string name="countdown_count_in">Count in</string>
+    <string name="countdown_count_days">Days</string>
+    <string name="countdown_count_hours">Hours</string>
+    <string name="countdown_save">Save</string>
+    <string name="countdown_cancel">Cancel</string>
+
+    <string name="countdown_more_options">More options for %1$s</string>
+    <string name="countdown_archive">Archive</string>
+    <string name="countdown_unarchive">Unarchive</string>
+    <string name="countdown_delete">Delete</string>
+    <string name="countdown_archived_message">Countdown archived</string>
+    <string name="countdown_deleted">Countdown deleted</string>
+    <string name="countdown_undo">Undo</string>
+</resources>
