@@ -70,6 +70,7 @@ dependencies {
     implementation(project(":core:notifications"))
     implementation(project(":feature:todo"))
     implementation(project(":feature:budget"))
+    implementation(project(":feature:counter"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.biometric)

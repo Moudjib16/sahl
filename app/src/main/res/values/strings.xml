@@ -14,11 +14,11 @@
 
     <string name="settings_backup">Backup</string>
     <string name="settings_export">Export backup</string>
-    <string name="settings_export_summary">Save your tasks and budget to a file you choose.</string>
+    <string name="settings_export_summary">Save all your data to a file you choose.</string>
     <string name="settings_restore">Restore from backup</string>
     <string name="settings_restore_summary">Replace everything in the app with a backup file.</string>
     <string name="settings_restore_confirm_title">Replace all data?</string>
-    <string name="settings_restore_confirm_message">Your current tasks, lists, accounts, transactions and budgets will be replaced with this backup from %1$s.</string>
+    <string name="settings_restore_confirm_message">Your data in the app will be replaced with this backup from %1$s.</string>
     <string name="settings_restore_confirm">Replace</string>
     <string name="settings_exported">Backup saved</string>
     <string name="settings_export_failed">Couldn\'t save the backup. Try another location.</string>
