@@ -8,11 +8,9 @@
 [![Release](https://img.shields.io/github/v/release/Moudjib16/sahl)](https://github.com/Moudjib16/sahl/releases/latest)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 
-Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools in one place: tasks, a budget, counters, countdowns, notes, shopping lists and habits. Each tool is its own module, and you choose which ones appear on Home and in the navigation bar.
+Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools in one place: tasks, a budget, counters, countdowns, notes, shopping lists, habits, debts and a study timer. Each tool is its own module, and you choose which ones appear on Home and in the navigation bar.
 
 Everything stays on the phone. There is no account and no server, and the app doesn't have the internet permission, which you can confirm in its permission list in Android settings.
-
-> The 1.0 release has Tasks and Budget. The other five tools are on `main` and will ship in the next release.
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="30%" alt="Home screen showing cards for today's tasks, budget, counters, countdowns and notes">
@@ -44,7 +42,11 @@ Everything stays on the phone. There is no account and no server, and the app do
 
 **Habits.** Habits on the weekdays you choose. Tick today from the list, or any earlier day from a month calendar. Days a habit isn't scheduled neither break nor extend its streak, and each habit shows its current and best streak.
 
-**Home and navigation.** One card per tool: what's due today, with stars that fill as tasks get done, how much of the month's budget is left, the counter you used last with a quick +1, the next countdown, your latest notes, what's left to buy and today's habits. The navigation bar holds Home, Settings and up to three tools you pin; the others open from their card on Home.
+**Debts.** Money you owe and money owed to you, per person. Record partial repayments, see what is left on each debt and which are overdue, and see your net balance. Amounts are typed on a keypad and kept in centimes, like the budget.
+
+**Study timer.** Focus and break cycles, 25 and 5 minutes by default with a longer break every fourth round; all four lengths are editable. The end of a phase rings through the system alarm clock, so it is on time with the screen off or the app closed, and the notification counts down and has Pause and Stop. The next phase starts when you tap it. Finished focus time adds up per day, week and label.
+
+**Home and navigation.** One card per tool: what's due today, with stars that fill as tasks get done, how much of the month's budget is left, the counter you used last with a quick +1, the next countdown, your latest notes, what's left to buy, today's habits, what you owe and are owed, and the running timer. The navigation bar holds Home, Settings and up to three tools you pin; the others open from their card on Home.
 
 **Settings.** Light, dark and AMOLED themes, with your wallpaper colours as an option, and a currency (DZD by default). Hide the tools you don't use and pin up to three to the navigation bar. App lock asks for your fingerprint, face or screen lock when Sahl opens and after a minute away.
 
@@ -95,6 +97,8 @@ feature/countdown    countdowns to dates
 feature/notes        plain-text notes
 feature/shopping     shopping lists
 feature/habits       habits, streaks and the month calendar
+feature/debts        debts, repayments and balances
+feature/timer        study timer, alarm and notifications
 ```
 
 Each tool is a separate feature module that registers itself with Hilt through `AppFeature` and `BackupContributor`. The shell builds navigation, the Home cards and backups from whatever features are installed, and features never depend on each other. Each feature also keeps its own database. Adding a tool means adding a `feature/<name>` module, including it in `settings.gradle.kts` and adding it as a dependency of `app`.
