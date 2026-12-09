@@ -31,7 +31,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import java.time.Instant
-import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import javax.inject.Inject
 
 @HiltViewModel
@@ -44,26 +45,25 @@ class CountdownDashboardViewModel @Inject constructor(repository: CountdownRepos
 internal fun CountdownDashboardCard(onOpen: () -> Unit, viewModel: CountdownDashboardViewModel = hiltViewModel()) {
     val next by viewModel.next.collectAsStateWithLifecycle()
     SummaryCard(title = stringResource(R.string.countdown_title), onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-        next?.let { (today, countdown) ->
+        next?.let { (now, countdown) ->
             if (countdown == null) {
                 Text(stringResource(R.string.countdown_none_upcoming), style = MaterialTheme.typography.headlineSmall)
             } else {
-                NextContent(countdown, today)
+                NextContent(countdown, now)
             }
         }
     }
 }
 
 @Composable
-private fun NextContent(countdown: Countdown, today: LocalDate) {
-    val days = countdown.daysLeft(today)
+private fun NextContent(countdown: Countdown, now: ZonedDateTime) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         StarMarker(Color(countdown.color))
         Column {
             Text(
-                text = daysLabel(days),
+                text = timeLeftLabel(countdown, now),
                 style = MaterialTheme.typography.headlineSmall,
-                color = if (days == 0L) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface,
+                color = if (countdown.isToday(now)) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface,
             )
             Text(countdown.title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -73,10 +73,10 @@ private fun NextContent(countdown: Countdown, today: LocalDate) {
 @Preview
 @Composable
 private fun NextContentPreview() {
-    val today = LocalDate.of(2026, 12, 9)
+    val now = ZonedDateTime.of(2026, 12, 9, 10, 0, 0, 0, ZoneId.of("Africa/Algiers"))
     SahlTheme {
         SummaryCard(title = "Countdowns", onClick = {}) {
-            NextContent(Countdown(title = "Algorithms exam", date = today.plusDays(12), color = SwatchColors[0], createdAt = Instant.EPOCH), today)
+            NextContent(Countdown(title = "Algorithms exam", date = now.toLocalDate().plusDays(12), color = SwatchColors[0], createdAt = Instant.EPOCH), now)
         }
     }
 }

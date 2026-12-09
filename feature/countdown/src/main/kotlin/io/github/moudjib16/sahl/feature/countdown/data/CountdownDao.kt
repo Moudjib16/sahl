@@ -10,12 +10,13 @@ import java.time.LocalDate
 
 @Dao
 interface CountdownDao {
-    @Query("SELECT * FROM countdowns ORDER BY date, id")
+    // SQLite sorts NULL first, so a countdown for a whole day comes before the timed ones that day.
+    @Query("SELECT * FROM countdowns ORDER BY date, time, id")
     fun observeAll(): Flow<List<Countdown>>
 
-    /** The soonest countdown that is not archived, on or after [today]. */
-    @Query("SELECT * FROM countdowns WHERE archived = 0 AND date >= :today ORDER BY date, id LIMIT 1")
-    fun observeNext(today: LocalDate): Flow<Countdown?>
+    /** Countdowns that are not archived, from [today] on, soonest first; some of today's may have passed already. */
+    @Query("SELECT * FROM countdowns WHERE archived = 0 AND date >= :today ORDER BY date, time, id")
+    fun observeFrom(today: LocalDate): Flow<List<Countdown>>
 
     @Query("SELECT * FROM countdowns")
     suspend fun getAll(): List<Countdown>

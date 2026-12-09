@@ -14,17 +14,20 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZonedDateTime
 import javax.inject.Inject
 
 data class CountdownListUiState(
-    val today: LocalDate? = null,
-    /** Today's and later countdowns, soonest first. */
+    /** Now, to the minute; null until loaded. */
+    val now: ZonedDateTime? = null,
+    /** Countdowns that have not passed, soonest first. */
     val upcoming: List<Countdown> = emptyList(),
     /** Passed countdowns not yet archived, most recent first. */
     val past: List<Countdown> = emptyList(),
     val archived: List<Countdown> = emptyList(),
 ) {
-    val isLoading get() = today == null
+    val isLoading get() = now == null
 }
 
 sealed interface CountdownEvent {
@@ -40,17 +43,17 @@ class CountdownListViewModel @Inject constructor(
 ) : ViewModel() {
 
     val uiState: StateFlow<CountdownListUiState> =
-        combine(repository.today, repository.countdowns) { today, countdowns ->
+        combine(repository.now, repository.countdowns) { now, countdowns ->
             val (archived, active) = countdowns.partition { it.archived }
-            val (upcoming, past) = active.partition { it.date >= today }
-            CountdownListUiState(today, upcoming, past.reversed(), archived.reversed())
+            val (past, upcoming) = active.partition { it.isPast(now) }
+            CountdownListUiState(now, upcoming, past.reversed(), archived.reversed())
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CountdownListUiState())
 
     private val _events = Channel<CountdownEvent>(Channel.BUFFERED)
     val events: Flow<CountdownEvent> = _events.receiveAsFlow()
 
-    fun add(title: String, date: LocalDate, color: Int) {
-        viewModelScope.launch { repository.add(title, date, color) }
+    fun add(title: String, date: LocalDate, time: LocalTime?, inHours: Boolean, color: Int) {
+        viewModelScope.launch { repository.add(title, date, time, inHours, color) }
     }
 
     fun update(countdown: Countdown) {

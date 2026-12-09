@@ -26,6 +26,7 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,8 +59,10 @@ class CountdownListViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private suspend fun insert(title: String, date: String, archived: Boolean = false) =
-        database.countdownDao().insert(Countdown(title = title, date = LocalDate.parse(date), color = 0, archived = archived, createdAt = start))
+    private suspend fun insert(title: String, date: String, time: String? = null, archived: Boolean = false) =
+        database.countdownDao().insert(
+            Countdown(title = title, date = LocalDate.parse(date), time = time?.let(LocalTime::parse), color = 0, archived = archived, createdAt = start),
+        )
 
     private suspend fun ReceiveTurbine<CountdownListUiState>.awaitState(predicate: (CountdownListUiState) -> Boolean): CountdownListUiState {
         var state = awaitItem()
@@ -76,15 +79,30 @@ class CountdownListViewModelTest {
 
         viewModel.uiState.test {
             val evening = awaitState { !it.isLoading && it.upcoming.size + it.past.size == 2 }
-            assertEquals(LocalDate.of(2026, 12, 9), evening.today)
+            assertEquals(LocalDate.of(2026, 12, 9), evening.now?.toLocalDate())
             assertEquals(listOf("Exam", "Trip"), evening.upcoming.map { it.title })
             assertEquals(listOf("Old"), evening.archived.map { it.title })
 
             advanceTimeBy(Duration.ofHours(1).plusSeconds(1).toMillis())
 
-            val midnight = awaitState { it.today == LocalDate.of(2026, 12, 10) }
+            val midnight = awaitState { it.now?.toLocalDate() == LocalDate.of(2026, 12, 10) }
             assertEquals(listOf("Trip"), midnight.upcoming.map { it.title })
             assertEquals(listOf("Exam"), midnight.past.map { it.title })
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun aTimedCountdownMovesToPastAtItsTime() = runTest {
+        insert("Call", "2026-12-09", time = "23:30")
+        val viewModel = CountdownListViewModel(CountdownRepository(database.countdownDao(), clock))
+
+        viewModel.uiState.test {
+            assertEquals(listOf("Call"), awaitState { it.upcoming.isNotEmpty() }.upcoming.map { it.title })
+
+            advanceTimeBy(Duration.ofMinutes(30).toMillis())
+
+            assertEquals(listOf("Call"), awaitState { it.past.isNotEmpty() }.past.map { it.title })
             cancelAndIgnoreRemainingEvents()
         }
     }

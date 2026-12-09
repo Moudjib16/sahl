@@ -10,6 +10,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 
 @RunWith(RobolectricTestRunner::class)
 class CountdownBackupTest {
@@ -28,7 +29,9 @@ class CountdownBackupTest {
     @Test
     fun exportedDataReplacesWhatWasThere() = runTest {
         val source = database()
-        source.countdownDao().insert(Countdown(title = "Exam", date = LocalDate.of(2027, 1, 18), color = 1, createdAt = now))
+        source.countdownDao().insert(
+            Countdown(title = "Exam", date = LocalDate.of(2027, 1, 18), time = LocalTime.of(9, 30), inHours = true, color = 1, createdAt = now),
+        )
         source.countdownDao().insert(Countdown(title = "Trip", date = LocalDate.of(2026, 11, 2), color = 2, archived = true, createdAt = now))
         val exported = CountdownBackup(source).export()
 

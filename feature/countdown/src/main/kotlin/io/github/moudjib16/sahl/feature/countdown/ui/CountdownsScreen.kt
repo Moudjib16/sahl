@@ -54,6 +54,9 @@ import io.github.moudjib16.sahl.feature.countdown.data.Countdown
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 @Composable
 internal fun CountdownsScreen(viewModel: CountdownListViewModel = hiltViewModel()) {
@@ -94,7 +97,7 @@ internal fun CountdownsScreen(viewModel: CountdownListViewModel = hiltViewModel(
 internal fun CountdownsContent(
     uiState: CountdownListUiState,
     snackbarHostState: SnackbarHostState,
-    onAdd: (title: String, date: LocalDate, color: Int) -> Unit,
+    onAdd: (title: String, date: LocalDate, time: LocalTime?, inHours: Boolean, color: Int) -> Unit,
     onUpdate: (Countdown) -> Unit,
     onArchive: (Countdown) -> Unit,
     onUnarchive: (Countdown) -> Unit,
@@ -113,7 +116,7 @@ internal fun CountdownsContent(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        val today = uiState.today ?: return@Scaffold
+        val now = uiState.now ?: return@Scaffold
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = padding) {
             if (uiState.upcoming.isEmpty() && uiState.past.isEmpty()) {
                 item(key = "empty") {
@@ -125,10 +128,10 @@ internal fun CountdownsContent(
                 }
             }
             val open = { countdown: Countdown -> editingId = countdown.id }
-            countdownRows(uiState.upcoming, today, open, onArchive, onDelete)
+            countdownRows(uiState.upcoming, now, open, onArchive, onDelete)
             if (uiState.past.isNotEmpty()) {
                 item(key = "past") { SectionTitle(stringResource(R.string.countdown_past), Modifier.animateItem()) }
-                countdownRows(uiState.past, today, open, onArchive, onDelete)
+                countdownRows(uiState.past, now, open, onArchive, onDelete)
             }
             if (uiState.archived.isNotEmpty()) {
                 item(key = "archived") {
@@ -139,7 +142,7 @@ internal fun CountdownsContent(
                         modifier = Modifier.animateItem(),
                     )
                 }
-                if (showArchived) countdownRows(uiState.archived, today, open, onUnarchive, onDelete)
+                if (showArchived) countdownRows(uiState.archived, now, open, onUnarchive, onDelete)
             }
         }
 
@@ -148,10 +151,14 @@ internal fun CountdownsContent(
         if (editingId == 0L || editing != null) {
             CountdownDialog(
                 initial = editing,
-                defaultDate = today.plusDays(1),
+                defaultDate = now.toLocalDate().plusDays(1),
                 onDismiss = { editingId = null },
-                onSave = { title, date, color ->
-                    if (editing == null) onAdd(title, date, color) else onUpdate(editing.copy(title = title, date = date, color = color))
+                onSave = { title, date, time, inHours, color ->
+                    if (editing == null) {
+                        onAdd(title, date, time, inHours, color)
+                    } else {
+                        onUpdate(editing.copy(title = title, date = date, time = time, inHours = inHours, color = color))
+                    }
                     editingId = null
                 },
             )
@@ -162,7 +169,7 @@ internal fun CountdownsContent(
 /** [onToggleArchived] archives active countdowns and unarchives archived ones. */
 private fun LazyListScope.countdownRows(
     countdowns: List<Countdown>,
-    today: LocalDate,
+    now: ZonedDateTime,
     onOpen: (Countdown) -> Unit,
     onToggleArchived: (Countdown) -> Unit,
     onDelete: (Countdown) -> Unit,
@@ -170,7 +177,7 @@ private fun LazyListScope.countdownRows(
     items(countdowns, key = { it.id }) { countdown ->
         CountdownRow(
             countdown = countdown,
-            today = today,
+            now = now,
             onClick = { onOpen(countdown) },
             onToggleArchived = { onToggleArchived(countdown) },
             onDelete = { onDelete(countdown) },
@@ -182,16 +189,15 @@ private fun LazyListScope.countdownRows(
 @Composable
 private fun CountdownRow(
     countdown: Countdown,
-    today: LocalDate,
+    now: ZonedDateTime,
     onClick: () -> Unit,
     onToggleArchived: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val days = countdown.daysLeft(today)
     val daysColor = when {
-        countdown.archived || days < 0 -> MaterialTheme.colorScheme.onSurfaceVariant
-        days == 0L -> MaterialTheme.colorScheme.tertiary
+        countdown.archived || countdown.isPast(now) -> MaterialTheme.colorScheme.onSurfaceVariant
+        countdown.isToday(now) -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.onSurface
     }
     Row(
@@ -212,9 +218,9 @@ private fun CountdownRow(
                 style = MaterialTheme.typography.titleMedium,
                 color = if (countdown.archived) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
-            Text(daysLabel(days), style = MaterialTheme.typography.headlineMedium, color = daysColor)
+            Text(timeLeftLabel(countdown, now), style = MaterialTheme.typography.headlineMedium, color = daysColor)
             Text(
-                text = countdown.date.fullText(),
+                text = countdown.dateText(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -282,23 +288,24 @@ private fun ArchivedHeader(count: Int, expanded: Boolean, onToggle: () -> Unit, 
 @Preview
 @Composable
 private fun CountdownsContentPreview() {
-    val today = LocalDate.of(2026, 12, 9)
-    fun countdown(id: Long, title: String, date: LocalDate, color: Int, archived: Boolean = false) =
-        Countdown(id = id, title = title, date = date, color = SwatchColors[color], archived = archived, createdAt = Instant.EPOCH)
+    val now = ZonedDateTime.of(2026, 12, 9, 10, 0, 0, 0, ZoneId.of("Africa/Algiers"))
+    val today = now.toLocalDate()
+    fun countdown(id: Long, title: String, date: LocalDate, color: Int, archived: Boolean = false, time: LocalTime? = null, inHours: Boolean = false) =
+        Countdown(id = id, title = title, date = date, time = time, inHours = inHours, color = SwatchColors[color], archived = archived, createdAt = Instant.EPOCH)
     SahlTheme {
         CountdownsContent(
             uiState = CountdownListUiState(
-                today = today,
+                now = now,
                 upcoming = listOf(
                     countdown(1, "Driving test", today, 1),
-                    countdown(2, "Algorithms exam", today.plusDays(1), 0),
+                    countdown(2, "Algorithms exam", today.plusDays(1), 0, time = LocalTime.of(9, 0), inHours = true),
                     countdown(3, "Trip to Oran", today.plusDays(40), 3),
                 ),
                 past = listOf(countdown(4, "Sara's birthday", today.minusDays(3), 5)),
                 archived = listOf(countdown(5, "Old exam", today.minusDays(60), 2, archived = true)),
             ),
             snackbarHostState = remember { SnackbarHostState() },
-            onAdd = { _, _, _ -> },
+            onAdd = { _, _, _, _, _ -> },
             onUpdate = {},
             onArchive = {},
             onUnarchive = {},
