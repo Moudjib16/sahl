@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -271,6 +272,8 @@ internal fun SettingsContent(
                 headlineContent = { Text(stringResource(R.string.app_name)) },
                 supportingContent = { Text(stringResource(R.string.settings_version, appVersion())) },
             )
+            LinkRow(R.string.settings_made_by, AUTHOR_URL)
+            LinkRow(R.string.settings_source_code, SOURCE_URL)
         }
     }
     if (choosingWeekStart) {
@@ -405,6 +408,22 @@ private fun ActionRow(@StringRes title: Int, @StringRes summary: Int, enabled: B
             .padding(horizontal = 4.dp),
         headlineContent = { Text(stringResource(title)) },
         supportingContent = { Text(stringResource(summary)) },
+    )
+}
+
+private const val AUTHOR_URL = "https://github.com/Moudjib16"
+private const val SOURCE_URL = "https://github.com/Moudjib16/sahl"
+
+@Composable
+private fun LinkRow(@StringRes title: Int, url: String) {
+    val uriHandler = LocalUriHandler.current
+    ListItem(
+        // A phone without a browser throws here; doing nothing beats crashing Settings.
+        modifier = Modifier
+            .clickable { runCatching { uriHandler.openUri(url) } }
+            .padding(horizontal = 4.dp),
+        headlineContent = { Text(stringResource(title)) },
+        supportingContent = { Text(url.removePrefix("https://")) },
     )
 }
 
