@@ -39,6 +39,13 @@ class UserPreferencesRepositoryTest {
     }
 
     @Test
+    fun unsupportedCurrencyFallsBackToAlgerianDinar() = runTest {
+        val repository = repository(backgroundScope)
+        repository.setCurrencyCode("GBP")
+        assertEquals("DZD", repository.currencyCode.first())
+    }
+
+    @Test
     fun dynamicColorIsOffUntilTurnedOn() = runTest {
         val repository = repository(backgroundScope)
         assertEquals(false, repository.dynamicColor.first())

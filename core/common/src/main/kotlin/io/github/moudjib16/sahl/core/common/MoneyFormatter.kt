@@ -37,4 +37,12 @@ object MoneyFormatter {
             null
         }
     }
+
+    /** Like [parse], but a leading minus is allowed, for balances that can be overdrawn. */
+    fun parseSigned(input: String, currencyCode: String): Long? {
+        val text = input.trim()
+        // Some keyboards type the Unicode minus sign rather than a hyphen.
+        if (text.isEmpty() || (text[0] != '-' && text[0] != '\u2212')) return parse(text, currencyCode)
+        return parse(text.substring(1), currencyCode)?.let { -it }
+    }
 }

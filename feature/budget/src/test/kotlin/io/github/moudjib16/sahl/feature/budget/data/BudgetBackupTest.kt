@@ -35,6 +35,7 @@ class BudgetBackupTest {
     fun everyTableComesBackUnchanged() = runTest {
         val source = database()
         val ccp = source.accountDao().insert(Account(name = "CCP", type = AccountType.CCP, initialBalanceMinor = 1_000_000))
+        source.accountDao().insert(Account(name = "Card", type = AccountType.BANK, initialBalanceMinor = -25_000))
         val food = source.categoryDao().getAll().first { it.name == "EXPENSE food" }
         source.transactionDao().insert(
             Transaction(accountId = ccp, categoryId = food.id, amountMinor = 150_050, type = TransactionType.EXPENSE, date = LocalDate.of(2026, 12, 3), note = "Market", createdAt = Instant.parse("2026-12-03T18:00:00Z")),

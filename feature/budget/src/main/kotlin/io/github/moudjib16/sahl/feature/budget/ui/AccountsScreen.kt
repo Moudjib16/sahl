@@ -32,6 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -81,7 +83,12 @@ internal fun AccountsContent(state: AccountsUiState?, onBack: () -> Unit, onSave
             item {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Text(stringResource(R.string.budget_total_balance), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    MoneyText(state.totalMinor, state.currencyCode, style = MaterialTheme.typography.headlineMedium)
+                    MoneyText(
+                        state.totalMinor,
+                        state.currencyCode,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = if (state.totalMinor < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
             items(state.active, key = { it.account.id }) { item ->
@@ -155,8 +162,8 @@ private fun AccountDialog(
     var initialText by rememberSaveable {
         mutableStateOf(initial?.let { amountText(it.initialBalanceMinor, currencyCode) }.orEmpty())
     }
-    // A blank starting balance means zero; anything else must parse.
-    val initialMinor = if (initialText.isBlank()) 0L else MoneyFormatter.parse(initialText, currencyCode)
+    // A blank starting balance means zero; anything else must parse. Negative is an overdrawn account or a card's debt.
+    val initialMinor = if (initialText.isBlank()) 0L else MoneyFormatter.parseSigned(initialText, currencyCode)
     val save = { archived: Boolean ->
         val base = initial ?: Account(name = "", type = type)
         onSave(base.copy(name = name, type = type, initialBalanceMinor = initialMinor ?: 0, archived = archived))
@@ -188,6 +195,14 @@ private fun AccountDialog(
                     value = initialText,
                     onValueChange = { initialText = it },
                     label = { Text(stringResource(R.string.budget_starting_balance)) },
+                    // Not every keyboard's number pad has a minus key.
+                    leadingIcon = {
+                        val description = stringResource(R.string.budget_toggle_sign)
+                        TextButton(
+                            onClick = { initialText = initialText.trim().let { if (it.startsWith('-') || it.startsWith('\u2212')) it.drop(1) else "-$it" } },
+                            modifier = Modifier.semantics { contentDescription = description },
+                        ) { Text("±", style = MaterialTheme.typography.titleMedium) }
+                    },
                     suffix = { Text(currencyCode) },
                     isError = initialMinor == null,
                     supportingText = if (initialMinor == null) {

@@ -56,6 +56,16 @@ class MoneyFormatterTest {
         assertNull(MoneyFormatter.parse("15.5", "JPY"))
     }
 
+    @Test
+    fun parseSignedAcceptsOneLeadingMinus() {
+        assertEquals(-1_250L, MoneyFormatter.parseSigned("-12.5", "DZD"))
+        assertEquals(-1_250L, MoneyFormatter.parseSigned(" \u221212,50", "DZD"))
+        assertEquals(1_500L, MoneyFormatter.parseSigned("15", "DZD"))
+        assertNull(MoneyFormatter.parseSigned("--5", "DZD"))
+        assertNull(MoneyFormatter.parseSigned("-", "DZD"))
+        assertNull(MoneyFormatter.parseSigned("5-", "DZD"))
+    }
+
     // Spacing between symbol and number varies with the platform's locale data, so it is ignored.
     private fun format(amountMinor: Long, currencyCode: String) =
         MoneyFormatter.format(amountMinor, currencyCode, Locale.US).filterNot { it.isWhitespace() || it == '\u00A0' || it == '\u202F' }

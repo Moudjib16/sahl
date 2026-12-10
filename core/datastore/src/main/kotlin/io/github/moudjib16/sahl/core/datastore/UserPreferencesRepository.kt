@@ -17,6 +17,9 @@ import javax.inject.Singleton
 /** The bar also holds Home and Settings, and five items is what fits on a phone. */
 const val MAX_PINNED_FEATURES = 3
 
+/** All three use two decimals, which is how amounts are stored, so switching never changes an amount. */
+val SUPPORTED_CURRENCIES = listOf("DZD", "USD", "EUR")
+
 @Singleton
 class UserPreferencesRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
@@ -34,8 +37,13 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[THEME_MODE] = mode.name }
     }
 
-    /** ISO 4217 code used to display money. Changing it relabels amounts; it does not convert them. */
-    val currencyCode: Flow<String> = preferences.map { it[CURRENCY_CODE] ?: DEFAULT_CURRENCY }
+    /**
+     * ISO 4217 code used to display money. Changing it relabels amounts; it does not convert them.
+     * Versions before 1.2 offered every currency, so an older choice falls back to the default.
+     */
+    val currencyCode: Flow<String> = preferences.map { prefs ->
+        prefs[CURRENCY_CODE]?.takeIf { it in SUPPORTED_CURRENCIES } ?: DEFAULT_CURRENCY
+    }
 
     suspend fun setCurrencyCode(code: String) {
         dataStore.edit { it[CURRENCY_CODE] = code }
