@@ -11,6 +11,7 @@ import io.github.moudjib16.sahl.feature.budget.ui.AccountsScreen
 import io.github.moudjib16.sahl.feature.budget.ui.BudgetDashboardCard
 import io.github.moudjib16.sahl.feature.budget.ui.BudgetScreen
 import io.github.moudjib16.sahl.feature.budget.ui.CategoriesScreen
+import io.github.moudjib16.sahl.feature.budget.ui.RecurringScreen
 import io.github.moudjib16.sahl.feature.budget.ui.TransactionEditScreen
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
@@ -18,7 +19,7 @@ import javax.inject.Inject
 @Serializable
 data object BudgetRoute
 
-/** [transactionId] 0 records a new transaction. */
+/** Both ids 0 records something new; otherwise one of them names the transaction or transfer to edit. */
 @Serializable
 data class TransactionEditRoute(val transactionId: Long = 0, val transferId: Long = 0)
 
@@ -27,6 +28,9 @@ data object AccountsRoute
 
 @Serializable
 data object CategoriesRoute
+
+@Serializable
+data object RecurringRoute
 
 class BudgetFeature @Inject constructor() : AppFeature {
     override val id = "budget"
@@ -43,10 +47,14 @@ class BudgetFeature @Inject constructor() : AppFeature {
                 onOpenTransfer = { id -> navController.navigate(TransactionEditRoute(transferId = id)) },
                 onOpenAccounts = { navController.navigate(AccountsRoute) },
                 onOpenCategories = { navController.navigate(CategoriesRoute) },
+                onOpenRecurring = { navController.navigate(RecurringRoute) },
             )
         }
         composable<CategoriesRoute> {
             CategoriesScreen(onBack = { navController.popBackStack() })
+        }
+        composable<RecurringRoute> {
+            RecurringScreen(onBack = { navController.popBackStack() })
         }
         composable<AccountsRoute> {
             AccountsScreen(onBack = { navController.popBackStack() })

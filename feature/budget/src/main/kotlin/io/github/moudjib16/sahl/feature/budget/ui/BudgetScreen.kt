@@ -68,6 +68,7 @@ internal fun BudgetScreen(
     onOpenTransfer: (transferId: Long) -> Unit,
     onOpenAccounts: () -> Unit,
     onOpenCategories: () -> Unit,
+    onOpenRecurring: () -> Unit,
     viewModel: BudgetViewModel = hiltViewModel(),
 ) {
     val month by viewModel.month.collectAsStateWithLifecycle()
@@ -112,6 +113,7 @@ internal fun BudgetScreen(
         },
         onOpenAccounts = onOpenAccounts,
         onOpenCategories = onOpenCategories,
+        onOpenRecurring = onOpenRecurring,
     )
 }
 
@@ -132,6 +134,7 @@ internal fun BudgetContent(
     onOpenTransaction: (DayRow) -> Unit,
     onOpenAccounts: () -> Unit,
     onOpenCategories: () -> Unit,
+    onOpenRecurring: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(BudgetTab.TRANSACTIONS) }
     Scaffold(
@@ -145,7 +148,7 @@ internal fun BudgetContent(
             Column {
                 CenterAlignedTopAppBar(
                     title = { MonthPicker(month, onMonthChange) },
-                    actions = { BudgetMenu(onOpenAccounts, onOpenCategories) },
+                    actions = { BudgetMenu(onOpenAccounts, onOpenCategories, onOpenRecurring) },
                 )
                 PrimaryTabRow(selectedTabIndex = tab.ordinal) {
                     BudgetTab.entries.forEach { entry ->
@@ -250,13 +253,14 @@ private fun BudgetContentPreview() {
             onOpenTransaction = {},
             onOpenAccounts = {},
             onOpenCategories = {},
+            onOpenRecurring = {},
         )
     }
 }
 
-/** Less frequent destinations: managing accounts and categories. */
+/** Less frequent destinations: managing accounts, categories and recurring transactions. */
 @Composable
-private fun BudgetMenu(onOpenAccounts: () -> Unit, onOpenCategories: () -> Unit) {
+private fun BudgetMenu(onOpenAccounts: () -> Unit, onOpenCategories: () -> Unit, onOpenRecurring: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
@@ -270,6 +274,10 @@ private fun BudgetMenu(onOpenAccounts: () -> Unit, onOpenCategories: () -> Unit)
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.budget_categories)) },
                 onClick = { expanded = false; onOpenCategories() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.budget_recurring)) },
+                onClick = { expanded = false; onOpenRecurring() },
             )
         }
     }

@@ -54,6 +54,14 @@
     <string name="budget_back">Back</string>
     <string name="budget_cancel">Cancel</string>
     <string name="budget_accounts">Accounts</string>
+    <string name="budget_recurring">Recurring</string>
+    <string name="budget_recurring_empty_title">Nothing repeats yet</string>
+    <string name="budget_recurring_empty_message">Choose Weekly, Monthly or Yearly when you add income or an expense, and it will be added again on each date.</string>
+    <!-- Example: "Monthly · next 31 Jan 2027 · Cash" -->
+    <string name="budget_recurring_next">%1$s · next %2$s · %3$s</string>
+    <string name="budget_recurring_stop">Stop</string>
+    <string name="budget_recurring_stop_title">Stop repeating?</string>
+    <string name="budget_recurring_stop_message">%1$s will not be added again. Transactions already added stay.</string>
     <string name="budget_new_account">New account</string>
     <string name="budget_edit_account">Edit account</string>
     <string name="budget_account_name">Name</string>
