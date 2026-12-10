@@ -70,6 +70,17 @@ class BudgetDaoTest {
     }
 
     @Test
+    fun transfersMoveMoneyBetweenBalances() = runTest {
+        val cash = database.accountDao().observeWithBalances().first().single().account.id
+        val bank = database.accountDao().insert(Account(name = "Bank", type = AccountType.BANK, initialBalanceMinor = 10_000))
+        record(cash, TransactionType.INCOME, 3_000)
+        database.transferDao().insert(Transfer(fromAccountId = bank, toAccountId = cash, amountMinor = 4_000, date = LocalDate.of(2026, 12, 7), createdAt = now))
+        database.transferDao().insert(Transfer(fromAccountId = cash, toAccountId = bank, amountMinor = 500, date = LocalDate.of(2026, 12, 8), createdAt = now))
+
+        assertEquals(mapOf("Cash" to 6_500L, "Bank" to 6_500L), balances())
+    }
+
+    @Test
     fun transactionsAreFilteredByDateRangeAndAccount() = runTest {
         val cash = database.accountDao().observeWithBalances().first().single().account.id
         val bank = database.accountDao().insert(Account(name = "Bank", type = AccountType.BANK))

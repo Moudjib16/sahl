@@ -6,6 +6,8 @@ plugins {
 android {
     namespace = "io.github.moudjib16.sahl.feature.budget"
     testOptions.unitTests.isIncludeAndroidResources = true
+    // MigrationTestHelper reads the exported schemas from the test assets.
+    sourceSets.getByName("test").assets.srcDir("$projectDir/schemas")
 }
 
 dependencies {
@@ -16,4 +18,5 @@ dependencies {
     testImplementation(libs.turbine)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.room.testing)
 }

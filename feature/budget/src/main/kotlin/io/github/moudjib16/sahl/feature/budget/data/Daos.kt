@@ -21,12 +21,12 @@ interface AccountDao {
     @Query(
         """
         SELECT accounts.*,
-               accounts.initialBalanceMinor + COALESCE(SUM(
-                   CASE transactions.type WHEN 'INCOME' THEN transactions.amountMinor ELSE -transactions.amountMinor END
-               ), 0) AS balanceMinor
+               accounts.initialBalanceMinor
+               + COALESCE((SELECT SUM(CASE type WHEN 'INCOME' THEN amountMinor ELSE -amountMinor END)
+                           FROM transactions WHERE accountId = accounts.id), 0)
+               + COALESCE((SELECT SUM(amountMinor) FROM transfers WHERE toAccountId = accounts.id), 0)
+               - COALESCE((SELECT SUM(amountMinor) FROM transfers WHERE fromAccountId = accounts.id), 0) AS balanceMinor
         FROM accounts
-        LEFT JOIN transactions ON transactions.accountId = accounts.id
-        GROUP BY accounts.id
         ORDER BY accounts.archived, accounts.id
         """,
     )
@@ -112,6 +112,65 @@ interface TransactionDao {
 
     @Delete
     suspend fun delete(transaction: Transaction)
+}
+
+@Dao
+interface TransferDao {
+    /** Transfers dated from [from] up to, not including, [until], touching [accountId] if one is given. */
+    @Query(
+        """
+        SELECT * FROM transfers
+        WHERE date >= :from AND date < :until
+          AND (:accountId IS NULL OR fromAccountId = :accountId OR toAccountId = :accountId)
+        ORDER BY date DESC, createdAt DESC
+        """,
+    )
+    fun observe(from: LocalDate, until: LocalDate, accountId: Long?): Flow<List<Transfer>>
+
+    @Query("SELECT * FROM transfers")
+    suspend fun getAll(): List<Transfer>
+
+    @Insert
+    suspend fun insertAll(transfers: List<Transfer>)
+
+    @Query("DELETE FROM transfers")
+    suspend fun deleteAll()
+
+    @Query("SELECT * FROM transfers WHERE id = :id")
+    suspend fun getById(id: Long): Transfer?
+
+    @Insert
+    suspend fun insert(transfer: Transfer): Long
+
+    @Update
+    suspend fun update(transfer: Transfer)
+
+    @Delete
+    suspend fun delete(transfer: Transfer)
+}
+
+@Dao
+interface RecurringDao {
+    @Query("SELECT * FROM recurring ORDER BY id")
+    fun observeAll(): Flow<List<Recurring>>
+
+    @Query("SELECT * FROM recurring")
+    suspend fun getAll(): List<Recurring>
+
+    @Insert
+    suspend fun insertAll(recurring: List<Recurring>)
+
+    @Query("DELETE FROM recurring")
+    suspend fun deleteAll()
+
+    @Insert
+    suspend fun insert(recurring: Recurring): Long
+
+    @Update
+    suspend fun update(recurring: Recurring)
+
+    @Delete
+    suspend fun delete(recurring: Recurring)
 }
 
 @Dao
