@@ -4,6 +4,8 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +20,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -37,6 +40,7 @@ import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -248,12 +252,31 @@ private fun Stats(stats: FocusStats) {
         StatRow(stringResource(R.string.timer_today), duration(stats.todaySeconds), emphasised = true)
         StatRow(stringResource(R.string.timer_this_week), duration(stats.weekSeconds), emphasised = true)
         stats.byLabel.take(MaxLabels).forEach { (name, seconds) ->
-            StatRow(name ?: stringResource(R.string.timer_no_label), duration(seconds), emphasised = false)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                StatRow(name ?: stringResource(R.string.timer_no_label), duration(seconds), emphasised = false)
+                ShareBar(seconds.toFloat() / stats.weekSeconds)
+            }
         }
     }
 }
 
 private const val MaxLabels = 5
+
+/** The label's share of the week; the row above already says the time, so TalkBack skips the bar. */
+@Composable
+private fun ShareBar(fraction: Float) {
+    val progress by animateFloatAsState(fraction, tween(durationMillis = 600), label = "labelShare")
+    LinearProgressIndicator(
+        progress = { progress },
+        color = MaterialTheme.colorScheme.primary,
+        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        gapSize = 0.dp,
+        drawStopIndicator = {},
+        modifier = Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics {},
+    )
+}
 
 @Composable
 private fun StatRow(name: String, value: String, emphasised: Boolean) {
