@@ -1,5 +1,6 @@
 package io.github.moudjib16.sahl.ui.settings
 
+import android.Manifest
 import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -80,6 +81,7 @@ internal fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri?.let(viewModel::exportTo)
     }
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     // Pickers report .json files under different types, so the file's content decides, not its type.
     val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(viewModel::prepareRestore)
@@ -99,6 +101,11 @@ internal fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         onCurrencyChange = viewModel::setCurrencyCode,
         onFirstDayOfWeekChange = viewModel::setFirstDayOfWeek,
         onDefaultReminderTimeChange = viewModel::setDefaultReminderTime,
+        onBackupReminderChange = { enabled ->
+            // The answer does not matter here: the reminder waits until notifications are allowed.
+            if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            viewModel.setBackupReminderEnabled(enabled)
+        },
         onFeatureVisibleChange = viewModel::setFeatureVisible,
         onFeaturePinnedChange = viewModel::setFeaturePinned,
         appLockAvailable = appLockAvailable,
@@ -126,6 +133,7 @@ internal fun SettingsContent(
     onCurrencyChange: (String) -> Unit,
     onFirstDayOfWeekChange: (DayOfWeek?) -> Unit,
     onDefaultReminderTimeChange: (LocalTime) -> Unit,
+    onBackupReminderChange: (Boolean) -> Unit,
     onFeatureVisibleChange: (featureId: String, visible: Boolean) -> Unit,
     onFeaturePinnedChange: (featureId: String, pinned: Boolean) -> Unit,
     appLockAvailable: Boolean,
@@ -250,6 +258,12 @@ internal fun SettingsContent(
             SectionTitle(stringResource(R.string.settings_backup))
             ActionRow(R.string.settings_export, R.string.settings_export_summary, enabled = !isWorking, onClick = onExport)
             ActionRow(R.string.settings_restore, R.string.settings_restore_summary, enabled = !isWorking, onClick = onRestore)
+            SwitchRow(
+                title = stringResource(R.string.settings_backup_reminder),
+                summary = stringResource(R.string.settings_backup_reminder_summary),
+                checked = uiState.backupReminderEnabled,
+                onCheckedChange = onBackupReminderChange,
+            )
 
             SectionTitle(stringResource(R.string.settings_about))
             ListItem(

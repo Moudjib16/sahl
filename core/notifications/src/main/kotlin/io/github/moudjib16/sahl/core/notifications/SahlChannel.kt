@@ -29,4 +29,10 @@ enum class SahlChannel(
         importance = NotificationManagerCompat.IMPORTANCE_HIGH,
         vibrates = true,
     ),
+    BackupReminders(
+        id = "backup_reminders",
+        title = R.string.channel_backup_reminders,
+        description = R.string.channel_backup_reminders_description,
+        importance = NotificationManagerCompat.IMPORTANCE_DEFAULT,
+    ),
 }

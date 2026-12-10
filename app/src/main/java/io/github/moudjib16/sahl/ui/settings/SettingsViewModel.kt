@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalTime
 import javax.inject.Inject
@@ -36,6 +37,15 @@ data class SettingsUiState(
     /** Null follows the phone's region. */
     val firstDayOfWeek: DayOfWeek? = null,
     val defaultReminderTime: LocalTime = LocalTime.of(9, 0),
+    val backupReminderEnabled: Boolean = false,
+)
+
+// combine() takes at most five flows with their types kept, so the rest arrive together.
+private data class OtherSettings(
+    val appLockEnabled: Boolean,
+    val firstDayOfWeek: DayOfWeek?,
+    val defaultReminderTime: LocalTime,
+    val backupReminderEnabled: Boolean,
 )
 
 enum class BackupMessage { EXPORTED, EXPORT_FAILED, RESTORED, RESTORE_FAILED, NOT_A_BACKUP, NEWER_VERSION }
@@ -44,6 +54,7 @@ enum class BackupMessage { EXPORTED, EXPORT_FAILED, RESTORED, RESTORE_FAILED, NO
 class SettingsViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val backup: BackupRepository,
+    private val clock: Clock,
     features: Set<@JvmSuppressWildcards AppFeature>,
 ) : ViewModel() {
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -51,9 +62,19 @@ class SettingsViewModel @Inject constructor(
         preferences.dynamicColor,
         preferences.currencyCode,
         combine(preferences.hiddenFeatures, preferences.pinnedFeatures, ::Pair),
-        combine(preferences.appLockEnabled, preferences.firstDayOfWeek, preferences.defaultReminderTime, ::Triple),
-    ) { themeMode, dynamicColor, currencyCode, (hidden, pinned), (appLockEnabled, firstDayOfWeek, reminderTime) ->
-        SettingsUiState(themeMode, dynamicColor, currencyCode, hidden, pinned, appLockEnabled, firstDayOfWeek, reminderTime)
+        combine(preferences.appLockEnabled, preferences.firstDayOfWeek, preferences.defaultReminderTime, preferences.backupReminderEnabled, ::OtherSettings),
+    ) { themeMode, dynamicColor, currencyCode, (hidden, pinned), other ->
+        SettingsUiState(
+            themeMode = themeMode,
+            dynamicColor = dynamicColor,
+            currencyCode = currencyCode,
+            hiddenFeatures = hidden,
+            pinnedFeatures = pinned,
+            appLockEnabled = other.appLockEnabled,
+            firstDayOfWeek = other.firstDayOfWeek,
+            defaultReminderTime = other.defaultReminderTime,
+            backupReminderEnabled = other.backupReminderEnabled,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     val features: List<AppFeature> = features.sortedBy { it.order }
@@ -72,6 +93,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setDefaultReminderTime(time: LocalTime) {
         viewModelScope.launch { preferences.setDefaultReminderTime(time) }
+    }
+
+    fun setBackupReminderEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferences.setBackupReminderEnabled(enabled, clock.instant()) }
     }
 
     fun setAppLockEnabled(enabled: Boolean) {
@@ -105,6 +130,7 @@ class SettingsViewModel @Inject constructor(
         _messages.send(
             try {
                 backup.exportTo(uri)
+                preferences.setBackupReminderFrom(clock.instant())
                 BackupMessage.EXPORTED
             } catch (e: CancellationException) {
                 throw e

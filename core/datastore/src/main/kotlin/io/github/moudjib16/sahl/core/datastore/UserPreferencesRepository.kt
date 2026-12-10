@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalTime
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -92,6 +94,24 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[DEFAULT_REMINDER_MINUTES] = time.hour * 60 + time.minute }
     }
 
+    /** A notification when the last backup is a month old; off by default. */
+    val backupReminderEnabled: Flow<Boolean> = preferences.map { it[BACKUP_REMINDER] ?: false }
+
+    /** Turning the reminder on starts its month from [now], so it never fires the day it is enabled. */
+    suspend fun setBackupReminderEnabled(enabled: Boolean, now: Instant) {
+        dataStore.edit {
+            it[BACKUP_REMINDER] = enabled
+            if (enabled) it[BACKUP_REMINDER_FROM] = now.toEpochMilli()
+        }
+    }
+
+    /** When the reminder's month started: the reminder was turned on, a backup was exported, or it last fired. */
+    val backupReminderFrom: Flow<Instant?> = preferences.map { prefs -> prefs[BACKUP_REMINDER_FROM]?.let(Instant::ofEpochMilli) }
+
+    suspend fun setBackupReminderFrom(moment: Instant) {
+        dataStore.edit { it[BACKUP_REMINDER_FROM] = moment.toEpochMilli() }
+    }
+
     /** Ids of features the user hid; stored this way round so features added later start visible. */
     val hiddenFeatures: Flow<Set<String>> = preferences.map { it[HIDDEN_FEATURES].orEmpty() }
 
@@ -128,6 +148,8 @@ class UserPreferencesRepository @Inject constructor(
         val DEFAULT_PINNED = setOf("todo", "budget")
         val FIRST_DAY_OF_WEEK = stringPreferencesKey("first_day_of_week")
         val DEFAULT_REMINDER_MINUTES = intPreferencesKey("default_reminder_minutes")
+        val BACKUP_REMINDER = booleanPreferencesKey("backup_reminder")
+        val BACKUP_REMINDER_FROM = longPreferencesKey("backup_reminder_from")
         const val DEFAULT_CURRENCY = "DZD"
         const val MINUTES_PER_DAY = 24 * 60
         val DEFAULT_REMINDER_TIME: LocalTime = LocalTime.of(9, 0)
