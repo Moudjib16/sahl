@@ -16,7 +16,7 @@ interface AppFeature {
     /** A `@Serializable` route registered by [registerGraph]. */
     val startRoute: Any
 
-    /** Position on the dashboard and in the navigation bar. */
+    /** Default position on the dashboard and in the navigation bar, until the user reorders features. */
     val order: Int
 
     fun NavGraphBuilder.registerGraph(navController: NavController)

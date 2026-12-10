@@ -27,6 +27,7 @@ internal data class PreferencesBackupData(
     val appLock: Boolean? = null,
     val hiddenFeatures: Set<String>? = null,
     val pinnedFeatures: Set<String>? = null,
+    val featureOrder: List<String>? = null,
     /** Null follows the phone's region. */
     val firstDayOfWeek: String? = null,
     val defaultReminderMinutes: Int? = null,
@@ -58,6 +59,7 @@ class PreferencesBackup internal constructor(
             appLock = preferences.appLockEnabled.first(),
             hiddenFeatures = preferences.hiddenFeatures.first(),
             pinnedFeatures = preferences.pinnedFeatures.first(),
+            featureOrder = preferences.featureOrder.first(),
             firstDayOfWeek = preferences.firstDayOfWeek.first()?.name,
             defaultReminderMinutes = preferences.defaultReminderTime.first().let { it.hour * 60 + it.minute },
             backupReminder = preferences.backupReminderEnabled.first(),
@@ -77,6 +79,7 @@ class PreferencesBackup internal constructor(
             backup.appLock?.let { preferences.setAppLockEnabled(it && appLockAvailable()) }
             backup.hiddenFeatures?.let { preferences.setHiddenFeatures(it) }
             backup.pinnedFeatures?.let { preferences.setPinnedFeatures(it) }
+            backup.featureOrder?.let { preferences.setFeatureOrder(it) }
             if (backup.firstDayOfWeek == null) {
                 preferences.setFirstDayOfWeek(null)
             } else {

@@ -33,6 +33,7 @@ data class SettingsUiState(
     val currencyCode: String = "DZD",
     val hiddenFeatures: Set<String> = emptySet(),
     val pinnedFeatures: Set<String> = emptySet(),
+    val featureOrder: List<String> = emptyList(),
     val appLockEnabled: Boolean = false,
     /** Null follows the phone's region. */
     val firstDayOfWeek: DayOfWeek? = null,
@@ -63,15 +64,16 @@ class SettingsViewModel @Inject constructor(
         preferences.themeMode,
         preferences.dynamicColor,
         preferences.currencyCode,
-        combine(preferences.hiddenFeatures, preferences.pinnedFeatures, ::Pair),
+        combine(preferences.hiddenFeatures, preferences.pinnedFeatures, preferences.featureOrder, ::Triple),
         combine(preferences.appLockEnabled, preferences.firstDayOfWeek, preferences.defaultReminderTime, preferences.backupReminderEnabled, preferences.updateCheckEnabled, ::OtherSettings),
-    ) { themeMode, dynamicColor, currencyCode, (hidden, pinned), other ->
+    ) { themeMode, dynamicColor, currencyCode, (hidden, pinned, order), other ->
         SettingsUiState(
             themeMode = themeMode,
             dynamicColor = dynamicColor,
             currencyCode = currencyCode,
             hiddenFeatures = hidden,
             pinnedFeatures = pinned,
+            featureOrder = order,
             appLockEnabled = other.appLockEnabled,
             firstDayOfWeek = other.firstDayOfWeek,
             defaultReminderTime = other.defaultReminderTime,
@@ -112,6 +114,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setFeatureVisible(featureId: String, visible: Boolean) {
         viewModelScope.launch { preferences.setFeatureHidden(featureId, hidden = !visible) }
+    }
+
+    fun setFeatureOrder(featureIds: List<String>) {
+        viewModelScope.launch { preferences.setFeatureOrder(featureIds) }
     }
 
     fun setFeaturePinned(featureId: String, pinned: Boolean) {

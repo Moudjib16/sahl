@@ -174,6 +174,13 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[PINNED_FEATURES] = featureIds.take(MAX_PINNED_FEATURES).toSet() }
     }
 
+    /** Feature ids in the order the user arranged them; empty until the user drags one. */
+    val featureOrder: Flow<List<String>> = preferences.map { prefs -> prefs[FEATURE_ORDER]?.split(',')?.filter(String::isNotEmpty).orEmpty() }
+
+    suspend fun setFeatureOrder(featureIds: List<String>) {
+        dataStore.edit { it[FEATURE_ORDER] = featureIds.joinToString(",") }
+    }
+
     private companion object {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val CURRENCY_CODE = stringPreferencesKey("currency_code")
@@ -181,6 +188,8 @@ class UserPreferencesRepository @Inject constructor(
         val APP_LOCK = booleanPreferencesKey("app_lock")
         val HIDDEN_FEATURES = stringSetPreferencesKey("hidden_features")
         val PINNED_FEATURES = stringSetPreferencesKey("pinned_features")
+        // A joined string, because a string set does not keep its order.
+        val FEATURE_ORDER = stringPreferencesKey("feature_order")
         val DEFAULT_PINNED = setOf("todo", "budget")
         val FIRST_DAY_OF_WEEK = stringPreferencesKey("first_day_of_week")
         val DEFAULT_REMINDER_MINUTES = intPreferencesKey("default_reminder_minutes")
