@@ -1,5 +1,6 @@
 package io.github.moudjib16.sahl.feature.todo.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -32,4 +33,5 @@ data class Task(
     @Serializable(with = InstantAsMillis::class) val completedAt: Instant? = null,
     @Serializable(with = InstantAsMillis::class) val reminderAt: Instant? = null,
     @Serializable(with = InstantAsMillis::class) val createdAt: Instant,
+    @ColumnInfo(defaultValue = "NONE") val repeat: Repeat = Repeat.NONE,
 )

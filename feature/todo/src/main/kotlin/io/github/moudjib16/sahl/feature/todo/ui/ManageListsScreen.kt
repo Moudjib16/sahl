@@ -2,12 +2,15 @@ package io.github.moudjib16.sahl.feature.todo.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -45,8 +49,9 @@ import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.SwatchColors
 import io.github.moudjib16.sahl.core.ui.SwatchPicker
 import io.github.moudjib16.sahl.feature.todo.R
-
 import io.github.moudjib16.sahl.feature.todo.data.TaskList
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @Composable
 internal fun ManageListsScreen(onBack: () -> Unit, viewModel: ManageListsViewModel = hiltViewModel()) {
@@ -56,6 +61,7 @@ internal fun ManageListsScreen(onBack: () -> Unit, viewModel: ManageListsViewMod
         onBack = onBack,
         onAdd = viewModel::add,
         onUpdate = viewModel::update,
+        onReorder = viewModel::reorder,
         onDelete = viewModel::delete,
     )
 }
@@ -67,6 +73,7 @@ internal fun ManageListsContent(
     onBack: () -> Unit,
     onAdd: (name: String, color: Int) -> Unit,
     onUpdate: (TaskList) -> Unit,
+    onReorder: (ids: List<Long>) -> Unit,
     onDelete: (TaskList) -> Unit,
 ) {
     // Ids, not lists, so the open dialog survives rotation; 0 means a new list.
@@ -91,24 +98,46 @@ internal fun ManageListsContent(
         },
     ) { padding ->
         if (lists == null) return@Scaffold
-        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = padding) {
-            items(lists, key = { it.id }) { list ->
-                ListItem(
-                    modifier = Modifier
-                        .animateItem()
-                        .clickable { editingId = list.id },
-                    leadingContent = { ListMarker(Color(list.color), Modifier.size(14.dp)) },
-                    headlineContent = { Text(list.name) },
-                    trailingContent = if (lists.size > 1) {
-                        {
-                            IconButton(onClick = { deletingId = list.id }) {
-                                Icon(SahlIcons.Delete, contentDescription = stringResource(R.string.todo_delete_list, list.name))
+        // Moved locally while dragging and saved when the drag ends; a new order from the database starts over.
+        var ordered by remember(lists) { mutableStateOf(lists) }
+        val lazyListState = rememberLazyListState()
+        val reorderState = rememberReorderableLazyListState(lazyListState) { from, to ->
+            ordered = ordered.moved(from.index, to.index)
+        }
+        val moveAndSave = { from: Int, to: Int ->
+            ordered = ordered.moved(from, to)
+            onReorder(ordered.map { it.id })
+        }
+        LazyColumn(state = lazyListState, modifier = Modifier.fillMaxSize(), contentPadding = padding) {
+            items(ordered, key = { it.id }) { list ->
+                ReorderableItem(reorderState, key = list.id) { isDragging ->
+                    ListItem(
+                        modifier = Modifier.clickable { editingId = list.id },
+                        leadingContent = { ListMarker(Color(list.color), Modifier.size(14.dp)) },
+                        headlineContent = { Text(list.name) },
+                        trailingContent = if (ordered.size > 1) {
+                            {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(onClick = { deletingId = list.id }) {
+                                        Icon(SahlIcons.Delete, contentDescription = stringResource(R.string.todo_delete_list, list.name))
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .draggableHandle(onDragStopped = { onReorder(ordered.map { it.id }) })
+                                            .reorderSemantics(list.name, ordered.indexOf(list), ordered.size, moveAndSave)
+                                            .size(48.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(SahlIcons.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
                             }
-                        }
-                    } else {
-                        null
-                    },
-                )
+                        } else {
+                            null
+                        },
+                        shadowElevation = if (isDragging) 6.dp else 0.dp,
+                    )
+                }
             }
         }
 
@@ -183,6 +212,7 @@ private fun ManageListsContentPreview() {
             onBack = {},
             onAdd = { _, _ -> },
             onUpdate = {},
+            onReorder = {},
             onDelete = {},
         )
     }

@@ -2,6 +2,8 @@ package io.github.moudjib16.sahl.feature.todo.ui
 
 import io.github.moudjib16.sahl.feature.todo.data.DateOnlyTime
 import io.github.moudjib16.sahl.feature.todo.data.Priority
+import io.github.moudjib16.sahl.feature.todo.data.Repeat
+import io.github.moudjib16.sahl.feature.todo.data.Subtask
 import io.github.moudjib16.sahl.feature.todo.data.Task
 import java.io.Serializable
 import java.time.Instant
@@ -22,11 +24,25 @@ data class TaskForm(
     val priority: Priority = Priority.NONE,
     val listId: Long = 0,
     val reminder: LocalDateTime? = null,
+    val repeat: Repeat = Repeat.NONE,
+    val subtasks: List<SubtaskDraft> = emptyList(),
 ) : Serializable {
     val canSave: Boolean get() = title.isNotBlank() && listId != 0L
+
+    /** Repeating counts from the due date, so a repeat picked without one starts today. */
+    fun withRepeat(repeat: Repeat, today: LocalDate): TaskForm =
+        copy(repeat = repeat, dueDate = dueDate ?: today.takeIf { repeat != Repeat.NONE })
+
+    fun withoutDueDate(): TaskForm = copy(dueDate = null, dueTime = null, repeat = Repeat.NONE)
+
+    fun withNewSubtask(): TaskForm =
+        copy(subtasks = subtasks + SubtaskDraft(key = (subtasks.maxOfOrNull { it.key } ?: 0) + 1, title = ""))
 }
 
-internal fun Task.toForm(zone: ZoneId): TaskForm {
+/** [key] only tells rows apart while editing; saved subtasks get fresh ids. */
+data class SubtaskDraft(val key: Long, val title: String, val isDone: Boolean = false) : Serializable
+
+internal fun Task.toForm(zone: ZoneId, subtasks: List<Subtask>): TaskForm {
     val due = dueAt?.atZone(zone)
     return TaskForm(
         title = title,
@@ -36,6 +52,8 @@ internal fun Task.toForm(zone: ZoneId): TaskForm {
         priority = priority,
         listId = listId,
         reminder = reminderAt?.atZone(zone)?.toLocalDateTime(),
+        repeat = repeat,
+        subtasks = subtasks.mapIndexed { index, subtask -> SubtaskDraft(index + 1L, subtask.title, subtask.isDone) },
     )
 }
 
@@ -49,5 +67,10 @@ internal fun TaskForm.toTask(original: Task?, zone: ZoneId, now: Instant): Task 
         dueAt = dueDate?.atTime(dueTime ?: DateOnlyTime)?.atZone(zone)?.toInstant(),
         priority = priority,
         reminderAt = reminder?.atZone(zone)?.toInstant(),
+        repeat = repeat,
     )
 }
+
+/** Blank rows are dropped; the repository sets the task id and the positions. */
+internal fun TaskForm.subtasksToSave(): List<Subtask> =
+    subtasks.filter { it.title.isNotBlank() }.map { Subtask(taskId = 0, title = it.title.trim(), isDone = it.isDone, position = 0) }

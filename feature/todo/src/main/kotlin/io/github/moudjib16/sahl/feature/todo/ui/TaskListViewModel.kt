@@ -8,6 +8,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.moudjib16.sahl.feature.todo.data.Subtask
+import io.github.moudjib16.sahl.feature.todo.data.SubtaskProgress
 import io.github.moudjib16.sahl.feature.todo.data.Task
 import io.github.moudjib16.sahl.feature.todo.data.TaskFilter
 import io.github.moudjib16.sahl.feature.todo.data.TaskList
@@ -30,14 +32,15 @@ data class TaskListUiState(
     val lists: List<TaskList> = emptyList(),
     val selectedListId: Long? = null,
     val tasks: List<Task> = emptyList(),
+    val subtaskProgress: Map<Long, SubtaskProgress> = emptyMap(),
     val isLoading: Boolean = true,
 )
 
 sealed interface TaskListEvent {
-    val task: Task
-
-    data class Completed(override val task: Task) : TaskListEvent
-    data class Deleted(override val task: Task) : TaskListEvent
+    /** [nextId] is the occurrence created by completing a repeating task. */
+    data class Completed(val task: Task, val nextId: Long?) : TaskListEvent
+    data class Deleted(val task: Task, val subtasks: List<Subtask>) : TaskListEvent
+    data class MovedToToday(val tasks: List<Task>) : TaskListEvent
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -62,8 +65,8 @@ class TaskListViewModel @Inject constructor(
         .flatMapLatest { (filter, listId, query) -> repository.observeTasks(filter, listId, query) }
 
     val uiState: StateFlow<TaskListUiState> =
-        combine(filter, listId, repository.lists, tasks) { filter, listId, lists, tasks ->
-            TaskListUiState(filter, lists, listId, tasks, isLoading = false)
+        combine(filter, listId, repository.lists, tasks, repository.subtaskProgress) { filter, listId, lists, tasks, progress ->
+            TaskListUiState(filter, lists, listId, tasks, progress, isLoading = false)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TaskListUiState())
 
     private val _events = Channel<TaskListEvent>(Channel.BUFFERED)
@@ -84,24 +87,34 @@ class TaskListViewModel @Inject constructor(
 
     fun setDone(task: Task, isDone: Boolean) {
         viewModelScope.launch {
-            repository.setDone(task, isDone)
-            if (isDone) _events.send(TaskListEvent.Completed(task))
+            val nextId = repository.setDone(task, isDone)
+            if (isDone) _events.send(TaskListEvent.Completed(task, nextId))
         }
     }
 
     fun delete(task: Task) {
         viewModelScope.launch {
-            repository.deleteTask(task)
-            _events.send(TaskListEvent.Deleted(task))
+            val subtasks = repository.deleteTask(task)
+            _events.send(TaskListEvent.Deleted(task, subtasks))
+        }
+    }
+
+    /** Moves the overdue tasks on screen, so a chosen list or search narrows what moves. */
+    fun moveOverdueToToday() {
+        val state = uiState.value
+        if (state.filter != TaskFilter.OVERDUE || state.tasks.isEmpty()) return
+        viewModelScope.launch {
+            repository.moveToToday(state.tasks)
+            _events.send(TaskListEvent.MovedToToday(state.tasks))
         }
     }
 
     fun undo(event: TaskListEvent) {
         viewModelScope.launch {
             when (event) {
-                // The event holds the task as it was before completing, so saving it restores that state.
-                is TaskListEvent.Completed -> repository.saveTask(event.task)
-                is TaskListEvent.Deleted -> repository.restoreTask(event.task)
+                is TaskListEvent.Completed -> repository.undoDone(event.task, event.nextId)
+                is TaskListEvent.Deleted -> repository.restoreTask(event.task, event.subtasks)
+                is TaskListEvent.MovedToToday -> repository.restoreDueDates(event.tasks)
             }
         }
     }

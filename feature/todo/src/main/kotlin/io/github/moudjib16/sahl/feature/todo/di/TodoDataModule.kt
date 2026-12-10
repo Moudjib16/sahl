@@ -9,6 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.moudjib16.sahl.feature.todo.R
 import io.github.moudjib16.sahl.feature.todo.data.SeedDefaultList
+import io.github.moudjib16.sahl.feature.todo.data.SubtaskDao
 import io.github.moudjib16.sahl.feature.todo.data.TaskDao
 import io.github.moudjib16.sahl.feature.todo.data.TaskListDao
 import io.github.moudjib16.sahl.feature.todo.data.TodoDatabase
@@ -31,6 +32,9 @@ internal object TodoDataModule {
 
     @Provides
     fun provideTaskListDao(database: TodoDatabase): TaskListDao = database.taskListDao()
+
+    @Provides
+    fun provideSubtaskDao(database: TodoDatabase): SubtaskDao = database.subtaskDao()
 
     @Provides
     fun provideReminderScheduler(scheduler: WorkManagerReminderScheduler): ReminderScheduler = scheduler

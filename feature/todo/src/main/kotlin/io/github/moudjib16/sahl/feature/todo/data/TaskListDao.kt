@@ -30,6 +30,9 @@ interface TaskListDao {
     @Update
     suspend fun update(list: TaskList)
 
+    @Query("UPDATE task_lists SET position = :position WHERE id = :id")
+    suspend fun setPosition(id: Long, position: Int)
+
     @Delete
     suspend fun delete(list: TaskList)
 }

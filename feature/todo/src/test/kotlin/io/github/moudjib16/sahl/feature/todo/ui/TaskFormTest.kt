@@ -1,6 +1,8 @@
 package io.github.moudjib16.sahl.feature.todo.ui
 
 import io.github.moudjib16.sahl.feature.todo.data.Priority
+import io.github.moudjib16.sahl.feature.todo.data.Repeat
+import io.github.moudjib16.sahl.feature.todo.data.Subtask
 import io.github.moudjib16.sahl.feature.todo.data.Task
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -20,7 +22,7 @@ class TaskFormTest {
         val task = TaskForm(title = "Pay rent", listId = 1, dueDate = LocalDate.of(2026, 12, 8)).toTask(null, zone, now)
 
         assertEquals(Instant.parse("2026-12-08T22:59:00Z"), task.dueAt)
-        assertNull(task.toForm(zone).dueTime)
+        assertNull(task.toForm(zone, emptyList()).dueTime)
     }
 
     @Test
@@ -33,9 +35,11 @@ class TaskFormTest {
             priority = Priority.HIGH,
             listId = 2,
             reminder = LocalDateTime.of(2026, 12, 9, 14, 0),
+            repeat = Repeat.WEEKLY,
+            subtasks = listOf(SubtaskDraft(1, "Card number", isDone = true), SubtaskDraft(2, "Address")),
         )
 
-        assertEquals(form, form.toTask(null, zone, now).toForm(zone))
+        assertEquals(form, form.toTask(null, zone, now).toForm(zone, form.subtasksToSave()))
     }
 
     @Test
@@ -59,8 +63,27 @@ class TaskFormTest {
             createdAt = Instant.parse("2026-01-01T00:00:00Z"),
         )
 
-        val edited = original.toForm(zone).copy(title = "  New  ", notes = "  ").toTask(original, zone, now)
+        val edited = original.toForm(zone, emptyList()).copy(title = "  New  ", notes = "  ").toTask(original, zone, now)
 
         assertEquals(original.copy(title = "New"), edited)
+    }
+
+    @Test
+    fun pickingARepeatWithoutADueDateStartsToday() {
+        val today = LocalDate.of(2026, 12, 7)
+        val form = TaskForm(title = "Gym", listId = 1)
+
+        assertEquals(today, form.withRepeat(Repeat.DAILY, today).dueDate)
+        assertNull(form.withRepeat(Repeat.NONE, today).dueDate)
+        assertEquals(Repeat.NONE, form.withRepeat(Repeat.DAILY, today).withoutDueDate().repeat)
+    }
+
+    @Test
+    fun blankSubtasksAreDroppedAndTitlesTrimmed() {
+        val form = TaskForm(title = "Trip", listId = 1).withNewSubtask().withNewSubtask().withNewSubtask()
+        val edited = form.copy(subtasks = form.subtasks.mapIndexed { index, draft -> draft.copy(title = listOf(" Tickets ", "  ", "Hotel")[index]) })
+
+        assertEquals(listOf(1L, 2L, 3L), form.subtasks.map { it.key })
+        assertEquals(listOf("Tickets", "Hotel"), edited.subtasksToSave().map(Subtask::title))
     }
 }
