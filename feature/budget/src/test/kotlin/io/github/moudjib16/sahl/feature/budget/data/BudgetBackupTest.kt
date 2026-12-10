@@ -35,22 +35,30 @@ class BudgetBackupTest {
     fun everyTableComesBackUnchanged() = runTest {
         val source = database()
         val ccp = source.accountDao().insert(Account(name = "CCP", type = AccountType.CCP, initialBalanceMinor = 1_000_000))
-        source.accountDao().insert(Account(name = "Card", type = AccountType.BANK, initialBalanceMinor = -25_000))
+        val card = source.accountDao().insert(Account(name = "Card", type = AccountType.BANK, initialBalanceMinor = -25_000))
         val food = source.categoryDao().getAll().first { it.name == "EXPENSE food" }
         source.transactionDao().insert(
             Transaction(accountId = ccp, categoryId = food.id, amountMinor = 150_050, type = TransactionType.EXPENSE, date = LocalDate.of(2026, 12, 3), note = "Market", createdAt = Instant.parse("2026-12-03T18:00:00Z")),
         )
         source.budgetDao().upsert(Budget(categoryId = food.id, month = YearMonth.of(2026, 12), limitMinor = 2_000_000))
+        source.transferDao().insert(Transfer(fromAccountId = ccp, toAccountId = card, amountMinor = 25_000, date = LocalDate.of(2026, 12, 4), createdAt = Instant.parse("2026-12-04T09:00:00Z")))
+        source.recurringDao().insert(
+            Recurring(accountId = ccp, categoryId = food.id, amountMinor = 3_000, type = TransactionType.EXPENSE, repeat = Repeat.WEEKLY, startDate = LocalDate.of(2026, 12, 1), added = 2),
+        )
         source.categoryDao().update(food.copy(archived = true))
-        val exported = BudgetBackup(source).export()
+        val exported = BudgetBackup(source, FakeRecurringScheduler()).export()
 
         val target = database()
-        BudgetBackup(target).prepareImport(exported)()
+        val scheduler = FakeRecurringScheduler()
+        BudgetBackup(target, scheduler).prepareImport(exported)()
 
         assertEquals(source.accountDao().getAll(), target.accountDao().getAll())
         assertEquals(source.categoryDao().getAll(), target.categoryDao().getAll())
         assertEquals(source.transactionDao().getAll(), target.transactionDao().getAll())
         assertEquals(source.budgetDao().getAll(), target.budgetDao().getAll())
+        assertEquals(source.transferDao().getAll(), target.transferDao().getAll())
+        assertEquals(source.recurringDao().getAll(), target.recurringDao().getAll())
+        assertEquals(true, scheduler.scheduled)
     }
 
     // Written by version 1 of the app; old backup files must keep restoring as the format grows.
@@ -59,7 +67,7 @@ class BudgetBackupTest {
         val fixture = Json.parseToJsonElement(javaClass.getResource("/backup-v1-budget.json")!!.readText())
         val target = database()
 
-        BudgetBackup(target).prepareImport(fixture)()
+        BudgetBackup(target, FakeRecurringScheduler()).prepareImport(fixture)()
 
         assertEquals(listOf(Account(id = 1, name = "Cash", type = AccountType.CASH, initialBalanceMinor = 0)), target.accountDao().getAll())
         assertEquals(12, target.categoryDao().getAll().size)
@@ -68,16 +76,17 @@ class BudgetBackupTest {
             target.transactionDao().getAll(),
         )
         assertEquals(listOf(Budget(id = 1, categoryId = 1, month = YearMonth.of(2026, 12), limitMinor = 2_000_000)), target.budgetDao().getAll())
+        assertEquals(emptyList<Transfer>(), target.transferDao().getAll())
     }
 
     @Test
     fun unreadableDataIsRejectedBeforeAnythingChanges() = runTest {
-        val exported = BudgetBackup(database()).export().jsonObject
+        val exported = BudgetBackup(database(), FakeRecurringScheduler()).export().jsonObject
         val target = database()
         val before = target.accountDao().getAll()
 
         assertThrows(SerializationException::class.java) {
-            BudgetBackup(target).prepareImport(JsonObject(exported + ("accounts" to JsonPrimitive("not a list"))))
+            BudgetBackup(target, FakeRecurringScheduler()).prepareImport(JsonObject(exported + ("accounts" to JsonPrimitive("not a list"))))
         }
         assertEquals(before, target.accountDao().getAll())
     }
