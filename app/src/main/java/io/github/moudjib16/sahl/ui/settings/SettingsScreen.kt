@@ -39,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,14 +52,21 @@ import io.github.moudjib16.sahl.backup.PreparedRestore
 import io.github.moudjib16.sahl.core.datastore.MAX_PINNED_FEATURES
 import io.github.moudjib16.sahl.core.datastore.SUPPORTED_CURRENCIES
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
+import io.github.moudjib16.sahl.core.datastore.WEEK_START_CHOICES
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.ConfirmDialog
+import io.github.moudjib16.sahl.core.ui.TimeDialog
+import io.github.moudjib16.sahl.core.ui.timeText
 import io.github.moudjib16.sahl.security.authenticate
 import io.github.moudjib16.sahl.security.canUseAppLock
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.format.TextStyle
+import java.time.temporal.WeekFields
 import java.util.Currency
 
 @Composable
@@ -89,6 +97,8 @@ internal fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         onThemeModeChange = viewModel::setThemeMode,
         onDynamicColorChange = viewModel::setDynamicColor,
         onCurrencyChange = viewModel::setCurrencyCode,
+        onFirstDayOfWeekChange = viewModel::setFirstDayOfWeek,
+        onDefaultReminderTimeChange = viewModel::setDefaultReminderTime,
         onFeatureVisibleChange = viewModel::setFeatureVisible,
         onFeaturePinnedChange = viewModel::setFeaturePinned,
         appLockAvailable = appLockAvailable,
@@ -114,6 +124,8 @@ internal fun SettingsContent(
     onThemeModeChange: (ThemeMode) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
     onCurrencyChange: (String) -> Unit,
+    onFirstDayOfWeekChange: (DayOfWeek?) -> Unit,
+    onDefaultReminderTimeChange: (LocalTime) -> Unit,
     onFeatureVisibleChange: (featureId: String, visible: Boolean) -> Unit,
     onFeaturePinnedChange: (featureId: String, pinned: Boolean) -> Unit,
     appLockAvailable: Boolean,
@@ -122,6 +134,8 @@ internal fun SettingsContent(
     onRestore: () -> Unit,
 ) {
     var choosingCurrency by rememberSaveable { mutableStateOf(false) }
+    var choosingWeekStart by rememberSaveable { mutableStateOf(false) }
+    var choosingReminderTime by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -217,6 +231,22 @@ internal fun SettingsContent(
                 supportingContent = { Text(currencyName(uiState.currencyCode)) },
             )
 
+            SectionTitle(stringResource(R.string.settings_dates))
+            ListItem(
+                modifier = Modifier
+                    .clickable { choosingWeekStart = true }
+                    .padding(horizontal = 4.dp),
+                headlineContent = { Text(stringResource(R.string.settings_week_start)) },
+                supportingContent = { Text(weekStartName(uiState.firstDayOfWeek)) },
+            )
+            ListItem(
+                modifier = Modifier
+                    .clickable { choosingReminderTime = true }
+                    .padding(horizontal = 4.dp),
+                headlineContent = { Text(stringResource(R.string.settings_reminder_time)) },
+                supportingContent = { Text(stringResource(R.string.settings_reminder_time_summary, timeText(uiState.defaultReminderTime))) },
+            )
+
             SectionTitle(stringResource(R.string.settings_backup))
             ActionRow(R.string.settings_export, R.string.settings_export_summary, enabled = !isWorking, onClick = onExport)
             ActionRow(R.string.settings_restore, R.string.settings_restore_summary, enabled = !isWorking, onClick = onRestore)
@@ -228,6 +258,20 @@ internal fun SettingsContent(
                 supportingContent = { Text(stringResource(R.string.settings_version, appVersion())) },
             )
         }
+    }
+    if (choosingWeekStart) {
+        WeekStartDialog(
+            selected = uiState.firstDayOfWeek,
+            onSelect = { onFirstDayOfWeekChange(it); choosingWeekStart = false },
+            onDismiss = { choosingWeekStart = false },
+        )
+    }
+    if (choosingReminderTime) {
+        TimeDialog(
+            initial = uiState.defaultReminderTime,
+            onDismiss = { choosingReminderTime = false },
+            onConfirm = { onDefaultReminderTimeChange(it); choosingReminderTime = false },
+        )
     }
     if (choosingCurrency) {
         CurrencyDialog(
@@ -264,6 +308,41 @@ private fun currencyName(code: String): String = "${Currency.getInstance(code).d
 private fun appVersion(): String {
     val context = LocalContext.current
     return remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+}
+
+@Composable
+private fun weekStartName(day: DayOfWeek?): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return if (day == null) {
+        stringResource(R.string.settings_week_start_region, WeekFields.of(locale).firstDayOfWeek.getDisplayName(TextStyle.FULL, locale))
+    } else {
+        day.getDisplayName(TextStyle.FULL, locale)
+    }
+}
+
+@Composable
+private fun WeekStartDialog(selected: DayOfWeek?, onSelect: (DayOfWeek?) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_week_start)) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                (listOf(null) + WEEK_START_CHOICES).forEach { day ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(selected = day == selected, role = Role.RadioButton, onClick = { onSelect(day) }),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = day == selected, onClick = null)
+                        Text(weekStartName(day), modifier = Modifier.padding(start = 12.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_close)) } },
+    )
 }
 
 @Composable

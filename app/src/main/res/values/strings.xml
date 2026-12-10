@@ -36,6 +36,11 @@
     <string name="settings_money">Money</string>
     <string name="settings_currency">Currency</string>
     <string name="settings_currency_note">Amounts keep their numbers; only the currency they are shown in changes.</string>
+    <string name="settings_dates">Dates and reminders</string>
+    <string name="settings_week_start">First day of the week</string>
+    <string name="settings_week_start_region">Follow the phone (%1$s)</string>
+    <string name="settings_reminder_time">Default reminder time</string>
+    <string name="settings_reminder_time_summary">%1$s, where new task reminders start</string>
     <string name="settings_close">Close</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %1$s</string>

@@ -9,6 +9,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.time.DayOfWeek
+import java.time.LocalTime
 
 class UserPreferencesRepositoryTest {
     @get:Rule
@@ -43,6 +45,24 @@ class UserPreferencesRepositoryTest {
         val repository = repository(backgroundScope)
         repository.setCurrencyCode("GBP")
         assertEquals("DZD", repository.currencyCode.first())
+    }
+
+    @Test
+    fun firstDayOfWeekFollowsTheRegionUntilChosen() = runTest {
+        val repository = repository(backgroundScope)
+        assertEquals(null, repository.firstDayOfWeek.first())
+        repository.setFirstDayOfWeek(DayOfWeek.SATURDAY)
+        assertEquals(DayOfWeek.SATURDAY, repository.weekStart.first())
+        repository.setFirstDayOfWeek(null)
+        assertEquals(null, repository.firstDayOfWeek.first())
+    }
+
+    @Test
+    fun defaultReminderTimeStartsAtNineAndCanChange() = runTest {
+        val repository = repository(backgroundScope)
+        assertEquals(LocalTime.of(9, 0), repository.defaultReminderTime.first())
+        repository.setDefaultReminderTime(LocalTime.of(18, 45))
+        assertEquals(LocalTime.of(18, 45), repository.defaultReminderTime.first())
     }
 
     @Test

@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
+import java.time.LocalTime
 import javax.inject.Inject
 
 data class SettingsUiState(
@@ -31,6 +33,9 @@ data class SettingsUiState(
     val hiddenFeatures: Set<String> = emptySet(),
     val pinnedFeatures: Set<String> = emptySet(),
     val appLockEnabled: Boolean = false,
+    /** Null follows the phone's region. */
+    val firstDayOfWeek: DayOfWeek? = null,
+    val defaultReminderTime: LocalTime = LocalTime.of(9, 0),
 )
 
 enum class BackupMessage { EXPORTED, EXPORT_FAILED, RESTORED, RESTORE_FAILED, NOT_A_BACKUP, NEWER_VERSION }
@@ -46,9 +51,9 @@ class SettingsViewModel @Inject constructor(
         preferences.dynamicColor,
         preferences.currencyCode,
         combine(preferences.hiddenFeatures, preferences.pinnedFeatures, ::Pair),
-        preferences.appLockEnabled,
-    ) { themeMode, dynamicColor, currencyCode, (hidden, pinned), appLockEnabled ->
-        SettingsUiState(themeMode, dynamicColor, currencyCode, hidden, pinned, appLockEnabled)
+        combine(preferences.appLockEnabled, preferences.firstDayOfWeek, preferences.defaultReminderTime, ::Triple),
+    ) { themeMode, dynamicColor, currencyCode, (hidden, pinned), (appLockEnabled, firstDayOfWeek, reminderTime) ->
+        SettingsUiState(themeMode, dynamicColor, currencyCode, hidden, pinned, appLockEnabled, firstDayOfWeek, reminderTime)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     val features: List<AppFeature> = features.sortedBy { it.order }
@@ -59,6 +64,14 @@ class SettingsViewModel @Inject constructor(
 
     fun setCurrencyCode(code: String) {
         viewModelScope.launch { preferences.setCurrencyCode(code) }
+    }
+
+    fun setFirstDayOfWeek(day: DayOfWeek?) {
+        viewModelScope.launch { preferences.setFirstDayOfWeek(day) }
+    }
+
+    fun setDefaultReminderTime(time: LocalTime) {
+        viewModelScope.launch { preferences.setDefaultReminderTime(time) }
     }
 
     fun setAppLockEnabled(enabled: Boolean) {

@@ -64,7 +64,7 @@ internal fun HabitDialog(
                 )
                 Text(stringResource(R.string.habits_days), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    weekdaysFor(locale).forEach { day ->
+                    weekdays().forEach { day ->
                         FilterChip(
                             selected = weekdays and day.bit() != 0,
                             onClick = { weekdays = weekdays xor day.bit() },

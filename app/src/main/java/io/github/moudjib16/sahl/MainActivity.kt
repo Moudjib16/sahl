@@ -17,6 +17,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
+import io.github.moudjib16.sahl.core.ui.LocalWeekStart
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.ZelligeSplash
 import io.github.moudjib16.sahl.security.authenticate
@@ -57,6 +59,7 @@ class MainActivity : FragmentActivity() {
             val hiddenFeatures by viewModel.hiddenFeatures.collectAsStateWithLifecycle()
             val pinnedFeatures by viewModel.pinnedFeatures.collectAsStateWithLifecycle()
             val appLockEnabled by viewModel.appLockEnabled.collectAsStateWithLifecycle()
+            val weekStart by viewModel.weekStart.collectAsStateWithLifecycle()
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
@@ -92,12 +95,14 @@ class MainActivity : FragmentActivity() {
                     // The app stays composed under the lock so its navigation and form state survive.
                     if (lockState != LockState.UNKNOWN) {
                         val visibleFeatures = sortedFeatures.filterNot { it.id in hiddenFeatures }
-                        SahlApp(
-                            features = sortedFeatures,
-                            visibleFeatures = visibleFeatures,
-                            pinnedFeatures = visibleFeatures.filter { it.id in pinnedFeatures },
-                            modifier = if (lockState == LockState.LOCKED) Modifier.clearAndSetSemantics {} else Modifier,
-                        )
+                        CompositionLocalProvider(LocalWeekStart provides weekStart) {
+                            SahlApp(
+                                features = sortedFeatures,
+                                visibleFeatures = visibleFeatures,
+                                pinnedFeatures = visibleFeatures.filter { it.id in pinnedFeatures },
+                                modifier = if (lockState == LockState.LOCKED) Modifier.clearAndSetSemantics {} else Modifier,
+                            )
+                        }
                     }
                     if (lockState == LockState.LOCKED) {
                         val title = getString(R.string.lock_prompt_title)

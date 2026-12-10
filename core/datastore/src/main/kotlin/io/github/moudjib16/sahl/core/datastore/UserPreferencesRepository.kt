@@ -5,17 +5,25 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
+import java.time.DayOfWeek
+import java.time.LocalTime
+import java.time.temporal.WeekFields
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /** The bar also holds Home and Settings, and five items is what fits on a phone. */
 const val MAX_PINNED_FEATURES = 3
+
+/** Saturday is where the week starts in Algeria; Monday and Sunday cover most other calendars. */
+val WEEK_START_CHOICES = listOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
 
 /** All three use two decimals, which is how amounts are stored, so switching never changes an amount. */
 val SUPPORTED_CURRENCIES = listOf("DZD", "USD", "EUR")
@@ -63,6 +71,27 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[APP_LOCK] = enabled }
     }
 
+    /** The day weeks start on, or null to follow the phone's region. */
+    val firstDayOfWeek: Flow<DayOfWeek?> = preferences.map { prefs ->
+        WEEK_START_CHOICES.find { it.name == prefs[FIRST_DAY_OF_WEEK] }
+    }
+
+    suspend fun setFirstDayOfWeek(day: DayOfWeek?) {
+        dataStore.edit { if (day == null) it.remove(FIRST_DAY_OF_WEEK) else it[FIRST_DAY_OF_WEEK] = day.name }
+    }
+
+    /** [firstDayOfWeek] with the region's first day filled in, for the features that count weeks. */
+    val weekStart: Flow<DayOfWeek> = firstDayOfWeek.map { it ?: WeekFields.of(Locale.getDefault()).firstDayOfWeek }
+
+    /** The time a reminder picker starts on for a new task. */
+    val defaultReminderTime: Flow<LocalTime> = preferences.map { prefs ->
+        prefs[DEFAULT_REMINDER_MINUTES]?.takeIf { it in 0 until MINUTES_PER_DAY }?.let { LocalTime.of(it / 60, it % 60) } ?: DEFAULT_REMINDER_TIME
+    }
+
+    suspend fun setDefaultReminderTime(time: LocalTime) {
+        dataStore.edit { it[DEFAULT_REMINDER_MINUTES] = time.hour * 60 + time.minute }
+    }
+
     /** Ids of features the user hid; stored this way round so features added later start visible. */
     val hiddenFeatures: Flow<Set<String>> = preferences.map { it[HIDDEN_FEATURES].orEmpty() }
 
@@ -97,6 +126,10 @@ class UserPreferencesRepository @Inject constructor(
         val HIDDEN_FEATURES = stringSetPreferencesKey("hidden_features")
         val PINNED_FEATURES = stringSetPreferencesKey("pinned_features")
         val DEFAULT_PINNED = setOf("todo", "budget")
+        val FIRST_DAY_OF_WEEK = stringPreferencesKey("first_day_of_week")
+        val DEFAULT_REMINDER_MINUTES = intPreferencesKey("default_reminder_minutes")
         const val DEFAULT_CURRENCY = "DZD"
+        const val MINUTES_PER_DAY = 24 * 60
+        val DEFAULT_REMINDER_TIME: LocalTime = LocalTime.of(9, 0)
     }
 }

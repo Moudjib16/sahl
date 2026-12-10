@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.moudjib16.sahl.core.common.currentDate
 import io.github.moudjib16.sahl.core.common.currentMinute
+import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
 import io.github.moudjib16.sahl.core.ui.SummaryCard
 import io.github.moudjib16.sahl.feature.timer.R
 import io.github.moudjib16.sahl.feature.timer.data.ActiveTimer
@@ -32,8 +33,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.Clock
-import java.time.temporal.WeekFields
-import java.util.Locale
 import javax.inject.Inject
 
 data class TimerCardState(
@@ -45,10 +44,12 @@ data class TimerCardState(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class TimerDashboardViewModel @Inject constructor(repository: TimerRepository, clock: Clock) : ViewModel() {
-    private val firstDayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
-
-    private val todaySeconds: Flow<Int> = currentDate(clock).flatMapLatest { today ->
+class TimerDashboardViewModel @Inject constructor(
+    repository: TimerRepository,
+    preferences: UserPreferencesRepository,
+    clock: Clock,
+) : ViewModel() {
+    private val todaySeconds: Flow<Int> = combine(currentDate(clock), preferences.weekStart, ::Pair).flatMapLatest { (today, firstDayOfWeek) ->
         val from = weekStart(today, firstDayOfWeek).atStartOfDay(clock.zone).toInstant()
         repository.sessionsSince(from).map { focusStats(it, today, clock.zone, firstDayOfWeek).todaySeconds }
     }

@@ -1,8 +1,10 @@
 package io.github.moudjib16.sahl.feature.timer.ui
 
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
 import io.github.moudjib16.sahl.feature.timer.data.FakeNotifier
 import io.github.moudjib16.sahl.feature.timer.data.FakeScheduler
 import io.github.moudjib16.sahl.feature.timer.data.PhaseKind
@@ -26,14 +28,20 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.File
 import java.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class TimerViewModelTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val scheduler = TestCoroutineScheduler()
     private val clock = TestClock(Instant.parse("2026-12-09T08:00:00Z"))
     private val notifier = FakeNotifier()
@@ -57,7 +65,12 @@ class TimerViewModelTest {
     }
 
     /** A view model whose state is being watched, as the screen would. */
-    private fun TestScope.timer() = TimerViewModel(repository, clock, SavedStateHandle()).also { viewModel ->
+    private fun TestScope.timer() = TimerViewModel(
+        repository,
+        UserPreferencesRepository(PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "prefs.preferences_pb") }),
+        clock,
+        SavedStateHandle(),
+    ).also { viewModel ->
         backgroundScope.launch { viewModel.uiState.collect {} }
         runCurrent()
     }

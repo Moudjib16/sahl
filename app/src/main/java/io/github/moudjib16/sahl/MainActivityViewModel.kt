@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
+import java.time.temporal.WeekFields
+import java.util.Locale
 import javax.inject.Inject
 
 enum class LockState { UNKNOWN, LOCKED, UNLOCKED }
@@ -33,6 +36,9 @@ class MainActivityViewModel @Inject constructor(
 
     val pinnedFeatures: StateFlow<Set<String>> = preferences.pinnedFeatures
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    val weekStart: StateFlow<DayOfWeek> = preferences.weekStart
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WeekFields.of(Locale.getDefault()).firstDayOfWeek)
 
     // Eager, so the lock decision on return never waits for a collector.
     val appLockEnabled: StateFlow<Boolean> = preferences.appLockEnabled

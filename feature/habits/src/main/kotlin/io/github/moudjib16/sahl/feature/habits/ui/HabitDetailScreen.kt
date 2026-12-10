@@ -169,7 +169,7 @@ private fun Stat(value: String, label: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * The month as a grid starting on the locale's first weekday. Done days are filled stars in the
+ * The month as a grid starting on the user's first day of the week. Done days are filled stars in the
  * habit's color; scheduled days that have passed undone are outlines; unscheduled days are dimmed.
  */
 @Composable
@@ -183,7 +183,7 @@ private fun MonthCalendar(
     onToggle: (LocalDate) -> Unit,
 ) {
     val locale = currentLocale()
-    val weekdays = weekdaysFor(locale)
+    val weekdays = weekdays()
     val title = remember(month, locale) { month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)) }
     val leading = weekdays.indexOf(month.atDay(1).dayOfWeek)
     val cells = List(leading) { null } + (1..month.lengthOfMonth()).map(month::atDay)

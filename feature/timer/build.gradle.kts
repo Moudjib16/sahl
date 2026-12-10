@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:datastore"))
     implementation(project(":core:notifications"))
 
     testImplementation(libs.kotlinx.coroutines.test)
