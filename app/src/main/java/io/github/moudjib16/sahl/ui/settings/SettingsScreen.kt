@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -24,7 +22,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -52,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.R
 import io.github.moudjib16.sahl.backup.PreparedRestore
 import io.github.moudjib16.sahl.core.datastore.MAX_PINNED_FEATURES
+import io.github.moudjib16.sahl.core.datastore.SUPPORTED_CURRENCIES
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.ConfirmDialog
@@ -268,44 +266,25 @@ private fun appVersion(): String {
     return remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
 }
 
-/**
- * Only currencies with two decimals are offered: amounts are stored in hundredths, so switching
- * to a currency with none (such as JPY) would multiply every displayed amount by a hundred.
- */
-private val TwoDecimalCurrencies: List<Currency> by lazy {
-    Currency.getAvailableCurrencies().filter { it.defaultFractionDigits == 2 }.sortedBy { it.displayName }
-}
-
 @Composable
 private fun CurrencyDialog(selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
-    var query by rememberSaveable { mutableStateOf("") }
-    val matches = remember(query) {
-        TwoDecimalCurrencies.filter { query.isBlank() || it.currencyCode.contains(query.trim(), ignoreCase = true) || it.displayName.contains(query.trim(), ignoreCase = true) }
-    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_currency)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.settings_currency_note), style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(stringResource(R.string.settings_currency_search)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                LazyColumn(Modifier.heightIn(max = 320.dp).selectableGroup()) {
-                    items(matches, key = { it.currencyCode }) { currency ->
+                Column(Modifier.selectableGroup()) {
+                    SUPPORTED_CURRENCIES.forEach { code ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
-                                .selectable(selected = currency.currencyCode == selected, role = Role.RadioButton, onClick = { onSelect(currency.currencyCode) }),
+                                .selectable(selected = code == selected, role = Role.RadioButton, onClick = { onSelect(code) }),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            RadioButton(selected = currency.currencyCode == selected, onClick = null)
-                            Text(currencyName(currency.currencyCode), modifier = Modifier.padding(start = 12.dp))
+                            RadioButton(selected = code == selected, onClick = null)
+                            Text(currencyName(code), modifier = Modifier.padding(start = 12.dp))
                         }
                     }
                 }
