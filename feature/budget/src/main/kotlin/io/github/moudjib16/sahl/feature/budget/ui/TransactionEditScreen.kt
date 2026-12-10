@@ -55,6 +55,7 @@ import io.github.moudjib16.sahl.feature.budget.R
 import io.github.moudjib16.sahl.feature.budget.data.Account
 import io.github.moudjib16.sahl.feature.budget.data.AccountType
 import io.github.moudjib16.sahl.feature.budget.data.Category
+import io.github.moudjib16.sahl.feature.budget.data.Repeat
 import io.github.moudjib16.sahl.feature.budget.data.TransactionType
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -100,7 +101,14 @@ internal fun TransactionEditContent(
                         Icon(SahlIcons.Close, contentDescription = stringResource(R.string.budget_close))
                     }
                 },
-                title = { Text(stringResource(if (isNew) R.string.budget_new_transaction else R.string.budget_edit_transaction)) },
+                title = {
+                    val title = when {
+                        isNew -> R.string.budget_new_transaction
+                        form?.isTransfer == true -> R.string.budget_edit_transfer
+                        else -> R.string.budget_edit_transaction
+                    }
+                    Text(stringResource(title))
+                },
                 actions = {
                     TextButton(onClick = onSave, enabled = currencyCode != null && form?.canSave(currencyCode) == true) {
                         Text(stringResource(R.string.budget_save))
@@ -123,16 +131,20 @@ internal fun TransactionEditContent(
                     .weight(1f)
                     .verticalScroll(rememberScrollState()),
             ) {
-                TypeToggle(form.type) { type ->
-                    val categoryStillFits = categories.any { it.id == form.categoryId && it.type == type }
-                    onFormChange(form.copy(type = type, categoryId = if (categoryStillFits) form.categoryId else 0))
+                TypeToggle(form, isNew) { type ->
+                    if (type == null) {
+                        onFormChange(form.copy(isTransfer = true, repeat = null))
+                    } else {
+                        val categoryStillFits = categories.any { it.id == form.categoryId && it.type == type }
+                        onFormChange(form.copy(isTransfer = false, type = type, categoryId = if (categoryStillFits) form.categoryId else 0))
+                    }
                 }
                 AmountDisplay(
                     amountText = form.amountText,
                     currencyCode = currencyCode,
-                    color = if (form.type == TransactionType.INCOME) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    color = if (!form.isTransfer && form.type == TransactionType.INCOME) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 )
-                Fields(form, accounts, categories, onFormChange)
+                Fields(form, accounts, categories, isNew, onFormChange)
             }
             // The note opens the system keyboard; the keypad steps aside rather than stacking under it.
             if (!WindowInsets.isImeVisible) {
@@ -147,61 +159,65 @@ internal fun TransactionEditContent(
     }
 }
 
+/** Expense, income or transfer (null). A saved entry can switch between expense and income, but not become a transfer. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TypeToggle(type: TransactionType, onChange: (TransactionType) -> Unit) {
+private fun TypeToggle(form: TransactionForm, isNew: Boolean, onChange: (TransactionType?) -> Unit) {
+    val selected = if (form.isTransfer) null else form.type
+    val options = listOf(TransactionType.EXPENSE to R.string.budget_expense, TransactionType.INCOME to R.string.budget_income, null to R.string.budget_transfer)
     SingleChoiceSegmentedButtonRow(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        listOf(TransactionType.EXPENSE to R.string.budget_expense, TransactionType.INCOME to R.string.budget_income)
-            .forEachIndexed { index, (option, label) ->
-                SegmentedButton(
-                    selected = type == option,
-                    onClick = { onChange(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, 2),
-                    label = { Text(stringResource(label)) },
-                )
-            }
+        options.forEachIndexed { index, (option, label) ->
+            SegmentedButton(
+                selected = selected == option,
+                onClick = { onChange(option) },
+                enabled = isNew || (option == null) == form.isTransfer,
+                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                label = { Text(stringResource(label)) },
+            )
+        }
     }
 }
 
 @Composable
-private fun Fields(form: TransactionForm, accounts: List<Account>, categories: List<Category>, onFormChange: (TransactionForm) -> Unit) {
+private fun Fields(
+    form: TransactionForm,
+    accounts: List<Account>,
+    categories: List<Category>,
+    isNew: Boolean,
+    onFormChange: (TransactionForm) -> Unit,
+) {
     var pickingDate by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier = Modifier.padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Section(stringResource(R.string.budget_category)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                categories
-                    .filter { it.type == form.type && (!it.archived || it.id == form.categoryId) }
-                    .forEach { category ->
-                        FilterChip(
-                            selected = form.categoryId == category.id,
-                            onClick = { onFormChange(form.copy(categoryId = category.id)) },
-                            label = { Text(category.name) },
-                            leadingIcon = {
-                                Icon(categoryIcon(category.icon), contentDescription = null, tint = Color(category.color), modifier = Modifier.size(18.dp))
-                            },
-                        )
-                    }
+        if (form.isTransfer) {
+            AccountChips(stringResource(R.string.budget_from_account), accounts, form.accountId) { onFormChange(form.copy(accountId = it)) }
+            AccountChips(stringResource(R.string.budget_to_account), accounts.filter { it.id != form.accountId }, form.toAccountId) {
+                onFormChange(form.copy(toAccountId = it))
             }
-        }
-        Section(stringResource(R.string.budget_account)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                accounts
-                    .filter { !it.archived || it.id == form.accountId }
-                    .forEach { account ->
-                        FilterChip(
-                            selected = form.accountId == account.id,
-                            onClick = { onFormChange(form.copy(accountId = account.id)) },
-                            label = { Text(account.name) },
-                        )
-                    }
+        } else {
+            Section(stringResource(R.string.budget_category)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    categories
+                        .filter { it.type == form.type && (!it.archived || it.id == form.categoryId) }
+                        .forEach { category ->
+                            FilterChip(
+                                selected = form.categoryId == category.id,
+                                onClick = { onFormChange(form.copy(categoryId = category.id)) },
+                                label = { Text(category.name) },
+                                leadingIcon = {
+                                    Icon(categoryIcon(category.icon), contentDescription = null, tint = Color(category.color), modifier = Modifier.size(18.dp))
+                                },
+                            )
+                        }
+                }
             }
+            AccountChips(stringResource(R.string.budget_account), accounts, form.accountId) { onFormChange(form.copy(accountId = it)) }
         }
         Section(stringResource(R.string.budget_date)) {
             AssistChip(
@@ -209,6 +225,20 @@ private fun Fields(form: TransactionForm, accounts: List<Account>, categories: L
                 label = { Text(dateLabel(form.date)) },
                 leadingIcon = { Icon(SahlIcons.Calendar, contentDescription = null, modifier = Modifier.size(18.dp)) },
             )
+        }
+        // A rule starts from a new entry; changing one later would leave its past copies out of step.
+        if (isNew && !form.isTransfer) {
+            Section(stringResource(R.string.budget_repeat)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(null, Repeat.WEEKLY, Repeat.MONTHLY, Repeat.YEARLY).forEach { repeat ->
+                        FilterChip(
+                            selected = form.repeat == repeat,
+                            onClick = { onFormChange(form.copy(repeat = repeat)) },
+                            label = { Text(stringResource(repeatLabel(repeat))) },
+                        )
+                    }
+                }
+            }
         }
         OutlinedTextField(
             value = form.note,
@@ -228,6 +258,30 @@ private fun Fields(form: TransactionForm, accounts: List<Account>, categories: L
             onConfirm = { onFormChange(form.copy(date = it)); pickingDate = false },
         )
     }
+}
+
+@Composable
+private fun AccountChips(label: String, accounts: List<Account>, selectedId: Long, onSelect: (Long) -> Unit) {
+    Section(label) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            accounts
+                .filter { !it.archived || it.id == selectedId }
+                .forEach { account ->
+                    FilterChip(
+                        selected = selectedId == account.id,
+                        onClick = { onSelect(account.id) },
+                        label = { Text(account.name) },
+                    )
+                }
+        }
+    }
+}
+
+internal fun repeatLabel(repeat: Repeat?): Int = when (repeat) {
+    null -> R.string.budget_repeat_never
+    Repeat.WEEKLY -> R.string.budget_repeat_weekly
+    Repeat.MONTHLY -> R.string.budget_repeat_monthly
+    Repeat.YEARLY -> R.string.budget_repeat_yearly
 }
 
 @Composable

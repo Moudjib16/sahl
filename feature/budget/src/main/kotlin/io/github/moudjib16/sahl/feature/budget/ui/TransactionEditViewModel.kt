@@ -14,6 +14,7 @@ import io.github.moudjib16.sahl.feature.budget.data.AccountBalance
 import io.github.moudjib16.sahl.feature.budget.data.BudgetRepository
 import io.github.moudjib16.sahl.feature.budget.data.Category
 import io.github.moudjib16.sahl.feature.budget.data.Transaction
+import io.github.moudjib16.sahl.feature.budget.data.Transfer
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -31,8 +32,9 @@ class TransactionEditViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<TransactionEditRoute>()
-    val isNew = route.transactionId == 0L
+    val isNew = route.transactionId == 0L && route.transferId == 0L
     private var original: Transaction? = null
+    private var originalTransfer: Transfer? = null
 
     /** Null until the transaction (or the defaults for a new one) has loaded. */
     var form by mutableStateOf(savedStateHandle.get<TransactionForm>(KEY_FORM))
@@ -54,15 +56,20 @@ class TransactionEditViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val currency = preferences.currencyCode.first()
-            original = if (isNew) null else repository.getTransaction(route.transactionId)
-            if (!isNew && original == null) {
+            if (route.transactionId != 0L) original = repository.getTransaction(route.transactionId)
+            if (route.transferId != 0L) originalTransfer = repository.getTransfer(route.transferId)
+            if (!isNew && original == null && originalTransfer == null) {
                 isFinished = true
                 return@launch
             }
             // After process death the saved form wins over the stored transaction.
             if (form == null) {
                 val defaultAccount = repository.accounts.first().firstOrNull { !it.account.archived }?.account?.id ?: 0
-                update(original?.toForm(currency) ?: TransactionForm(accountId = defaultAccount, date = repository.today()))
+                update(
+                    original?.toForm(currency)
+                        ?: originalTransfer?.toForm(currency)
+                        ?: TransactionForm(accountId = defaultAccount, date = repository.today()),
+                )
             }
             currencyCode = currency
         }
@@ -77,7 +84,11 @@ class TransactionEditViewModel @Inject constructor(
         val currency = currencyCode ?: return
         val form = form?.takeIf { it.canSave(currency) } ?: return
         viewModelScope.launch {
-            repository.saveTransaction(form.toTransaction(original, currency, clock.instant()))
+            if (form.isTransfer) {
+                repository.saveTransfer(form.toTransfer(originalTransfer, currency, clock.instant()))
+            } else {
+                repository.saveTransaction(form.toTransaction(original, currency, clock.instant()), form.repeat.takeIf { isNew })
+            }
             isFinished = true
         }
     }

@@ -10,6 +10,7 @@ import io.github.moudjib16.sahl.feature.budget.data.Account
 import io.github.moudjib16.sahl.feature.budget.data.AccountType
 import io.github.moudjib16.sahl.feature.budget.data.BudgetDatabase
 import io.github.moudjib16.sahl.feature.budget.data.BudgetRepository
+import io.github.moudjib16.sahl.feature.budget.data.FakeRecurringScheduler
 import io.github.moudjib16.sahl.feature.budget.data.SeedBudgetDefaults
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -46,7 +47,7 @@ class AccountsViewModelTest {
             .addCallback(SeedBudgetDefaults("Cash") { it.icon })
             .allowMainThreadQueries()
             .build()
-        repository = BudgetRepository(database.accountDao(), database.categoryDao(), database.transactionDao(), database.budgetDao(), Clock.systemUTC())
+        repository = BudgetRepository(database, Clock.systemUTC(), FakeRecurringScheduler())
     }
 
     @After

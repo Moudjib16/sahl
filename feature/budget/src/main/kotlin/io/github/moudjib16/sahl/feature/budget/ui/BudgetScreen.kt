@@ -1,5 +1,7 @@
 package io.github.moudjib16.sahl.feature.budget.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -34,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
@@ -65,8 +68,10 @@ internal enum class BudgetTab(val label: Int) {
 internal fun BudgetScreen(
     onAddTransaction: () -> Unit,
     onOpenTransaction: (transactionId: Long) -> Unit,
+    onOpenTransfer: (transferId: Long) -> Unit,
     onOpenAccounts: () -> Unit,
     onOpenCategories: () -> Unit,
+    onOpenRecurring: () -> Unit,
     viewModel: BudgetViewModel = hiltViewModel(),
 ) {
     val month by viewModel.month.collectAsStateWithLifecycle()
@@ -75,15 +80,24 @@ internal fun BudgetScreen(
     val stats by viewModel.stats.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val deletedMessage = stringResource(R.string.budget_transaction_deleted)
+    val transferDeletedMessage = stringResource(R.string.budget_transfer_deleted)
+    val context = LocalContext.current
+    val csvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        uri?.let(viewModel::exportCsv)
+    }
     val undoLabel = stringResource(R.string.budget_undo)
 
     LaunchedEffect(viewModel) {
-        viewModel.deleted.collect { transaction ->
+        viewModel.messages.collect { snackbarHostState.showSnackbar(context.getString(it)) }
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.deleted.collect { row ->
             // A newer deletion replaces the snackbar still showing.
             snackbarHostState.currentSnackbarData?.dismiss()
+            val message = if (row is TransferRow) transferDeletedMessage else deletedMessage
             launch {
-                if (snackbarHostState.showSnackbar(deletedMessage, undoLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
-                    viewModel.restore(transaction)
+                if (snackbarHostState.showSnackbar(message, undoLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
+                    viewModel.restore(row)
                 }
             }
         }
@@ -101,9 +115,16 @@ internal fun BudgetScreen(
         onDeleteTransaction = viewModel::delete,
         onSetLimit = viewModel::setLimit,
         onAddTransaction = onAddTransaction,
-        onOpenTransaction = { onOpenTransaction(it.id) },
+        onOpenTransaction = { row ->
+            when (row) {
+                is TransactionRow -> onOpenTransaction(row.transaction.id)
+                is TransferRow -> onOpenTransfer(row.transfer.id)
+            }
+        },
         onOpenAccounts = onOpenAccounts,
         onOpenCategories = onOpenCategories,
+        onOpenRecurring = onOpenRecurring,
+        onExportCsv = { csvLauncher.launch("sahl-budget-${LocalDate.now()}.csv") },
     )
 }
 
@@ -118,12 +139,14 @@ internal fun BudgetContent(
     onMonthChange: (YearMonth) -> Unit,
     onAccountFilter: (Long?) -> Unit,
     onCategoryFilter: (Long?) -> Unit,
-    onDeleteTransaction: (Transaction) -> Unit,
+    onDeleteTransaction: (DayRow) -> Unit,
     onSetLimit: (categoryId: Long, limitMinor: Long?) -> Unit,
     onAddTransaction: () -> Unit,
-    onOpenTransaction: (Transaction) -> Unit,
+    onOpenTransaction: (DayRow) -> Unit,
     onOpenAccounts: () -> Unit,
     onOpenCategories: () -> Unit,
+    onOpenRecurring: () -> Unit,
+    onExportCsv: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(BudgetTab.TRANSACTIONS) }
     Scaffold(
@@ -137,7 +160,7 @@ internal fun BudgetContent(
             Column {
                 CenterAlignedTopAppBar(
                     title = { MonthPicker(month, onMonthChange) },
-                    actions = { BudgetMenu(onOpenAccounts, onOpenCategories) },
+                    actions = { BudgetMenu(onOpenAccounts, onOpenCategories, onOpenRecurring, onExportCsv) },
                 )
                 PrimaryTabRow(selectedTabIndex = tab.ordinal) {
                     BudgetTab.entries.forEach { entry ->
@@ -242,13 +265,15 @@ private fun BudgetContentPreview() {
             onOpenTransaction = {},
             onOpenAccounts = {},
             onOpenCategories = {},
+            onOpenRecurring = {},
+            onExportCsv = {},
         )
     }
 }
 
-/** Less frequent destinations: managing accounts and categories. */
+/** Less frequent destinations: managing accounts, categories and recurring transactions, and the CSV export. */
 @Composable
-private fun BudgetMenu(onOpenAccounts: () -> Unit, onOpenCategories: () -> Unit) {
+private fun BudgetMenu(onOpenAccounts: () -> Unit, onOpenCategories: () -> Unit, onOpenRecurring: () -> Unit, onExportCsv: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
@@ -262,6 +287,14 @@ private fun BudgetMenu(onOpenAccounts: () -> Unit, onOpenCategories: () -> Unit)
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.budget_categories)) },
                 onClick = { expanded = false; onOpenCategories() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.budget_recurring)) },
+                onClick = { expanded = false; onOpenRecurring() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.budget_export_csv)) },
+                onClick = { expanded = false; onExportCsv() },
             )
         }
     }

@@ -32,15 +32,21 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.YearMonth
 import javax.inject.Inject
 
 /** The Home card's view of the current month; it shares the Budgets tab's state so both always agree. */
 @HiltViewModel
 class BudgetDashboardViewModel @Inject constructor(
-    repository: BudgetRepository,
+    private val repository: BudgetRepository,
     preferences: UserPreferencesRepository,
 ) : ViewModel() {
+    init {
+        // Home opens first, so recurring transactions are caught up here too before the totals show.
+        viewModelScope.launch { repository.addDueRecurring() }
+    }
+
     val state: StateFlow<BudgetsUiState?> =
         combine(repository.observeBudgetLines(YearMonth.from(repository.today())), preferences.currencyCode) { lines, currencyCode ->
             BudgetsUiState(lines, currencyCode, isLoading = false)

@@ -6,6 +6,7 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import io.github.moudjib16.sahl.feature.budget.data.BudgetDatabase
 import io.github.moudjib16.sahl.feature.budget.data.BudgetRepository
+import io.github.moudjib16.sahl.feature.budget.data.FakeRecurringScheduler
 import io.github.moudjib16.sahl.feature.budget.data.Category
 import io.github.moudjib16.sahl.feature.budget.data.SeedBudgetDefaults
 import io.github.moudjib16.sahl.feature.budget.data.TransactionType
@@ -38,7 +39,7 @@ class CategoriesViewModelTest {
             .allowMainThreadQueries()
             .build()
         viewModel = CategoriesViewModel(
-            BudgetRepository(database.accountDao(), database.categoryDao(), database.transactionDao(), database.budgetDao(), Clock.systemUTC()),
+            BudgetRepository(database, Clock.systemUTC(), FakeRecurringScheduler()),
         )
     }
 

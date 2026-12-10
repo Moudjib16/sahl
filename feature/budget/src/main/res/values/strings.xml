@@ -27,6 +27,7 @@
     <string name="budget_yesterday">Yesterday</string>
     <string name="budget_delete">Delete</string>
     <string name="budget_transaction_deleted">Transaction deleted</string>
+    <string name="budget_transfer_deleted">Transfer deleted</string>
     <string name="budget_undo">Undo</string>
 
     <string name="budget_add_transaction">Add transaction</string>
@@ -35,6 +36,15 @@
     <string name="budget_close">Close</string>
     <string name="budget_save">Save</string>
     <string name="budget_expense">Expense</string>
+    <string name="budget_transfer">Transfer</string>
+    <string name="budget_edit_transfer">Edit transfer</string>
+    <string name="budget_from_account">From</string>
+    <string name="budget_to_account">To</string>
+    <string name="budget_repeat">Repeat</string>
+    <string name="budget_repeat_never">Never</string>
+    <string name="budget_repeat_weekly">Weekly</string>
+    <string name="budget_repeat_monthly">Monthly</string>
+    <string name="budget_repeat_yearly">Yearly</string>
     <string name="budget_category">Category</string>
     <string name="budget_account">Account</string>
     <string name="budget_date">Date</string>
@@ -44,6 +54,17 @@
     <string name="budget_back">Back</string>
     <string name="budget_cancel">Cancel</string>
     <string name="budget_accounts">Accounts</string>
+    <string name="budget_recurring">Recurring</string>
+    <string name="budget_export_csv">Export as CSV</string>
+    <string name="budget_csv_exported">Transactions exported</string>
+    <string name="budget_csv_failed">Couldn\'t write the file</string>
+    <string name="budget_recurring_empty_title">Nothing repeats yet</string>
+    <string name="budget_recurring_empty_message">Choose Weekly, Monthly or Yearly when you add income or an expense, and it will be added again on each date.</string>
+    <!-- Example: "Monthly · next 31 Jan 2027 · Cash" -->
+    <string name="budget_recurring_next">%1$s · next %2$s · %3$s</string>
+    <string name="budget_recurring_stop">Stop</string>
+    <string name="budget_recurring_stop_title">Stop repeating?</string>
+    <string name="budget_recurring_stop_message">%1$s will not be added again. Transactions already added stay.</string>
     <string name="budget_new_account">New account</string>
     <string name="budget_edit_account">Edit account</string>
     <string name="budget_account_name">Name</string>

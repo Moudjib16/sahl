@@ -61,6 +61,62 @@ data class Transaction(
     @Serializable(with = InstantAsMillis::class) val createdAt: Instant,
 )
 
+/** Money moved between two of the user's accounts: it changes both balances but is neither income nor spending. */
+@Entity(
+    tableName = "transfers",
+    foreignKeys = [
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["fromAccountId"]),
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["toAccountId"]),
+    ],
+    indices = [Index("date"), Index("fromAccountId"), Index("toAccountId")],
+)
+@Serializable
+data class Transfer(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val fromAccountId: Long,
+    val toAccountId: Long,
+    val amountMinor: Long,
+    @Serializable(with = LocalDateAsText::class) val date: LocalDate,
+    val note: String? = null,
+    @Serializable(with = InstantAsMillis::class) val createdAt: Instant,
+)
+
+enum class Repeat { WEEKLY, MONTHLY, YEARLY }
+
+/**
+ * A transaction that is added again every [repeat] from [startDate]. [added] counts the
+ * occurrences already recorded, the first one included, so the next date is always counted
+ * from [startDate] and a bill on the 31st comes back to the 31st after a shorter month.
+ */
+@Entity(
+    tableName = "recurring",
+    foreignKeys = [
+        ForeignKey(entity = Account::class, parentColumns = ["id"], childColumns = ["accountId"]),
+        ForeignKey(entity = Category::class, parentColumns = ["id"], childColumns = ["categoryId"]),
+    ],
+    indices = [Index("accountId"), Index("categoryId")],
+)
+@Serializable
+data class Recurring(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val accountId: Long,
+    val categoryId: Long,
+    val amountMinor: Long,
+    val type: TransactionType,
+    val note: String? = null,
+    val repeat: Repeat,
+    @Serializable(with = LocalDateAsText::class) val startDate: LocalDate,
+    val added: Int,
+) {
+    val nextDate: LocalDate get() = repeat.dateAfter(startDate, added)
+}
+
+internal fun Repeat.dateAfter(start: LocalDate, steps: Int): LocalDate = when (this) {
+    Repeat.WEEKLY -> start.plusWeeks(steps.toLong())
+    Repeat.MONTHLY -> start.plusMonths(steps.toLong())
+    Repeat.YEARLY -> start.plusYears(steps.toLong())
+}
+
 @Entity(
     tableName = "budgets",
     foreignKeys = [

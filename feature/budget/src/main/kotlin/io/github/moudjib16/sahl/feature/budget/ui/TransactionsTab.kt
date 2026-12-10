@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -45,7 +46,6 @@ import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.MoneyText
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.feature.budget.R
-import io.github.moudjib16.sahl.feature.budget.data.Transaction
 import io.github.moudjib16.sahl.feature.budget.data.TransactionType
 import java.time.LocalDate
 import java.time.YearMonth
@@ -57,8 +57,8 @@ internal fun TransactionsTab(
     month: YearMonth,
     onAccountFilter: (Long?) -> Unit,
     onCategoryFilter: (Long?) -> Unit,
-    onDelete: (Transaction) -> Unit,
-    onOpen: (Transaction) -> Unit,
+    onDelete: (DayRow) -> Unit,
+    onOpen: (DayRow) -> Unit,
     contentPadding: PaddingValues,
 ) {
     Column(Modifier.padding(contentPadding)) {
@@ -142,20 +142,22 @@ private fun FilterDropdown(allLabel: String, options: List<Pair<Long, String>>, 
 }
 
 @Composable
-private fun TransactionList(state: TransactionsUiState, onDelete: (Transaction) -> Unit, onOpen: (Transaction) -> Unit) {
+private fun TransactionList(state: TransactionsUiState, onDelete: (DayRow) -> Unit, onOpen: (DayRow) -> Unit) {
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
         state.days.forEach { day ->
             item(key = "day-${day.date}") {
                 DayHeader(day, state.currencyCode, Modifier.animateItem())
             }
-            items(day.rows, key = { it.transaction.id }) { row ->
+            items(day.rows, key = { it.key }) { row ->
                 SwipeToDeleteRow(
-                    row = row,
-                    currencyCode = state.currencyCode,
-                    onDelete = { onDelete(row.transaction) },
-                    onOpen = { onOpen(row.transaction) },
+                    onDelete = { onDelete(row) },
                     modifier = Modifier.animateItem(),
-                )
+                ) {
+                    when (row) {
+                        is TransactionRow -> TransactionItem(row, state.currencyCode) { onOpen(row) }
+                        is TransferRow -> TransferItem(row, state.accountId, state.currencyCode) { onOpen(row) }
+                    }
+                }
             }
         }
     }
@@ -182,11 +184,9 @@ private fun DayHeader(day: TransactionDay, currencyCode: String, modifier: Modif
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SwipeToDeleteRow(
-    row: TransactionRow,
-    currencyCode: String,
     onDelete: () -> Unit,
-    onOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
 ) {
     val state = rememberSwipeToDismissBoxState()
     val deleteLabel = stringResource(R.string.budget_delete)
@@ -210,7 +210,7 @@ private fun SwipeToDeleteRow(
         },
         onDismiss = { if (it == SwipeToDismissBoxValue.EndToStart) onDelete() },
     ) {
-        TransactionItem(row, currencyCode, onOpen)
+        content()
     }
 }
 
@@ -241,9 +241,38 @@ private fun TransactionItem(row: TransactionRow, currencyCode: String, onClick: 
     )
 }
 
+/** "Cash → Bank". The amount is signed only when the list is narrowed to one of the two accounts. */
+@Composable
+private fun TransferItem(row: TransferRow, accountId: Long?, currencyCode: String, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val signed = row.transfer.signedMinor(accountId)
+    ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
+        leadingContent = { Badge(SahlIcons.Swap, colors.surfaceContainerHighest) },
+        headlineContent = { Text("${row.from.name} → ${row.to.name}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supportingContent = {
+            Text(row.transfer.note ?: stringResource(R.string.budget_transfer), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        },
+        trailingContent = {
+            MoneyText(
+                amountMinor = if (signed == 0L) row.transfer.amountMinor else signed,
+                currencyCode = currencyCode,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (signed > 0) colors.primary else colors.onSurfaceVariant,
+            )
+        },
+        colors = ListItemDefaults.colors(containerColor = colors.surface),
+    )
+}
+
 /** The category's icon on a tile of its color, with the icon in black or white for contrast. */
 @Composable
 internal fun CategoryBadge(icon: String, color: Color, modifier: Modifier = Modifier) {
+    Badge(categoryIcon(icon), color, modifier)
+}
+
+@Composable
+private fun Badge(icon: ImageVector, color: Color, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(40.dp)
@@ -251,7 +280,7 @@ internal fun CategoryBadge(icon: String, color: Color, modifier: Modifier = Modi
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = categoryIcon(icon),
+            imageVector = icon,
             contentDescription = null,
             tint = if (color.luminance() > 0.4f) Color.Black else Color.White,
             modifier = Modifier.size(22.dp),
