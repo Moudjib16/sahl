@@ -141,7 +141,7 @@ class TodoRepository @Inject constructor(
     }
 
     /** Puts a deleted task back with its original id and its subtasks, for undo. */
-    suspend fun restoreTask(task: Task, subtasks: List<Subtask> = emptyList()) {
+    suspend fun restoreTask(task: Task, subtasks: List<Subtask>) {
         database.withTransaction {
             taskDao.insert(task)
             subtaskDao.insertAll(subtasks)
@@ -178,6 +178,11 @@ class TodoRepository @Inject constructor(
     }
 
     suspend fun updateList(list: TaskList) = listDao.update(list.copy(name = list.name.trim()))
+
+    /** Saves [ids] as the new order of the lists. */
+    suspend fun reorderLists(ids: List<Long>) = database.withTransaction {
+        ids.forEachIndexed { position, id -> listDao.setPosition(id, position) }
+    }
 
     // Reminders of the list's tasks are left queued; the worker skips tasks that no longer exist.
     suspend fun deleteList(list: TaskList) = listDao.delete(list)

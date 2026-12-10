@@ -240,6 +240,17 @@ class TodoRepositoryTest {
         assertEquals(listOf(late, morning, dateOnly), listOf(late, morning, dateOnly).map { repository.getTask(it.id) })
     }
 
+    @Test
+    fun reorderingListsSavesTheNewOrder() = runTest {
+        repository.addList("Work", 0)
+        repository.addList("Groceries", 0)
+        val ids = repository.lists.first().map { it.id }
+
+        repository.reorderLists(listOf(ids[2], ids[0], ids[1]))
+
+        assertEquals(listOf("Groceries", "Personal", "Work"), repository.lists.first().map { it.name })
+    }
+
     private fun sub(title: String, isDone: Boolean = false) = Subtask(taskId = 0, title = title, isDone = isDone, position = 0)
 
     private suspend fun firstListId() = repository.lists.first().first().id

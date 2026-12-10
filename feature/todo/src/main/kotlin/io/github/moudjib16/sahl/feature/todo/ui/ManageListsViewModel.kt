@@ -27,6 +27,10 @@ class ManageListsViewModel @Inject constructor(
         viewModelScope.launch { repository.updateList(list) }
     }
 
+    fun reorder(ids: List<Long>) {
+        viewModelScope.launch { repository.reorderLists(ids) }
+    }
+
     fun delete(list: TaskList) {
         // New tasks always need a list, so the last one stays.
         if ((lists.value?.size ?: 0) <= 1) return
