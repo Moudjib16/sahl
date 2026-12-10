@@ -42,6 +42,7 @@ data class TimerUiState(
     val timer: ActiveTimer? = null,
     val remainingSeconds: Int = 0,
     val stats: FocusStats = FocusStats(),
+    val keepScreenOn: Boolean = false,
 ) {
     /** What would start next: a focus from idle, or the phase after the one that just ended. */
     val nextKind: PhaseKind
@@ -67,7 +68,7 @@ internal fun seconds(clock: Clock): Flow<Instant> = flow {
 @HiltViewModel
 class TimerViewModel @Inject constructor(
     private val repository: TimerRepository,
-    preferences: UserPreferencesRepository,
+    private val preferences: UserPreferencesRepository,
     private val clock: Clock,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -77,13 +78,20 @@ class TimerViewModel @Inject constructor(
         repository.sessionsSince(from).map { focusStats(it, today, clock.zone, firstDayOfWeek) }
     }
 
-    val uiState: StateFlow<TimerUiState> = combine(repository.timer, repository.settings, seconds(clock), stats) { timer, settings, now, stats ->
+    val uiState: StateFlow<TimerUiState> = combine(
+        repository.timer,
+        repository.settings,
+        seconds(clock),
+        stats,
+        preferences.timerKeepScreenOn,
+    ) { timer, settings, now, stats, keepScreenOn ->
         TimerUiState(
             isLoading = false,
             settings = settings,
             timer = timer,
             remainingSeconds = timer?.let { TimerMachine.remainingSeconds(it, now) } ?: 0,
             stats = stats,
+            keepScreenOn = keepScreenOn,
         )
     }.distinctUntilChanged()
         // The alarm ends a phase when the app is closed; with the screen open this notices first, and a
@@ -105,7 +113,10 @@ class TimerViewModel @Inject constructor(
     fun resume() = viewModelScope.launch { repository.resume() }
     fun skip() = viewModelScope.launch { repository.skip() }
     fun stop() = viewModelScope.launch { repository.stop() }
-    fun saveSettings(settings: TimerSettings) = viewModelScope.launch { repository.saveSettings(settings) }
+    fun saveSettings(settings: TimerSettings, keepScreenOn: Boolean) = viewModelScope.launch {
+        repository.saveSettings(settings)
+        preferences.setTimerKeepScreenOn(keepScreenOn)
+    }
 
     private companion object {
         const val KEY_LABEL = "label"

@@ -27,6 +27,7 @@
     <string name="timer_setting_short_break">Short break (minutes)</string>
     <string name="timer_setting_long_break">Long break (minutes)</string>
     <string name="timer_setting_every">Long break after every (focus phases)</string>
+    <string name="timer_setting_keep_screen_on">Keep the screen on while the timer runs</string>
     <string name="timer_save">Save</string>
     <string name="timer_cancel">Cancel</string>
 

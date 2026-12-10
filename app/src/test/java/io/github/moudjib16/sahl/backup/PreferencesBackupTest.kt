@@ -44,6 +44,7 @@ class PreferencesBackupTest {
         source.setFeatureOrder(listOf("timer", "todo", "budget"))
         source.setFirstDayOfWeek(DayOfWeek.SATURDAY)
         source.setStreakFreeze(true)
+        source.setTimerKeepScreenOn(true)
         source.setDefaultReminderTime(LocalTime.of(18, 30))
         source.setBackupReminderEnabled(true, Instant.parse("2026-01-01T00:00:00Z"))
         source.setUpdateCheckEnabled(false)
@@ -61,6 +62,7 @@ class PreferencesBackupTest {
         assertEquals(listOf("timer", "todo", "budget"), target.featureOrder.first())
         assertEquals(DayOfWeek.SATURDAY, target.firstDayOfWeek.first())
         assertEquals(true, target.streakFreeze.first())
+        assertEquals(true, target.timerKeepScreenOn.first())
         assertEquals(LocalTime.of(18, 30), target.defaultReminderTime.first())
         assertEquals(true, target.backupReminderEnabled.first())
         // The reminder's month starts at the restore, not at a moment from the other phone.
