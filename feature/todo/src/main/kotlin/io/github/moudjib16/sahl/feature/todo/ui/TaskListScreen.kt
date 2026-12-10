@@ -54,8 +54,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -71,6 +74,8 @@ import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.StarCheckbox
 import io.github.moudjib16.sahl.feature.todo.R
 import io.github.moudjib16.sahl.feature.todo.data.Priority
+import io.github.moudjib16.sahl.feature.todo.data.Repeat
+import io.github.moudjib16.sahl.feature.todo.data.SubtaskProgress
 import io.github.moudjib16.sahl.feature.todo.data.Task
 import io.github.moudjib16.sahl.feature.todo.data.TaskFilter
 import io.github.moudjib16.sahl.feature.todo.data.TaskList
@@ -89,12 +94,14 @@ internal fun TaskListScreen(
     val completedMessage = stringResource(R.string.todo_task_completed)
     val deletedMessage = stringResource(R.string.todo_task_deleted)
     val undoLabel = stringResource(R.string.todo_undo)
+    val resources = LocalResources.current
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             val message = when (event) {
                 is TaskListEvent.Completed -> completedMessage
                 is TaskListEvent.Deleted -> deletedMessage
+                is TaskListEvent.MovedToToday -> resources.getQuantityString(R.plurals.todo_moved_to_today, event.tasks.size, event.tasks.size)
             }
             // A newer event replaces the snackbar still showing, like most list apps do.
             snackbarHostState.currentSnackbarData?.dismiss()
@@ -115,6 +122,7 @@ internal fun TaskListScreen(
         onQueryChange = viewModel::updateQuery,
         onDoneChange = viewModel::setDone,
         onDelete = viewModel::delete,
+        onMoveOverdueToToday = viewModel::moveOverdueToToday,
         onAddTask = { onAddTask(uiState.selectedListId) },
         onTaskClick = { onOpenTask(it.id) },
         onManageLists = onManageLists,
@@ -132,6 +140,7 @@ internal fun TaskListContent(
     onQueryChange: (String) -> Unit,
     onDoneChange: (Task, Boolean) -> Unit,
     onDelete: (Task) -> Unit,
+    onMoveOverdueToToday: () -> Unit,
     onAddTask: () -> Unit,
     onTaskClick: (Task) -> Unit,
     onManageLists: () -> Unit,
@@ -173,7 +182,7 @@ internal fun TaskListContent(
             when {
                 uiState.isLoading -> Unit
                 uiState.tasks.isEmpty() -> TaskListEmptyState(uiState.filter, query)
-                else -> TaskColumn(uiState, onDoneChange, onDelete, onTaskClick)
+                else -> TaskColumn(uiState, onDoneChange, onDelete, onMoveOverdueToToday, onTaskClick)
             }
         }
     }
@@ -288,6 +297,7 @@ private fun TaskColumn(
     uiState: TaskListUiState,
     onDoneChange: (Task, Boolean) -> Unit,
     onDelete: (Task) -> Unit,
+    onMoveOverdueToToday: () -> Unit,
     onTaskClick: (Task) -> Unit,
 ) {
     val listColors = remember(uiState.lists) { uiState.lists.associate { it.id to Color(it.color) } }
@@ -296,9 +306,20 @@ private fun TaskColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(vertical = 8.dp),
     ) {
+        if (uiState.filter == TaskFilter.OVERDUE) {
+            item(key = "move-to-today") {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp), contentAlignment = Alignment.CenterEnd) {
+                    TextButton(onClick = onMoveOverdueToToday) {
+                        Icon(SahlIcons.Calendar, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(stringResource(R.string.todo_move_to_today), modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+        }
         items(uiState.tasks, key = { it.id }) { task ->
             SwipeableTaskRow(
                 task = task,
+                progress = uiState.subtaskProgress[task.id],
                 listColor = listColors[task.listId].takeIf { showListMarker },
                 onDoneChange = { onDoneChange(task, it) },
                 onDelete = { onDelete(task) },
@@ -313,6 +334,7 @@ private fun TaskColumn(
 @Composable
 private fun SwipeableTaskRow(
     task: Task,
+    progress: SubtaskProgress?,
     listColor: Color?,
     onDoneChange: (Boolean) -> Unit,
     onDelete: () -> Unit,
@@ -351,7 +373,7 @@ private fun SwipeableTaskRow(
             }
         },
     ) {
-        TaskRow(task, listColor, onDoneChange, onClick)
+        TaskRow(task, progress, listColor, onDoneChange, onClick)
     }
 }
 
@@ -382,7 +404,7 @@ private data class SwipeStyle(
 )
 
 @Composable
-private fun TaskRow(task: Task, listColor: Color?, onDoneChange: (Boolean) -> Unit, onClick: () -> Unit) {
+private fun TaskRow(task: Task, progress: SubtaskProgress?, listColor: Color?, onDoneChange: (Boolean) -> Unit, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
@@ -396,25 +418,24 @@ private fun TaskRow(task: Task, listColor: Color?, onDoneChange: (Boolean) -> Un
                 color = if (task.isDone) colors.onSurfaceVariant else colors.onSurface,
             )
         },
-        supportingContent = task.dueAt?.let { dueAt ->
+        supportingContent = if (task.dueAt != null || progress != null) {
             {
-                val overdue = !task.isDone && dueAt.isBefore(Instant.now())
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (listColor != null) ListMarker(listColor)
-                    Text(
-                        text = dueLabel(dueAt),
-                        color = if (overdue) colors.error else colors.onSurfaceVariant,
-                    )
-                    if (task.reminderAt != null) {
-                        Icon(
-                            SahlIcons.Notifications,
-                            contentDescription = stringResource(R.string.todo_has_reminder),
-                            modifier = Modifier.size(14.dp),
-                            tint = colors.onSurfaceVariant,
+                    task.dueAt?.let { dueAt ->
+                        val overdue = !task.isDone && dueAt.isBefore(Instant.now())
+                        Text(
+                            text = dueLabel(dueAt),
+                            color = if (overdue) colors.error else colors.onSurfaceVariant,
                         )
                     }
+                    if (task.reminderAt != null) RowIcon(SahlIcons.Notifications, stringResource(R.string.todo_has_reminder))
+                    if (task.repeat != Repeat.NONE) RowIcon(SahlIcons.Repeat, stringResource(R.string.todo_repeats))
+                    if (progress != null) SubtaskCount(progress)
                 }
             }
+        } else {
+            null
         },
         trailingContent = priorityLabel(task.priority)?.let { label ->
             {
@@ -427,6 +448,27 @@ private fun TaskRow(task: Task, listColor: Color?, onDoneChange: (Boolean) -> Un
         },
         colors = ListItemDefaults.colors(containerColor = colors.surface),
     )
+}
+
+@Composable
+private fun RowIcon(icon: ImageVector, description: String) {
+    Icon(icon, contentDescription = description, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun SubtaskCount(progress: SubtaskProgress) {
+    val description = stringResource(R.string.todo_subtask_progress_description, progress.done, progress.total)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+    ) {
+        Icon(SahlIcons.Checklist, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text = stringResource(R.string.todo_subtask_progress, progress.done, progress.total),
+            color = if (progress.done == progress.total) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @StringRes
@@ -457,12 +499,18 @@ private fun TaskListContentPreview() {
     )
     val tasks = listOf(
         Task(id = 1, listId = 1, title = "Pay the electricity bill", dueAt = now.minusSeconds(3_600), priority = Priority.HIGH, createdAt = now),
-        Task(id = 2, listId = 2, title = "Send the weekly report", dueAt = now.plusSeconds(7_200), reminderAt = now, createdAt = now),
+        Task(id = 2, listId = 2, title = "Send the weekly report", dueAt = now.plusSeconds(7_200), reminderAt = now, repeat = Repeat.WEEKLY, createdAt = now),
         Task(id = 3, listId = 1, title = "Buy bread", isDone = true, createdAt = now),
     )
     SahlTheme {
         TaskListContent(
-            uiState = TaskListUiState(filter = TaskFilter.ALL, lists = lists, tasks = tasks, isLoading = false),
+            uiState = TaskListUiState(
+                filter = TaskFilter.ALL,
+                lists = lists,
+                tasks = tasks,
+                subtaskProgress = mapOf(2L to SubtaskProgress(2, done = 1, total = 3)),
+                isLoading = false,
+            ),
             query = "",
             snackbarHostState = remember { SnackbarHostState() },
             onFilterSelect = {},
@@ -470,6 +518,7 @@ private fun TaskListContentPreview() {
             onQueryChange = {},
             onDoneChange = { _, _ -> },
             onDelete = {},
+            onMoveOverdueToToday = {},
             onAddTask = {},
             onTaskClick = {},
             onManageLists = {},

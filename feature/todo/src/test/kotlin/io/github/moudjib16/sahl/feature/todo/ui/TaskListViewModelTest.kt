@@ -149,10 +149,27 @@ class TaskListViewModelTest {
             awaitTitles()
 
             val event = viewModel.events.first()
-            assertEquals(TaskListEvent.Completed(task), event)
+            assertEquals(TaskListEvent.Completed(task, nextId = null), event)
 
             viewModel.undo(event)
             awaitTitles("pay rent")
+        }
+    }
+
+    @Test
+    fun movingOverdueTasksToTodayCanBeUndone() = runTest {
+        add("late", "2026-12-06T09:00:00Z")
+        val viewModel = viewModel("filter" to TaskFilter.OVERDUE)
+
+        viewModel.uiState.test {
+            awaitTitles("late")
+
+            viewModel.moveOverdueToToday()
+            awaitTitles()
+            val event = viewModel.events.first()
+
+            viewModel.undo(event)
+            awaitTitles("late")
         }
     }
 }
