@@ -4,6 +4,7 @@
 
     <string name="shopping_choose_list">Choose a list</string>
     <string name="shopping_new_list">New list</string>
+    <string name="shopping_share_list">Share list</string>
     <string name="shopping_rename_list">Rename list</string>
     <string name="shopping_delete_list">Delete list</string>
     <string name="shopping_delete_list_title">Delete %1$s?</string>

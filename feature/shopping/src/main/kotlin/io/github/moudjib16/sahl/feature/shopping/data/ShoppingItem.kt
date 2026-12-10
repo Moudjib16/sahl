@@ -27,3 +27,8 @@ data class ShoppingItem(
     val position: Int,
     @Serializable(with = InstantAsMillis::class) val createdAt: Instant,
 )
+
+/** The list as a message: its name, then one line per item. Items already in the cart are left out by the caller. */
+fun shareText(listName: String, items: List<ShoppingItem>): String =
+    (listOf(listName.trim()) + items.map { item -> "• ${item.name}" + item.quantity?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty() })
+        .joinToString("\n")
