@@ -61,6 +61,7 @@ import io.github.moudjib16.sahl.core.ui.TimeDialog
 import io.github.moudjib16.sahl.core.ui.timeText
 import io.github.moudjib16.sahl.security.authenticate
 import io.github.moudjib16.sahl.security.canUseAppLock
+import io.github.moudjib16.sahl.ui.WhatsNewDialog
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -147,6 +148,7 @@ internal fun SettingsContent(
     var choosingCurrency by rememberSaveable { mutableStateOf(false) }
     var choosingWeekStart by rememberSaveable { mutableStateOf(false) }
     var choosingReminderTime by rememberSaveable { mutableStateOf(false) }
+    var readingWhatsNew by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -274,6 +276,7 @@ internal fun SettingsContent(
                 headlineContent = { Text(stringResource(R.string.app_name)) },
                 supportingContent = { Text(stringResource(R.string.settings_version, appVersion())) },
             )
+            ActionRow(R.string.settings_whats_new, R.string.settings_whats_new_summary, enabled = true, onClick = { readingWhatsNew = true })
             LinkRow(R.string.settings_made_by, AUTHOR_URL)
             LinkRow(R.string.settings_source_code, SOURCE_URL)
             ActionRow(R.string.settings_licenses, R.string.settings_licenses_summary, enabled = true, onClick = onOpenLicenses)
@@ -292,6 +295,9 @@ internal fun SettingsContent(
             onDismiss = { choosingReminderTime = false },
             onConfirm = { onDefaultReminderTimeChange(it); choosingReminderTime = false },
         )
+    }
+    if (readingWhatsNew) {
+        WhatsNewDialog(appVersion(), onDismiss = { readingWhatsNew = false })
     }
     if (choosingCurrency) {
         CurrencyDialog(

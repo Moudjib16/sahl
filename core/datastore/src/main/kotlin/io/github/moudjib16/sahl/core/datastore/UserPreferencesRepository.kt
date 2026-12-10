@@ -112,6 +112,13 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[BACKUP_REMINDER_FROM] = moment.toEpochMilli() }
     }
 
+    /** The versionCode the app was last opened at; null on a fresh install and on versions before 1.2. */
+    val lastOpenedVersion: Flow<Int?> = preferences.map { it[LAST_OPENED_VERSION] }
+
+    suspend fun setLastOpenedVersion(versionCode: Int) {
+        dataStore.edit { it[LAST_OPENED_VERSION] = versionCode }
+    }
+
     /** Ids of features the user hid; stored this way round so features added later start visible. */
     val hiddenFeatures: Flow<Set<String>> = preferences.map { it[HIDDEN_FEATURES].orEmpty() }
 
@@ -158,6 +165,7 @@ class UserPreferencesRepository @Inject constructor(
         val DEFAULT_REMINDER_MINUTES = intPreferencesKey("default_reminder_minutes")
         val BACKUP_REMINDER = booleanPreferencesKey("backup_reminder")
         val BACKUP_REMINDER_FROM = longPreferencesKey("backup_reminder_from")
+        val LAST_OPENED_VERSION = intPreferencesKey("last_opened_version")
         const val DEFAULT_CURRENCY = "DZD"
         const val MINUTES_PER_DAY = 24 * 60
         val DEFAULT_REMINDER_TIME: LocalTime = LocalTime.of(9, 0)

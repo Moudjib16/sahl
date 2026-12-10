@@ -37,6 +37,7 @@ import io.github.moudjib16.sahl.core.ui.ZelligeSplash
 import io.github.moudjib16.sahl.security.authenticate
 import io.github.moudjib16.sahl.ui.LockScreen
 import io.github.moudjib16.sahl.ui.SahlApp
+import io.github.moudjib16.sahl.ui.WhatsNewDialog
 import kotlinx.coroutines.delay
 import javax.inject.Inject
 
@@ -103,6 +104,10 @@ class MainActivity : FragmentActivity() {
                                 modifier = if (lockState == LockState.LOCKED) Modifier.clearAndSetSemantics {} else Modifier,
                             )
                         }
+                    }
+                    // Waits for the splash and the lock, so the notes are not read through or behind them.
+                    if (viewModel.showWhatsNew && lockState == LockState.UNLOCKED && !splashVisible) {
+                        WhatsNewDialog(viewModel.versionName, onDismiss = viewModel::dismissWhatsNew)
                     }
                     if (lockState == LockState.LOCKED) {
                         val title = getString(R.string.lock_prompt_title)
