@@ -108,6 +108,11 @@ class BudgetRepository @Inject constructor(
         createdAt = clock.instant(),
     )
 
+    /** Everything recorded, as CSV; read in one transaction so a save meanwhile cannot half appear. */
+    suspend fun csv(currencyCode: String): String = database.withTransaction {
+        budgetCsv(transactionDao.getAll(), transferDao.getAll(), accountDao.getAll(), categoryDao.getAll(), currencyCode)
+    }
+
     suspend fun getTransfer(id: Long): Transfer? = transferDao.getById(id)
 
     /** Inserts a new transfer (id 0) or updates an existing one, and returns its id. */

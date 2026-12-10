@@ -55,6 +55,9 @@
     <string name="budget_cancel">Cancel</string>
     <string name="budget_accounts">Accounts</string>
     <string name="budget_recurring">Recurring</string>
+    <string name="budget_export_csv">Export as CSV</string>
+    <string name="budget_csv_exported">Transactions exported</string>
+    <string name="budget_csv_failed">Couldn\'t write the file</string>
     <string name="budget_recurring_empty_title">Nothing repeats yet</string>
     <string name="budget_recurring_empty_message">Choose Weekly, Monthly or Yearly when you add income or an expense, and it will be added again on each date.</string>
     <!-- Example: "Monthly · next 31 Jan 2027 · Cash" -->

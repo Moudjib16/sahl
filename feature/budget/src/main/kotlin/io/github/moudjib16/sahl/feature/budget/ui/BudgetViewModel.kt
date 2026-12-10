@@ -1,25 +1,35 @@
 package io.github.moudjib16.sahl.feature.budget.ui
 
+import android.content.Context
+import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
+import io.github.moudjib16.sahl.feature.budget.R
 import io.github.moudjib16.sahl.feature.budget.data.BudgetRepository
 import io.github.moudjib16.sahl.feature.budget.data.Transaction
 import io.github.moudjib16.sahl.feature.budget.data.TransactionType
 import io.github.moudjib16.sahl.feature.budget.data.Transfer
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.FileNotFoundException
 import java.time.YearMonth
 import javax.inject.Inject
 
@@ -28,8 +38,9 @@ import javax.inject.Inject
 @HiltViewModel
 class BudgetViewModel @Inject constructor(
     private val repository: BudgetRepository,
-    preferences: UserPreferencesRepository,
+    private val preferences: UserPreferencesRepository,
     private val savedStateHandle: SavedStateHandle,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     val month: StateFlow<YearMonth> = savedStateHandle.getStateFlow(KEY_MONTH, YearMonth.from(repository.today()))
@@ -95,9 +106,32 @@ class BudgetViewModel @Inject constructor(
     /** Rows just deleted, for the screen to offer Undo. */
     val deleted: Flow<DayRow> = _deleted.receiveAsFlow()
 
+    private val _messages = Channel<Int>(Channel.BUFFERED)
+
+    /** Short results to show in a snackbar, as string resources. */
+    val messages: Flow<Int> = _messages.receiveAsFlow()
+
     init {
         // Opening Budget catches up on recurring transactions without waiting for the daily worker.
         viewModelScope.launch { repository.addDueRecurring() }
+    }
+
+    fun exportCsv(uri: Uri) {
+        viewModelScope.launch {
+            @StringRes val message = try {
+                val text = repository.csv(preferences.currencyCode.first())
+                withContext(Dispatchers.IO) {
+                    val output = context.contentResolver.openOutputStream(uri, "wt") ?: throw FileNotFoundException(uri.toString())
+                    output.bufferedWriter().use { it.write(text) }
+                }
+                R.string.budget_csv_exported
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                R.string.budget_csv_failed
+            }
+            _messages.send(message)
+        }
     }
 
     fun showMonth(month: YearMonth) {

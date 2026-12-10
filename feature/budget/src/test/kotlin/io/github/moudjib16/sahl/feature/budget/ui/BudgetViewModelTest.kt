@@ -71,6 +71,7 @@ class BudgetViewModelTest {
         repository,
         UserPreferencesRepository(PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "prefs.preferences_pb") }),
         SavedStateHandle(),
+        ApplicationProvider.getApplicationContext(),
     )
 
     private suspend fun foodId() = repository.categories.first().first { it.name == "EXPENSE food" }.id
