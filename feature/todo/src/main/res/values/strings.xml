@@ -79,9 +79,6 @@
     <string name="todo_remove_subtask">Remove subtask</string>
     <string name="todo_subtask_progress">%1$d/%2$d</string>
     <string name="todo_subtask_progress_description">%1$d of %2$d subtasks done</string>
-    <string name="todo_reorder">Reorder %1$s</string>
-    <string name="todo_move_up">Move up</string>
-    <string name="todo_move_down">Move down</string>
     <string name="todo_move_to_today">Move all to today</string>
     <plurals name="todo_moved_to_today">
         <item quantity="one">%d task moved to today</item>

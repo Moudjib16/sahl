@@ -85,6 +85,20 @@ class UserPreferencesRepository @Inject constructor(
     /** [firstDayOfWeek] with the region's first day filled in, for the features that count weeks. */
     val weekStart: Flow<DayOfWeek> = firstDayOfWeek.map { it ?: WeekFields.of(Locale.getDefault()).firstDayOfWeek }
 
+    /** One missed habit day a week does not break a streak; off by default. */
+    val streakFreeze: Flow<Boolean> = preferences.map { it[STREAK_FREEZE] ?: false }
+
+    suspend fun setStreakFreeze(enabled: Boolean) {
+        dataStore.edit { it[STREAK_FREEZE] = enabled }
+    }
+
+    /** Keep the screen awake while a study timer phase counts down; off by default. */
+    val timerKeepScreenOn: Flow<Boolean> = preferences.map { it[TIMER_KEEP_SCREEN_ON] ?: false }
+
+    suspend fun setTimerKeepScreenOn(enabled: Boolean) {
+        dataStore.edit { it[TIMER_KEEP_SCREEN_ON] = enabled }
+    }
+
     /** The time a reminder picker starts on for a new task. */
     val defaultReminderTime: Flow<LocalTime> = preferences.map { prefs ->
         prefs[DEFAULT_REMINDER_MINUTES]?.takeIf { it in 0 until MINUTES_PER_DAY }?.let { LocalTime.of(it / 60, it % 60) } ?: DEFAULT_REMINDER_TIME
@@ -174,6 +188,13 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[PINNED_FEATURES] = featureIds.take(MAX_PINNED_FEATURES).toSet() }
     }
 
+    /** Feature ids in the order the user arranged them; empty until the user drags one. */
+    val featureOrder: Flow<List<String>> = preferences.map { prefs -> prefs[FEATURE_ORDER]?.split(',')?.filter(String::isNotEmpty).orEmpty() }
+
+    suspend fun setFeatureOrder(featureIds: List<String>) {
+        dataStore.edit { it[FEATURE_ORDER] = featureIds.joinToString(",") }
+    }
+
     private companion object {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val CURRENCY_CODE = stringPreferencesKey("currency_code")
@@ -181,9 +202,13 @@ class UserPreferencesRepository @Inject constructor(
         val APP_LOCK = booleanPreferencesKey("app_lock")
         val HIDDEN_FEATURES = stringSetPreferencesKey("hidden_features")
         val PINNED_FEATURES = stringSetPreferencesKey("pinned_features")
+        // A joined string, because a string set does not keep its order.
+        val FEATURE_ORDER = stringPreferencesKey("feature_order")
         val DEFAULT_PINNED = setOf("todo", "budget")
         val FIRST_DAY_OF_WEEK = stringPreferencesKey("first_day_of_week")
         val DEFAULT_REMINDER_MINUTES = intPreferencesKey("default_reminder_minutes")
+        val STREAK_FREEZE = booleanPreferencesKey("streak_freeze")
+        val TIMER_KEEP_SCREEN_ON = booleanPreferencesKey("timer_keep_screen_on")
         val BACKUP_REMINDER = booleanPreferencesKey("backup_reminder")
         val BACKUP_REMINDER_FROM = longPreferencesKey("backup_reminder_from")
         val LAST_OPENED_VERSION = intPreferencesKey("last_opened_version")

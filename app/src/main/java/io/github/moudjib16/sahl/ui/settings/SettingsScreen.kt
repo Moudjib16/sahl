@@ -8,11 +8,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -34,6 +36,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -57,11 +60,16 @@ import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.datastore.WEEK_START_CHOICES
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.ConfirmDialog
+import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.TimeDialog
+import io.github.moudjib16.sahl.core.ui.moved
+import io.github.moudjib16.sahl.core.ui.reorderSemantics
 import io.github.moudjib16.sahl.core.ui.timeText
 import io.github.moudjib16.sahl.security.authenticate
 import io.github.moudjib16.sahl.security.canUseAppLock
 import io.github.moudjib16.sahl.ui.WhatsNewDialog
+import io.github.moudjib16.sahl.ui.inUserOrder
+import sh.calvin.reorderable.ReorderableColumn
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -102,6 +110,7 @@ internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewM
         onDynamicColorChange = viewModel::setDynamicColor,
         onCurrencyChange = viewModel::setCurrencyCode,
         onFirstDayOfWeekChange = viewModel::setFirstDayOfWeek,
+        onStreakFreezeChange = viewModel::setStreakFreeze,
         onDefaultReminderTimeChange = viewModel::setDefaultReminderTime,
         onBackupReminderChange = { enabled ->
             // The answer does not matter here: the reminder waits until notifications are allowed.
@@ -109,6 +118,7 @@ internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewM
             viewModel.setBackupReminderEnabled(enabled)
         },
         onFeatureVisibleChange = viewModel::setFeatureVisible,
+        onFeatureOrderChange = viewModel::setFeatureOrder,
         onFeaturePinnedChange = viewModel::setFeaturePinned,
         appLockAvailable = appLockAvailable,
         onAppLockChange = { enabled ->
@@ -136,9 +146,11 @@ internal fun SettingsContent(
     onDynamicColorChange: (Boolean) -> Unit,
     onCurrencyChange: (String) -> Unit,
     onFirstDayOfWeekChange: (DayOfWeek?) -> Unit,
+    onStreakFreezeChange: (Boolean) -> Unit,
     onDefaultReminderTimeChange: (LocalTime) -> Unit,
     onBackupReminderChange: (Boolean) -> Unit,
     onFeatureVisibleChange: (featureId: String, visible: Boolean) -> Unit,
+    onFeatureOrderChange: (featureIds: List<String>) -> Unit,
     onFeaturePinnedChange: (featureId: String, pinned: Boolean) -> Unit,
     appLockAvailable: Boolean,
     onAppLockChange: (Boolean) -> Unit,
@@ -192,14 +204,47 @@ internal fun SettingsContent(
             }
 
             SectionTitle(stringResource(R.string.settings_features))
-            features.forEach { feature ->
-                SwitchRow(
-                    title = stringResource(feature.title),
-                    summary = stringResource(R.string.settings_feature_summary),
-                    checked = feature.id !in uiState.hiddenFeatures,
-                    onCheckedChange = { onFeatureVisibleChange(feature.id, it) },
-                    icon = { Icon(feature.icon, contentDescription = null) },
-                )
+            Text(
+                text = stringResource(R.string.settings_features_summary),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+            // Moved here as soon as a drag settles, so the row does not jump back while the order is saved.
+            var ordered by remember(features, uiState.featureOrder) { mutableStateOf(features.inUserOrder(uiState.featureOrder)) }
+            val move = { from: Int, to: Int ->
+                ordered = ordered.moved(from, to)
+                onFeatureOrderChange(ordered.map { it.id })
+            }
+            ReorderableColumn(list = ordered, onSettle = move) { index, feature, _ ->
+                key(feature.id) {
+                    ReorderableItem {
+                        val visible = feature.id !in uiState.hiddenFeatures
+                        val title = stringResource(feature.title)
+                        ListItem(
+                            modifier = Modifier
+                                .toggleable(value = visible, role = Role.Switch, onValueChange = { onFeatureVisibleChange(feature.id, it) })
+                                .padding(horizontal = 4.dp),
+                            leadingContent = { Icon(feature.icon, contentDescription = null) },
+                            headlineContent = { Text(title) },
+                            supportingContent = { Text(stringResource(R.string.settings_feature_summary)) },
+                            trailingContent = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Switch(checked = visible, onCheckedChange = null)
+                                    Box(
+                                        modifier = Modifier
+                                            .draggableHandle()
+                                            .reorderSemantics(title, index, ordered.size, move)
+                                            .size(48.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(SahlIcons.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
             }
 
             SectionTitle(stringResource(R.string.settings_navigation_bar))
@@ -209,7 +254,7 @@ internal fun SettingsContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
-            val visibleFeatures = features.filterNot { it.id in uiState.hiddenFeatures }
+            val visibleFeatures = ordered.filterNot { it.id in uiState.hiddenFeatures }
             val barFull = visibleFeatures.count { it.id in uiState.pinnedFeatures } >= MAX_PINNED_FEATURES
             visibleFeatures.forEach { feature ->
                 val pinned = feature.id in uiState.pinnedFeatures
@@ -253,6 +298,12 @@ internal fun SettingsContent(
                     .padding(horizontal = 4.dp),
                 headlineContent = { Text(stringResource(R.string.settings_week_start)) },
                 supportingContent = { Text(weekStartName(uiState.firstDayOfWeek)) },
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_streak_freeze),
+                summary = stringResource(R.string.settings_streak_freeze_summary),
+                checked = uiState.streakFreeze,
+                onCheckedChange = onStreakFreezeChange,
             )
             ListItem(
                 modifier = Modifier

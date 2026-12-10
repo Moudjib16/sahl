@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:datastore"))
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     testImplementation(libs.robolectric)

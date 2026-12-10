@@ -93,4 +93,14 @@ class ShoppingRepositoryTest {
 
         assertEquals(emptyList<ShoppingItem>(), database.shoppingDao().getItems())
     }
+
+    @Test
+    fun shareTextListsItemsWithTheirQuantities() {
+        val now = Instant.EPOCH
+        val items = listOf(
+            ShoppingItem(listId = 1, name = "Milk", quantity = "2 L", position = 1, createdAt = now),
+            ShoppingItem(listId = 1, name = "Bread", quantity = " ", position = 0, createdAt = now),
+        )
+        assertEquals("Groceries\n• Milk (2 L)\n• Bread", shareText(" Groceries ", items))
+    }
 }

@@ -78,4 +78,33 @@ class HabitStatsTest {
         // Ticking today extends the streak.
         assertEquals(HabitStats(currentStreak = 4, bestStreak = 8), weekdays.statsOn("2026-11-30", "2026-11-01", *done, "2026-11-30"))
     }
+
+    // Weeks start on Monday: 30 November to 6 December, then 7 to 13 December.
+    private val december = (1..10).map { "2026-12-%02d".format(it) }
+
+    @Test
+    fun theFreezeForgivesOneMissedDayInEachWeek() {
+        val done = dates(*(december - "2026-12-03" - "2026-12-08").toTypedArray())
+        val since = LocalDate.parse("2026-12-01")
+        val today = LocalDate.parse("2026-12-10")
+
+        assertEquals(HabitStats(currentStreak = 2, bestStreak = 4), habit().stats(done, since, today))
+        assertEquals(HabitStats(currentStreak = 8, bestStreak = 8), habit().stats(done, since, today, freezeWeekStart = MONDAY))
+    }
+
+    @Test
+    fun aSecondMissInTheSameWeekStillBreaksTheStreak() {
+        val done = dates(*(december - "2026-12-08" - "2026-12-09").toTypedArray())
+        val stats = habit().stats(done, LocalDate.parse("2026-12-01"), LocalDate.parse("2026-12-10"), freezeWeekStart = MONDAY)
+
+        assertEquals(HabitStats(currentStreak = 1, bestStreak = 7), stats)
+    }
+
+    @Test
+    fun anOpenTodayDoesNotUseUpTheFreeze() {
+        val done = dates(*(december - "2026-12-08" - "2026-12-10").toTypedArray())
+        val stats = habit().stats(done, LocalDate.parse("2026-12-01"), LocalDate.parse("2026-12-10"), freezeWeekStart = MONDAY)
+
+        assertEquals(HabitStats(currentStreak = 8, bestStreak = 8), stats)
+    }
 }

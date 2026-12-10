@@ -1,5 +1,6 @@
 package io.github.moudjib16.sahl.feature.shopping.ui
 
+import android.content.Intent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -76,6 +77,7 @@ import io.github.moudjib16.sahl.core.ui.StarCheckbox
 import io.github.moudjib16.sahl.feature.shopping.R
 import io.github.moudjib16.sahl.feature.shopping.data.ShoppingItem
 import io.github.moudjib16.sahl.feature.shopping.data.ShoppingList
+import io.github.moudjib16.sahl.feature.shopping.data.shareText
 import kotlinx.coroutines.launch
 import java.time.Instant
 
@@ -155,7 +157,16 @@ internal fun ShoppingContent(
                 },
                 actions = {
                     if (list != null) {
+                        val context = LocalContext.current
                         ListMenu(
+                            onShare = if (uiState.toBuy.isEmpty()) {
+                                null
+                            } else {
+                                {
+                                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText(list.name, uiState.toBuy))
+                                    context.startActivity(Intent.createChooser(send, null))
+                                }
+                            },
                             canDelete = uiState.lists.size > 1,
                             onRename = { listDialog = ListDialog.RENAME },
                             onDelete = { listDialog = ListDialog.DELETE },
@@ -445,13 +456,20 @@ private fun ListPicker(lists: List<ShoppingList>, current: ShoppingList, onSelec
 }
 
 @Composable
-private fun ListMenu(canDelete: Boolean, onRename: () -> Unit, onDelete: () -> Unit) {
+private fun ListMenu(onShare: (() -> Unit)?, canDelete: Boolean, onRename: () -> Unit, onDelete: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(SahlIcons.MoreVert, contentDescription = stringResource(R.string.shopping_more))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            if (onShare != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.shopping_share_list)) },
+                    leadingIcon = { Icon(SahlIcons.Share, contentDescription = null) },
+                    onClick = { onShare(); expanded = false },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.shopping_rename_list)) },
                 leadingIcon = { Icon(SahlIcons.Edit, contentDescription = null) },

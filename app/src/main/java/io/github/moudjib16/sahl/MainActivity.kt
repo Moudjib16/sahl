@@ -22,6 +22,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -39,6 +40,7 @@ import io.github.moudjib16.sahl.ui.LockScreen
 import io.github.moudjib16.sahl.ui.SahlApp
 import io.github.moudjib16.sahl.ui.UpdateDialog
 import io.github.moudjib16.sahl.ui.WhatsNewDialog
+import io.github.moudjib16.sahl.ui.inUserOrder
 import kotlinx.coroutines.delay
 import javax.inject.Inject
 
@@ -53,13 +55,14 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val sortedFeatures = features.sortedBy { it.order }
 
         setContent {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
             val hiddenFeatures by viewModel.hiddenFeatures.collectAsStateWithLifecycle()
             val pinnedFeatures by viewModel.pinnedFeatures.collectAsStateWithLifecycle()
+            val featureOrder by viewModel.featureOrder.collectAsStateWithLifecycle()
+            val sortedFeatures = remember(featureOrder) { features.inUserOrder(featureOrder) }
             val appLockEnabled by viewModel.appLockEnabled.collectAsStateWithLifecycle()
             val weekStart by viewModel.weekStart.collectAsStateWithLifecycle()
             val darkTheme = when (themeMode) {

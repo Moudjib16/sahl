@@ -27,8 +27,11 @@ internal data class PreferencesBackupData(
     val appLock: Boolean? = null,
     val hiddenFeatures: Set<String>? = null,
     val pinnedFeatures: Set<String>? = null,
+    val featureOrder: List<String>? = null,
     /** Null follows the phone's region. */
     val firstDayOfWeek: String? = null,
+    val streakFreeze: Boolean? = null,
+    val timerKeepScreenOn: Boolean? = null,
     val defaultReminderMinutes: Int? = null,
     val backupReminder: Boolean? = null,
     val updateCheck: Boolean? = null,
@@ -58,7 +61,10 @@ class PreferencesBackup internal constructor(
             appLock = preferences.appLockEnabled.first(),
             hiddenFeatures = preferences.hiddenFeatures.first(),
             pinnedFeatures = preferences.pinnedFeatures.first(),
+            featureOrder = preferences.featureOrder.first(),
             firstDayOfWeek = preferences.firstDayOfWeek.first()?.name,
+            streakFreeze = preferences.streakFreeze.first(),
+            timerKeepScreenOn = preferences.timerKeepScreenOn.first(),
             defaultReminderMinutes = preferences.defaultReminderTime.first().let { it.hour * 60 + it.minute },
             backupReminder = preferences.backupReminderEnabled.first(),
             updateCheck = preferences.updateCheckEnabled.first(),
@@ -77,11 +83,14 @@ class PreferencesBackup internal constructor(
             backup.appLock?.let { preferences.setAppLockEnabled(it && appLockAvailable()) }
             backup.hiddenFeatures?.let { preferences.setHiddenFeatures(it) }
             backup.pinnedFeatures?.let { preferences.setPinnedFeatures(it) }
+            backup.featureOrder?.let { preferences.setFeatureOrder(it) }
             if (backup.firstDayOfWeek == null) {
                 preferences.setFirstDayOfWeek(null)
             } else {
                 WEEK_START_CHOICES.find { it.name == backup.firstDayOfWeek }?.let { preferences.setFirstDayOfWeek(it) }
             }
+            backup.streakFreeze?.let { preferences.setStreakFreeze(it) }
+            backup.timerKeepScreenOn?.let { preferences.setTimerKeepScreenOn(it) }
             backup.defaultReminderMinutes?.takeIf { it in 0 until 24 * 60 }?.let { preferences.setDefaultReminderTime(LocalTime.of(it / 60, it % 60)) }
             backup.backupReminder?.let { preferences.setBackupReminderEnabled(it, clock.instant()) }
             backup.updateCheck?.let { preferences.setUpdateCheckEnabled(it) }

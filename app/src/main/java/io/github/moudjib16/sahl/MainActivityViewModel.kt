@@ -60,6 +60,9 @@ class MainActivityViewModel @Inject constructor(
     val pinnedFeatures: StateFlow<Set<String>> = preferences.pinnedFeatures
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
+    val featureOrder: StateFlow<List<String>> = preferences.featureOrder
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     val weekStart: StateFlow<DayOfWeek> = preferences.weekStart
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WeekFields.of(Locale.getDefault()).firstDayOfWeek)
 

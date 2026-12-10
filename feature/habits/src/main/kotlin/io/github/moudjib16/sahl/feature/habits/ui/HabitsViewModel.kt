@@ -3,9 +3,11 @@ package io.github.moudjib16.sahl.feature.habits.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
 import io.github.moudjib16.sahl.feature.habits.data.Habit
 import io.github.moudjib16.sahl.feature.habits.data.HabitCheck
 import io.github.moudjib16.sahl.feature.habits.data.HabitsRepository
+import io.github.moudjib16.sahl.feature.habits.data.freezeWeekStart
 import io.github.moudjib16.sahl.feature.habits.data.stats
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,14 +36,15 @@ internal fun List<HabitCheck>.datesByHabit(): Map<Long, Set<LocalDate>> =
 @HiltViewModel
 class HabitsViewModel @Inject constructor(
     private val repository: HabitsRepository,
+    preferences: UserPreferencesRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<HabitsUiState> =
-        combine(repository.today, repository.habits, repository.checks) { today, habits, checks ->
+        combine(repository.today, repository.habits, repository.checks, preferences.freezeWeekStart) { today, habits, checks, freezeWeekStart ->
             val done = checks.datesByHabit()
             val rows = habits.map { habit ->
                 val days = done[habit.id].orEmpty()
-                HabitRow(habit, today in days, habit.stats(days, repository.startDate(habit), today).currentStreak)
+                HabitRow(habit, today in days, habit.stats(days, repository.startDate(habit), today, freezeWeekStart).currentStreak)
             }
             val (archived, active) = rows.partition { it.habit.archived }
             val (scheduled, notToday) = active.partition { it.habit.isScheduledOn(today) }

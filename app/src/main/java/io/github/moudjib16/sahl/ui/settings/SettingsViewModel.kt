@@ -33,9 +33,11 @@ data class SettingsUiState(
     val currencyCode: String = "DZD",
     val hiddenFeatures: Set<String> = emptySet(),
     val pinnedFeatures: Set<String> = emptySet(),
+    val featureOrder: List<String> = emptyList(),
     val appLockEnabled: Boolean = false,
     /** Null follows the phone's region. */
     val firstDayOfWeek: DayOfWeek? = null,
+    val streakFreeze: Boolean = false,
     val defaultReminderTime: LocalTime = LocalTime.of(9, 0),
     val backupReminderEnabled: Boolean = false,
     val updateCheckEnabled: Boolean = true,
@@ -63,22 +65,24 @@ class SettingsViewModel @Inject constructor(
         preferences.themeMode,
         preferences.dynamicColor,
         preferences.currencyCode,
-        combine(preferences.hiddenFeatures, preferences.pinnedFeatures, ::Pair),
+        combine(preferences.hiddenFeatures, preferences.pinnedFeatures, preferences.featureOrder, ::Triple),
         combine(preferences.appLockEnabled, preferences.firstDayOfWeek, preferences.defaultReminderTime, preferences.backupReminderEnabled, preferences.updateCheckEnabled, ::OtherSettings),
-    ) { themeMode, dynamicColor, currencyCode, (hidden, pinned), other ->
+    ) { themeMode, dynamicColor, currencyCode, (hidden, pinned, order), other ->
         SettingsUiState(
             themeMode = themeMode,
             dynamicColor = dynamicColor,
             currencyCode = currencyCode,
             hiddenFeatures = hidden,
             pinnedFeatures = pinned,
+            featureOrder = order,
             appLockEnabled = other.appLockEnabled,
             firstDayOfWeek = other.firstDayOfWeek,
             defaultReminderTime = other.defaultReminderTime,
             backupReminderEnabled = other.backupReminderEnabled,
             updateCheckEnabled = other.updateCheckEnabled,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+    }.combine(preferences.streakFreeze) { state, streakFreeze -> state.copy(streakFreeze = streakFreeze) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     val features: List<AppFeature> = features.sortedBy { it.order }
 
@@ -92,6 +96,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setFirstDayOfWeek(day: DayOfWeek?) {
         viewModelScope.launch { preferences.setFirstDayOfWeek(day) }
+    }
+
+    fun setStreakFreeze(enabled: Boolean) {
+        viewModelScope.launch { preferences.setStreakFreeze(enabled) }
     }
 
     fun setDefaultReminderTime(time: LocalTime) {
@@ -112,6 +120,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setFeatureVisible(featureId: String, visible: Boolean) {
         viewModelScope.launch { preferences.setFeatureHidden(featureId, hidden = !visible) }
+    }
+
+    fun setFeatureOrder(featureIds: List<String>) {
+        viewModelScope.launch { preferences.setFeatureOrder(featureIds) }
     }
 
     fun setFeaturePinned(featureId: String, pinned: Boolean) {

@@ -1,7 +1,9 @@
 package io.github.moudjib16.sahl.feature.habits.ui
 
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
 import io.github.moudjib16.sahl.feature.habits.data.EVERY_DAY
 import io.github.moudjib16.sahl.feature.habits.data.HabitsDatabase
 import io.github.moudjib16.sahl.feature.habits.data.HabitsRepository
@@ -20,9 +22,12 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.File
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.Instant
@@ -31,6 +36,9 @@ import java.time.ZoneId
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class HabitsViewModelTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val scheduler = TestCoroutineScheduler()
     private lateinit var database: HabitsDatabase
     private lateinit var repository: HabitsRepository
@@ -59,7 +67,10 @@ class HabitsViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun TestScope.habits() = HabitsViewModel(repository).also { viewModel ->
+    private fun TestScope.habits() = HabitsViewModel(
+        repository,
+        UserPreferencesRepository(PreferenceDataStoreFactory.create(scope = backgroundScope) { File(folder.root, "prefs.preferences_pb") }),
+    ).also { viewModel ->
         backgroundScope.launch { viewModel.uiState.collect {} }
         runCurrent()
     }

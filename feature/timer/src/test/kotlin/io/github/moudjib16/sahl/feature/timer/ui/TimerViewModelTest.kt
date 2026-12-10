@@ -11,6 +11,7 @@ import io.github.moudjib16.sahl.feature.timer.data.PhaseKind
 import io.github.moudjib16.sahl.feature.timer.data.TestClock
 import io.github.moudjib16.sahl.feature.timer.data.TimerDatabase
 import io.github.moudjib16.sahl.feature.timer.data.TimerRepository
+import io.github.moudjib16.sahl.feature.timer.data.TimerSettings
 import io.github.moudjib16.sahl.feature.timer.data.TimerStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,7 +27,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -93,6 +96,18 @@ class TimerViewModelTest {
         runCurrent()
         assertEquals(750, viewModel.uiState.value.remainingSeconds)
         assertEquals(0.5f, viewModel.uiState.value.progress, 0.001f)
+    }
+
+    @Test
+    fun savingSettingsStoresTheLengthsAndKeepScreenOn() = runTest {
+        val viewModel = timer()
+        assertFalse(viewModel.uiState.value.keepScreenOn)
+
+        viewModel.saveSettings(TimerSettings(focusMinutes = 50), keepScreenOn = true)
+        runCurrent()
+
+        assertEquals(50, viewModel.uiState.value.settings.focusMinutes)
+        assertTrue(viewModel.uiState.value.keepScreenOn)
     }
 
     @Test

@@ -8,10 +8,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
 import io.github.moudjib16.sahl.feature.habits.HabitDetailRoute
 import io.github.moudjib16.sahl.feature.habits.data.Habit
 import io.github.moudjib16.sahl.feature.habits.data.HabitStats
 import io.github.moudjib16.sahl.feature.habits.data.HabitsRepository
+import io.github.moudjib16.sahl.feature.habits.data.freezeWeekStart
 import io.github.moudjib16.sahl.feature.habits.data.stats
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,16 +36,17 @@ data class HabitDetailUiState(
 class HabitDetailViewModel @Inject constructor(
     private val repository: HabitsRepository,
     private val savedStateHandle: SavedStateHandle,
+    preferences: UserPreferencesRepository,
 ) : ViewModel() {
     private val id = savedStateHandle.toRoute<HabitDetailRoute>().id
 
     /** Null while loading, and once the habit has been deleted. */
     val uiState: StateFlow<HabitDetailUiState?> =
-        combine(repository.habit(id), repository.checks(id), repository.today) { habit, checks, today ->
+        combine(repository.habit(id), repository.checks(id), repository.today, preferences.freezeWeekStart) { habit, checks, today, freezeWeekStart ->
             habit?.let {
                 val done = checks.map { check -> check.date }.toSet()
                 val start = repository.startDate(it)
-                HabitDetailUiState(it, today, start, done, it.stats(done, start, today))
+                HabitDetailUiState(it, today, start, done, it.stats(done, start, today, freezeWeekStart))
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

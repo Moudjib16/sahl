@@ -4,6 +4,8 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,15 +13,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -31,8 +36,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -98,13 +106,16 @@ internal fun TimerContent(
     onResume: () -> Unit,
     onSkip: () -> Unit,
     onStop: () -> Unit,
-    onSaveSettings: (TimerSettings) -> Unit,
+    onSaveSettings: (TimerSettings, keepScreenOn: Boolean) -> Unit,
 ) {
     var editingSettings by rememberSaveable { mutableStateOf(false) }
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.timer_title)) }) }) { padding ->
         if (state.isLoading) return@Scaffold
+        // Only while a phase counts down: a paused or finished timer lets the phone sleep as usual.
+        val awake = state.keepScreenOn && state.timer?.status == TimerStatus.RUNNING
         Column(
             modifier = Modifier
+                .then(if (awake) Modifier.keepScreenOn() else Modifier)
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 8.dp),
@@ -127,8 +138,9 @@ internal fun TimerContent(
     if (editingSettings) {
         SettingsDialog(
             initial = state.settings,
+            initialKeepScreenOn = state.keepScreenOn,
             onDismiss = { editingSettings = false },
-            onSave = { onSaveSettings(it); editingSettings = false },
+            onSave = { settings, keepScreenOn -> onSaveSettings(settings, keepScreenOn); editingSettings = false },
         )
     }
 }
@@ -240,12 +252,31 @@ private fun Stats(stats: FocusStats) {
         StatRow(stringResource(R.string.timer_today), duration(stats.todaySeconds), emphasised = true)
         StatRow(stringResource(R.string.timer_this_week), duration(stats.weekSeconds), emphasised = true)
         stats.byLabel.take(MaxLabels).forEach { (name, seconds) ->
-            StatRow(name ?: stringResource(R.string.timer_no_label), duration(seconds), emphasised = false)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                StatRow(name ?: stringResource(R.string.timer_no_label), duration(seconds), emphasised = false)
+                ShareBar(seconds.toFloat() / stats.weekSeconds)
+            }
         }
     }
 }
 
 private const val MaxLabels = 5
+
+/** The label's share of the week; the row above already says the time, so TalkBack skips the bar. */
+@Composable
+private fun ShareBar(fraction: Float) {
+    val progress by animateFloatAsState(fraction, tween(durationMillis = 600), label = "labelShare")
+    LinearProgressIndicator(
+        progress = { progress },
+        color = MaterialTheme.colorScheme.primary,
+        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        gapSize = 0.dp,
+        drawStopIndicator = {},
+        modifier = Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics {},
+    )
+}
 
 @Composable
 private fun StatRow(name: String, value: String, emphasised: Boolean) {
@@ -265,11 +296,17 @@ private fun StatRow(name: String, value: String, emphasised: Boolean) {
 }
 
 @Composable
-private fun SettingsDialog(initial: TimerSettings, onDismiss: () -> Unit, onSave: (TimerSettings) -> Unit) {
+private fun SettingsDialog(
+    initial: TimerSettings,
+    initialKeepScreenOn: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (TimerSettings, keepScreenOn: Boolean) -> Unit,
+) {
     var focus by rememberSaveable { mutableStateOf(initial.focusMinutes.toString()) }
     var shortBreak by rememberSaveable { mutableStateOf(initial.shortBreakMinutes.toString()) }
     var longBreak by rememberSaveable { mutableStateOf(initial.longBreakMinutes.toString()) }
     var every by rememberSaveable { mutableStateOf(initial.longBreakEvery.toString()) }
+    var keepScreenOn by rememberSaveable { mutableStateOf(initialKeepScreenOn) }
     val edited = TimerSettings(
         focusMinutes = focus.toIntOrNull() ?: 0,
         shortBreakMinutes = shortBreak.toIntOrNull() ?: 0,
@@ -285,9 +322,19 @@ private fun SettingsDialog(initial: TimerSettings, onDismiss: () -> Unit, onSave
                 NumberField(shortBreak, R.string.timer_setting_short_break, TimerSettings.ShortBreakRange) { shortBreak = it }
                 NumberField(longBreak, R.string.timer_setting_long_break, TimerSettings.LongBreakRange) { longBreak = it }
                 NumberField(every, R.string.timer_setting_every, TimerSettings.EveryRange) { every = it }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(value = keepScreenOn, role = Role.Switch, onValueChange = { keepScreenOn = it })
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.timer_setting_keep_screen_on), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Switch(checked = keepScreenOn, onCheckedChange = null)
+                }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(edited) }, enabled = edited.isValid) { Text(stringResource(R.string.timer_save)) } },
+        confirmButton = { TextButton(onClick = { onSave(edited, keepScreenOn) }, enabled = edited.isValid) { Text(stringResource(R.string.timer_save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.timer_cancel)) } },
     )
 }
@@ -332,7 +379,7 @@ private fun TimerContentPreview() {
             onResume = {},
             onSkip = {},
             onStop = {},
-            onSaveSettings = {},
+            onSaveSettings = { _, _ -> },
         )
     }
 }
