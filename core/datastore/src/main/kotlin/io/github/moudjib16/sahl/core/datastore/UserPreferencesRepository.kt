@@ -124,6 +124,10 @@ class UserPreferencesRepository @Inject constructor(
         }
     }
 
+    suspend fun setHiddenFeatures(featureIds: Set<String>) {
+        dataStore.edit { it[HIDDEN_FEATURES] = featureIds }
+    }
+
     /**
      * Ids of features in the navigation bar, at most [MAX_PINNED_FEATURES]. Unset means Todo and
      * Budget, the two features of version 1, so features added later start on Home only.
@@ -136,6 +140,10 @@ class UserPreferencesRepository @Inject constructor(
             if (pinned && current.size >= MAX_PINNED_FEATURES) return@edit
             prefs[PINNED_FEATURES] = if (pinned) current + featureId else current - featureId
         }
+    }
+
+    suspend fun setPinnedFeatures(featureIds: Set<String>) {
+        dataStore.edit { it[PINNED_FEATURES] = featureIds.take(MAX_PINNED_FEATURES).toSet() }
     }
 
     private companion object {
