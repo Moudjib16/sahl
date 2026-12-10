@@ -110,6 +110,7 @@ internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewM
         onDynamicColorChange = viewModel::setDynamicColor,
         onCurrencyChange = viewModel::setCurrencyCode,
         onFirstDayOfWeekChange = viewModel::setFirstDayOfWeek,
+        onStreakFreezeChange = viewModel::setStreakFreeze,
         onDefaultReminderTimeChange = viewModel::setDefaultReminderTime,
         onBackupReminderChange = { enabled ->
             // The answer does not matter here: the reminder waits until notifications are allowed.
@@ -145,6 +146,7 @@ internal fun SettingsContent(
     onDynamicColorChange: (Boolean) -> Unit,
     onCurrencyChange: (String) -> Unit,
     onFirstDayOfWeekChange: (DayOfWeek?) -> Unit,
+    onStreakFreezeChange: (Boolean) -> Unit,
     onDefaultReminderTimeChange: (LocalTime) -> Unit,
     onBackupReminderChange: (Boolean) -> Unit,
     onFeatureVisibleChange: (featureId: String, visible: Boolean) -> Unit,
@@ -296,6 +298,12 @@ internal fun SettingsContent(
                     .padding(horizontal = 4.dp),
                 headlineContent = { Text(stringResource(R.string.settings_week_start)) },
                 supportingContent = { Text(weekStartName(uiState.firstDayOfWeek)) },
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_streak_freeze),
+                summary = stringResource(R.string.settings_streak_freeze_summary),
+                checked = uiState.streakFreeze,
+                onCheckedChange = onStreakFreezeChange,
             )
             ListItem(
                 modifier = Modifier

@@ -30,6 +30,7 @@ internal data class PreferencesBackupData(
     val featureOrder: List<String>? = null,
     /** Null follows the phone's region. */
     val firstDayOfWeek: String? = null,
+    val streakFreeze: Boolean? = null,
     val defaultReminderMinutes: Int? = null,
     val backupReminder: Boolean? = null,
     val updateCheck: Boolean? = null,
@@ -61,6 +62,7 @@ class PreferencesBackup internal constructor(
             pinnedFeatures = preferences.pinnedFeatures.first(),
             featureOrder = preferences.featureOrder.first(),
             firstDayOfWeek = preferences.firstDayOfWeek.first()?.name,
+            streakFreeze = preferences.streakFreeze.first(),
             defaultReminderMinutes = preferences.defaultReminderTime.first().let { it.hour * 60 + it.minute },
             backupReminder = preferences.backupReminderEnabled.first(),
             updateCheck = preferences.updateCheckEnabled.first(),
@@ -85,6 +87,7 @@ class PreferencesBackup internal constructor(
             } else {
                 WEEK_START_CHOICES.find { it.name == backup.firstDayOfWeek }?.let { preferences.setFirstDayOfWeek(it) }
             }
+            backup.streakFreeze?.let { preferences.setStreakFreeze(it) }
             backup.defaultReminderMinutes?.takeIf { it in 0 until 24 * 60 }?.let { preferences.setDefaultReminderTime(LocalTime.of(it / 60, it % 60)) }
             backup.backupReminder?.let { preferences.setBackupReminderEnabled(it, clock.instant()) }
             backup.updateCheck?.let { preferences.setUpdateCheckEnabled(it) }

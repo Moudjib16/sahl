@@ -37,6 +37,7 @@ data class SettingsUiState(
     val appLockEnabled: Boolean = false,
     /** Null follows the phone's region. */
     val firstDayOfWeek: DayOfWeek? = null,
+    val streakFreeze: Boolean = false,
     val defaultReminderTime: LocalTime = LocalTime.of(9, 0),
     val backupReminderEnabled: Boolean = false,
     val updateCheckEnabled: Boolean = true,
@@ -80,7 +81,8 @@ class SettingsViewModel @Inject constructor(
             backupReminderEnabled = other.backupReminderEnabled,
             updateCheckEnabled = other.updateCheckEnabled,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+    }.combine(preferences.streakFreeze) { state, streakFreeze -> state.copy(streakFreeze = streakFreeze) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     val features: List<AppFeature> = features.sortedBy { it.order }
 
@@ -94,6 +96,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setFirstDayOfWeek(day: DayOfWeek?) {
         viewModelScope.launch { preferences.setFirstDayOfWeek(day) }
+    }
+
+    fun setStreakFreeze(enabled: Boolean) {
+        viewModelScope.launch { preferences.setStreakFreeze(enabled) }
     }
 
     fun setDefaultReminderTime(time: LocalTime) {

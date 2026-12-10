@@ -39,6 +39,8 @@
     <string name="settings_currency_note">Amounts keep their numbers; only the currency they are shown in changes.</string>
     <string name="settings_dates">Dates and reminders</string>
     <string name="settings_week_start">First day of the week</string>
+    <string name="settings_streak_freeze">Habit streak freeze</string>
+    <string name="settings_streak_freeze_summary">One missed day a week does not break a habit\'s streak</string>
     <string name="settings_week_start_region">Follow the phone (%1$s)</string>
     <string name="settings_reminder_time">Default reminder time</string>
     <string name="settings_reminder_time_summary">%1$s, where new task reminders start</string>

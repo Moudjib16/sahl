@@ -85,6 +85,13 @@ class UserPreferencesRepository @Inject constructor(
     /** [firstDayOfWeek] with the region's first day filled in, for the features that count weeks. */
     val weekStart: Flow<DayOfWeek> = firstDayOfWeek.map { it ?: WeekFields.of(Locale.getDefault()).firstDayOfWeek }
 
+    /** One missed habit day a week does not break a streak; off by default. */
+    val streakFreeze: Flow<Boolean> = preferences.map { it[STREAK_FREEZE] ?: false }
+
+    suspend fun setStreakFreeze(enabled: Boolean) {
+        dataStore.edit { it[STREAK_FREEZE] = enabled }
+    }
+
     /** The time a reminder picker starts on for a new task. */
     val defaultReminderTime: Flow<LocalTime> = preferences.map { prefs ->
         prefs[DEFAULT_REMINDER_MINUTES]?.takeIf { it in 0 until MINUTES_PER_DAY }?.let { LocalTime.of(it / 60, it % 60) } ?: DEFAULT_REMINDER_TIME
@@ -193,6 +200,7 @@ class UserPreferencesRepository @Inject constructor(
         val DEFAULT_PINNED = setOf("todo", "budget")
         val FIRST_DAY_OF_WEEK = stringPreferencesKey("first_day_of_week")
         val DEFAULT_REMINDER_MINUTES = intPreferencesKey("default_reminder_minutes")
+        val STREAK_FREEZE = booleanPreferencesKey("streak_freeze")
         val BACKUP_REMINDER = booleanPreferencesKey("backup_reminder")
         val BACKUP_REMINDER_FROM = longPreferencesKey("backup_reminder_from")
         val LAST_OPENED_VERSION = intPreferencesKey("last_opened_version")
