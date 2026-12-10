@@ -12,8 +12,11 @@ import io.github.moudjib16.sahl.feature.budget.data.BudgetLine
 import io.github.moudjib16.sahl.feature.budget.data.BudgetRepository
 import io.github.moudjib16.sahl.feature.budget.data.FakeRecurringScheduler
 import io.github.moudjib16.sahl.feature.budget.data.SeedBudgetDefaults
+import io.github.moudjib16.sahl.feature.budget.data.Account
+import io.github.moudjib16.sahl.feature.budget.data.AccountType
 import io.github.moudjib16.sahl.feature.budget.data.Transaction
 import io.github.moudjib16.sahl.feature.budget.data.TransactionType
+import io.github.moudjib16.sahl.feature.budget.data.Transfer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -84,6 +87,28 @@ class BudgetViewModelTest {
         return transaction.copy(id = repository.saveTransaction(transaction))
     }
 
+    private suspend fun ReceiveTurbine<TransactionsUiState>.awaitRows(): List<DayRow> {
+        while (true) {
+            val days = awaitItem().days
+            if (days.isNotEmpty()) return days.flatMap { it.rows }
+        }
+    }
+
+    @Test
+    fun transfersShowUntilACategoryIsChosen() = runTest {
+        val cash = repository.accounts.first().first().account.id
+        val bank = repository.saveAccount(Account(name = "Bank", type = AccountType.BANK))
+        repository.saveTransfer(Transfer(fromAccountId = bank, toAccountId = cash, amountMinor = 4_000, date = LocalDate.of(2026, 12, 6), createdAt = clock.instant()))
+        spend(1_500)
+        val viewModel = viewModel()
+        viewModel.transactions.test {
+            while (awaitItem().days.flatMap { it.rows }.size < 2) Unit
+
+            viewModel.filterByCategory(foodId())
+            while (awaitItem().days.flatMap { it.rows }.any { it is TransferRow }) Unit
+        }
+    }
+
     // Room answers from its own threads, so states are awaited until the expected one arrives.
     private suspend fun ReceiveTurbine<BudgetsUiState>.awaitFood(matches: (BudgetLine) -> Boolean): BudgetLine {
         while (true) {
@@ -141,13 +166,13 @@ class BudgetViewModelTest {
         val transaction = spend(1_500)
         val viewModel = viewModel()
         viewModel.transactions.test {
-            while (awaitItem().days.isEmpty()) Unit
+            val row = awaitRows().single()
 
-            viewModel.delete(transaction)
-            assertEquals(transaction, viewModel.deleted.first())
+            viewModel.delete(row)
+            assertEquals(row, viewModel.deleted.first())
             while (awaitItem().days.isNotEmpty()) Unit
 
-            viewModel.restore(transaction)
+            viewModel.restore(row)
             while (awaitItem().days.isEmpty()) Unit
             assertEquals(transaction, repository.getTransaction(transaction.id))
         }

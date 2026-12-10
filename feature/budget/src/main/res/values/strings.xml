@@ -27,6 +27,7 @@
     <string name="budget_yesterday">Yesterday</string>
     <string name="budget_delete">Delete</string>
     <string name="budget_transaction_deleted">Transaction deleted</string>
+    <string name="budget_transfer_deleted">Transfer deleted</string>
     <string name="budget_undo">Undo</string>
 
     <string name="budget_add_transaction">Add transaction</string>
@@ -35,6 +36,15 @@
     <string name="budget_close">Close</string>
     <string name="budget_save">Save</string>
     <string name="budget_expense">Expense</string>
+    <string name="budget_transfer">Transfer</string>
+    <string name="budget_edit_transfer">Edit transfer</string>
+    <string name="budget_from_account">From</string>
+    <string name="budget_to_account">To</string>
+    <string name="budget_repeat">Repeat</string>
+    <string name="budget_repeat_never">Never</string>
+    <string name="budget_repeat_weekly">Weekly</string>
+    <string name="budget_repeat_monthly">Monthly</string>
+    <string name="budget_repeat_yearly">Yearly</string>
     <string name="budget_category">Category</string>
     <string name="budget_account">Account</string>
     <string name="budget_date">Date</string>

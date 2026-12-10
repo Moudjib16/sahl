@@ -65,6 +65,7 @@ internal enum class BudgetTab(val label: Int) {
 internal fun BudgetScreen(
     onAddTransaction: () -> Unit,
     onOpenTransaction: (transactionId: Long) -> Unit,
+    onOpenTransfer: (transferId: Long) -> Unit,
     onOpenAccounts: () -> Unit,
     onOpenCategories: () -> Unit,
     viewModel: BudgetViewModel = hiltViewModel(),
@@ -75,15 +76,17 @@ internal fun BudgetScreen(
     val stats by viewModel.stats.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val deletedMessage = stringResource(R.string.budget_transaction_deleted)
+    val transferDeletedMessage = stringResource(R.string.budget_transfer_deleted)
     val undoLabel = stringResource(R.string.budget_undo)
 
     LaunchedEffect(viewModel) {
-        viewModel.deleted.collect { transaction ->
+        viewModel.deleted.collect { row ->
             // A newer deletion replaces the snackbar still showing.
             snackbarHostState.currentSnackbarData?.dismiss()
+            val message = if (row is TransferRow) transferDeletedMessage else deletedMessage
             launch {
-                if (snackbarHostState.showSnackbar(deletedMessage, undoLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
-                    viewModel.restore(transaction)
+                if (snackbarHostState.showSnackbar(message, undoLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
+                    viewModel.restore(row)
                 }
             }
         }
@@ -101,7 +104,12 @@ internal fun BudgetScreen(
         onDeleteTransaction = viewModel::delete,
         onSetLimit = viewModel::setLimit,
         onAddTransaction = onAddTransaction,
-        onOpenTransaction = { onOpenTransaction(it.id) },
+        onOpenTransaction = { row ->
+            when (row) {
+                is TransactionRow -> onOpenTransaction(row.transaction.id)
+                is TransferRow -> onOpenTransfer(row.transfer.id)
+            }
+        },
         onOpenAccounts = onOpenAccounts,
         onOpenCategories = onOpenCategories,
     )
@@ -118,10 +126,10 @@ internal fun BudgetContent(
     onMonthChange: (YearMonth) -> Unit,
     onAccountFilter: (Long?) -> Unit,
     onCategoryFilter: (Long?) -> Unit,
-    onDeleteTransaction: (Transaction) -> Unit,
+    onDeleteTransaction: (DayRow) -> Unit,
     onSetLimit: (categoryId: Long, limitMinor: Long?) -> Unit,
     onAddTransaction: () -> Unit,
-    onOpenTransaction: (Transaction) -> Unit,
+    onOpenTransaction: (DayRow) -> Unit,
     onOpenAccounts: () -> Unit,
     onOpenCategories: () -> Unit,
 ) {

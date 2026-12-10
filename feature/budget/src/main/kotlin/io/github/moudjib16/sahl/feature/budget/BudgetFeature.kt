@@ -20,7 +20,7 @@ data object BudgetRoute
 
 /** [transactionId] 0 records a new transaction. */
 @Serializable
-data class TransactionEditRoute(val transactionId: Long = 0)
+data class TransactionEditRoute(val transactionId: Long = 0, val transferId: Long = 0)
 
 @Serializable
 data object AccountsRoute
@@ -39,7 +39,8 @@ class BudgetFeature @Inject constructor() : AppFeature {
         composable<BudgetRoute> {
             BudgetScreen(
                 onAddTransaction = { navController.navigate(TransactionEditRoute()) },
-                onOpenTransaction = { id -> navController.navigate(TransactionEditRoute(id)) },
+                onOpenTransaction = { id -> navController.navigate(TransactionEditRoute(transactionId = id)) },
+                onOpenTransfer = { id -> navController.navigate(TransactionEditRoute(transferId = id)) },
                 onOpenAccounts = { navController.navigate(AccountsRoute) },
                 onOpenCategories = { navController.navigate(CategoriesRoute) },
             )
