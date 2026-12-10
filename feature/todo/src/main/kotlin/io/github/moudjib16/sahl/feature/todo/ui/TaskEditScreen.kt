@@ -68,6 +68,7 @@ import java.time.LocalTime
 @Composable
 internal fun TaskEditScreen(onBack: () -> Unit, viewModel: TaskEditViewModel = hiltViewModel()) {
     val lists by viewModel.lists.collectAsStateWithLifecycle()
+    val defaultReminderTime by viewModel.defaultReminderTime.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel.isFinished) {
         if (viewModel.isFinished) onBack()
     }
@@ -75,6 +76,7 @@ internal fun TaskEditScreen(onBack: () -> Unit, viewModel: TaskEditViewModel = h
         form = viewModel.form,
         lists = lists,
         isNew = viewModel.isNew,
+        defaultReminderTime = defaultReminderTime,
         onFormChange = viewModel::update,
         onSave = viewModel::save,
         onBack = onBack,
@@ -83,7 +85,7 @@ internal fun TaskEditScreen(onBack: () -> Unit, viewModel: TaskEditViewModel = h
 
 private enum class Picker { DUE_DATE, DUE_TIME, REMINDER_DATE, REMINDER_TIME }
 
-private val DefaultTime: LocalTime = LocalTime.of(9, 0)
+private val DefaultDueTime: LocalTime = LocalTime.of(9, 0)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,6 +93,7 @@ internal fun TaskEditContent(
     form: TaskForm?,
     lists: List<TaskList>,
     isNew: Boolean,
+    defaultReminderTime: LocalTime,
     onFormChange: (TaskForm) -> Unit,
     onSave: () -> Unit,
     onBack: () -> Unit,
@@ -122,7 +125,7 @@ internal fun TaskEditContent(
         ) {
             TaskTextFields(form, isNew, onFormChange)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            TaskFields(form, lists, onFormChange)
+            TaskFields(form, lists, defaultReminderTime, onFormChange)
         }
     }
 }
@@ -162,7 +165,7 @@ private fun TaskTextFields(form: TaskForm, isNew: Boolean, onFormChange: (TaskFo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TaskFields(form: TaskForm, lists: List<TaskList>, onFormChange: (TaskForm) -> Unit) {
+private fun TaskFields(form: TaskForm, lists: List<TaskList>, defaultReminderTime: LocalTime, onFormChange: (TaskForm) -> Unit) {
     var picker by rememberSaveable { mutableStateOf<Picker?>(null) }
     // The reminder is picked in two dialogs; this holds the date between them.
     var reminderDate by rememberSaveable { mutableStateOf<LocalDate?>(null) }
@@ -257,7 +260,7 @@ private fun TaskFields(form: TaskForm, lists: List<TaskList>, onFormChange: (Tas
             onConfirm = { onFormChange(form.copy(dueDate = it)); picker = null },
         )
         Picker.DUE_TIME -> TimeDialog(
-            initial = form.dueTime ?: DefaultTime,
+            initial = form.dueTime ?: DefaultDueTime,
             onDismiss = { picker = null },
             onConfirm = { onFormChange(form.copy(dueTime = it)); picker = null },
         )
@@ -268,7 +271,7 @@ private fun TaskFields(form: TaskForm, lists: List<TaskList>, onFormChange: (Tas
             fromToday = true,
         )
         Picker.REMINDER_TIME -> TimeDialog(
-            initial = form.reminder?.toLocalTime() ?: form.dueTime ?: DefaultTime,
+            initial = form.reminder?.toLocalTime() ?: form.dueTime ?: defaultReminderTime,
             onDismiss = { picker = null },
             onConfirm = { time ->
                 reminderDate?.let { onFormChange(form.copy(reminder = LocalDateTime.of(it, time))) }
@@ -320,6 +323,7 @@ private fun TaskEditContentPreview() {
             ),
             lists = lists,
             isNew = false,
+            defaultReminderTime = LocalTime.of(9, 0),
             onFormChange = {},
             onSave = {},
             onBack = {},

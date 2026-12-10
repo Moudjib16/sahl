@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:datastore"))
     implementation(project(":core:notifications"))
     implementation(libs.androidx.work.runtime)
 

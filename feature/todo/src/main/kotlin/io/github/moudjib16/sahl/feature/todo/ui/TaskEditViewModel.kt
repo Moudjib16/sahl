@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
 import io.github.moudjib16.sahl.feature.todo.TaskEditRoute
 import io.github.moudjib16.sahl.feature.todo.data.Task
 import io.github.moudjib16.sahl.feature.todo.data.TaskList
@@ -18,11 +19,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.LocalTime
 import javax.inject.Inject
 
 @HiltViewModel
 class TaskEditViewModel @Inject constructor(
     private val repository: TodoRepository,
+    preferences: UserPreferencesRepository,
     private val clock: Clock,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -41,6 +44,10 @@ class TaskEditViewModel @Inject constructor(
 
     val lists: StateFlow<List<TaskList>> =
         repository.lists.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Where the reminder time picker starts; eager so it is read before the user gets to the picker. */
+    val defaultReminderTime: StateFlow<LocalTime> =
+        preferences.defaultReminderTime.stateIn(viewModelScope, SharingStarted.Eagerly, LocalTime.of(9, 0))
 
     init {
         viewModelScope.launch {
