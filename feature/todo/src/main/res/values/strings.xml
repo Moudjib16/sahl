@@ -66,6 +66,27 @@
     <string name="todo_remove_reminder">Remove reminder</string>
     <string name="todo_notifications_off">Notifications are off for Sahl, so this reminder won\'t appear. You can turn them on in system settings.</string>
     <string name="todo_cancel">Cancel</string>
+    <string name="todo_repeat">Repeat</string>
+    <string name="todo_repeat_none">Never</string>
+    <string name="todo_repeat_daily">Daily</string>
+    <string name="todo_repeat_weekly">Weekly</string>
+    <string name="todo_repeat_monthly">Monthly</string>
+    <string name="todo_repeat_yearly">Yearly</string>
+    <string name="todo_repeats">Repeats</string>
+    <string name="todo_subtasks">Subtasks</string>
+    <string name="todo_add_subtask">Add subtask</string>
+    <string name="todo_subtask_hint">Subtask</string>
+    <string name="todo_remove_subtask">Remove subtask</string>
+    <string name="todo_subtask_progress">%1$d/%2$d</string>
+    <string name="todo_subtask_progress_description">%1$d of %2$d subtasks done</string>
+    <string name="todo_reorder">Reorder %1$s</string>
+    <string name="todo_move_up">Move up</string>
+    <string name="todo_move_down">Move down</string>
+    <string name="todo_move_to_today">Move all to today</string>
+    <plurals name="todo_moved_to_today">
+        <item quantity="one">%d task moved to today</item>
+        <item quantity="other">%d tasks moved to today</item>
+    </plurals>
 
 
     <string name="todo_manage_lists">Manage lists</string>

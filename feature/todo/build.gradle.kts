@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":core:datastore"))
     implementation(project(":core:notifications"))
     implementation(libs.androidx.work.runtime)
+    implementation(libs.reorderable)
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)

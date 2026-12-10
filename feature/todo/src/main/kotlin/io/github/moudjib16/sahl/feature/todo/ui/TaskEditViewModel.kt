@@ -58,7 +58,7 @@ class TaskEditViewModel @Inject constructor(
             }
             // After process death the saved form wins over the stored task.
             if (form == null) {
-                update(original?.toForm(clock.zone) ?: TaskForm(listId = route.listId ?: repository.lists.first().first().id))
+                update(original?.let { it.toForm(clock.zone, repository.getSubtasks(it.id)) } ?: TaskForm(listId = route.listId ?: repository.lists.first().first().id))
             }
         }
     }
@@ -71,7 +71,7 @@ class TaskEditViewModel @Inject constructor(
     fun save() {
         val form = form?.takeIf { it.canSave } ?: return
         viewModelScope.launch {
-            repository.saveTask(form.toTask(original, clock.zone, clock.instant()))
+            repository.saveTask(form.toTask(original, clock.zone, clock.instant()), form.subtasksToSave())
             isFinished = true
         }
     }

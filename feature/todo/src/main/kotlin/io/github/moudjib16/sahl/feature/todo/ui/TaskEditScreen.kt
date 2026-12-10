@@ -7,15 +7,19 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -35,6 +39,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,7 +52,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -60,10 +67,12 @@ import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.feature.todo.R
 import io.github.moudjib16.sahl.feature.todo.data.Priority
+import io.github.moudjib16.sahl.feature.todo.data.Repeat
 import io.github.moudjib16.sahl.feature.todo.data.TaskList
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import sh.calvin.reorderable.ReorderableColumn
 
 @Composable
 internal fun TaskEditScreen(onBack: () -> Unit, viewModel: TaskEditViewModel = hiltViewModel()) {
@@ -124,6 +133,7 @@ internal fun TaskEditContent(
                 .verticalScroll(rememberScrollState()),
         ) {
             TaskTextFields(form, isNew, onFormChange)
+            SubtaskFields(form, onFormChange)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             TaskFields(form, lists, defaultReminderTime, onFormChange)
         }
@@ -134,13 +144,8 @@ internal fun TaskEditContent(
 private fun TaskTextFields(form: TaskForm, isNew: Boolean, onFormChange: (TaskForm) -> Unit) {
     val focusRequester = remember { FocusRequester() }
     if (isNew) LaunchedEffect(Unit) { focusRequester.requestFocus() }
-    val colors = TextFieldDefaults.colors(
-        focusedContainerColor = Color.Transparent,
-        unfocusedContainerColor = Color.Transparent,
-        focusedIndicatorColor = Color.Transparent,
-        unfocusedIndicatorColor = Color.Transparent,
-    )
     val sentences = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
+    val colors = transparentFieldColors()
     TextField(
         value = form.title,
         onValueChange = { onFormChange(form.copy(title = it)) },
@@ -163,6 +168,92 @@ private fun TaskTextFields(form: TaskForm, isNew: Boolean, onFormChange: (TaskFo
     )
 }
 
+@Composable
+private fun transparentFieldColors() = TextFieldDefaults.colors(
+    focusedContainerColor = Color.Transparent,
+    unfocusedContainerColor = Color.Transparent,
+    focusedIndicatorColor = Color.Transparent,
+    unfocusedIndicatorColor = Color.Transparent,
+)
+
+@Composable
+private fun SubtaskFields(form: TaskForm, onFormChange: (TaskForm) -> Unit) {
+    // The row added last takes the focus once it is composed.
+    var focusKey by remember { mutableStateOf<Long?>(null) }
+    val addSubtask = {
+        val added = form.withNewSubtask()
+        focusKey = added.subtasks.last().key
+        onFormChange(added)
+    }
+    val move = { from: Int, to: Int -> onFormChange(form.copy(subtasks = form.subtasks.moved(from, to))) }
+    FieldRow(SahlIcons.Checklist, stringResource(R.string.todo_subtasks)) {
+        ReorderableColumn(list = form.subtasks, onSettle = move) { index, draft, _ ->
+            key(draft.key) {
+                ReorderableItem {
+                    SubtaskRow(
+                        draft = draft,
+                        requestFocus = draft.key == focusKey,
+                        onFocused = { focusKey = null },
+                        onChange = { changed -> onFormChange(form.copy(subtasks = form.subtasks.map { if (it.key == draft.key) changed else it })) },
+                        onRemove = { onFormChange(form.copy(subtasks = form.subtasks - draft)) },
+                        onNext = addSubtask.takeIf { index == form.subtasks.lastIndex },
+                        handle = Modifier
+                            .draggableHandle()
+                            .reorderSemantics(draft.title.ifBlank { stringResource(R.string.todo_subtask_hint) }, index, form.subtasks.size, move),
+                    )
+                }
+            }
+        }
+        AssistChip(onClick = addSubtask, label = { Text(stringResource(R.string.todo_add_subtask)) }, leadingIcon = { Icon(SahlIcons.Add, null) })
+    }
+}
+
+@Composable
+private fun SubtaskRow(
+    draft: SubtaskDraft,
+    requestFocus: Boolean,
+    onFocused: () -> Unit,
+    onChange: (SubtaskDraft) -> Unit,
+    onRemove: () -> Unit,
+    onNext: (() -> Unit)?,
+    handle: Modifier,
+) {
+    val focusRequester = remember { FocusRequester() }
+    if (requestFocus) {
+        LaunchedEffect(Unit) {
+            focusRequester.requestFocus()
+            onFocused()
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Checkbox(checked = draft.isDone, onCheckedChange = { onChange(draft.copy(isDone = it)) })
+        TextField(
+            value = draft.title,
+            onValueChange = { onChange(draft.copy(title = it)) },
+            placeholder = { Text(stringResource(R.string.todo_subtask_hint)) },
+            singleLine = true,
+            textStyle = if (draft.isDone) {
+                MaterialTheme.typography.bodyLarge.copy(textDecoration = TextDecoration.LineThrough, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                MaterialTheme.typography.bodyLarge
+            },
+            // On the last row, Next starts another subtask, which makes typing a checklist quick.
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
+            keyboardActions = if (onNext != null) KeyboardActions(onNext = { onNext() }) else KeyboardActions.Default,
+            colors = transparentFieldColors(),
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focusRequester),
+        )
+        IconButton(onClick = onRemove) {
+            Icon(SahlIcons.Close, contentDescription = stringResource(R.string.todo_remove_subtask))
+        }
+        Box(handle.size(48.dp), contentAlignment = Alignment.Center) {
+            Icon(SahlIcons.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TaskFields(form: TaskForm, lists: List<TaskList>, defaultReminderTime: LocalTime, onFormChange: (TaskForm) -> Unit) {
@@ -181,9 +272,21 @@ private fun TaskFields(form: TaskForm, lists: List<TaskList>, defaultReminderTim
                 } else {
                     InputChip(selected = true, onClick = { picker = Picker.DUE_TIME }, label = { Text(timeText(form.dueTime)) })
                 }
-                IconButton(onClick = { onFormChange(form.copy(dueDate = null, dueTime = null)) }) {
+                IconButton(onClick = { onFormChange(form.withoutDueDate()) }) {
                     Icon(SahlIcons.Close, contentDescription = stringResource(R.string.todo_remove_due))
                 }
+            }
+        }
+    }
+
+    FieldRow(SahlIcons.Repeat, stringResource(R.string.todo_repeat)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Repeat.entries.forEach { repeat ->
+                FilterChip(
+                    selected = form.repeat == repeat,
+                    onClick = { onFormChange(form.withRepeat(repeat, LocalDate.now())) },
+                    label = { Text(stringResource(repeat.optionLabel)) },
+                )
             }
         }
     }
@@ -298,6 +401,15 @@ private fun FieldRow(icon: ImageVector, label: String, content: @Composable () -
     }
 }
 
+private val Repeat.optionLabel: Int
+    get() = when (this) {
+        Repeat.NONE -> R.string.todo_repeat_none
+        Repeat.DAILY -> R.string.todo_repeat_daily
+        Repeat.WEEKLY -> R.string.todo_repeat_weekly
+        Repeat.MONTHLY -> R.string.todo_repeat_monthly
+        Repeat.YEARLY -> R.string.todo_repeat_yearly
+    }
+
 private val Priority.optionLabel: Int
     get() = when (this) {
         Priority.NONE -> R.string.todo_priority_option_none
@@ -320,6 +432,8 @@ private fun TaskEditContentPreview() {
                 dueDate = LocalDate.now(),
                 priority = Priority.HIGH,
                 listId = 1,
+                repeat = Repeat.MONTHLY,
+                subtasks = listOf(SubtaskDraft(1, "Read the meter", isDone = true), SubtaskDraft(2, "Pay at the post office")),
             ),
             lists = lists,
             isNew = false,
