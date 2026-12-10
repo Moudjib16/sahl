@@ -9,7 +9,7 @@
 
 Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools in one place: tasks, a budget, counters, countdowns, notes, shopping lists, habits, debts and a study timer. Each tool is its own module, and you choose which ones appear on Home and in the navigation bar.
 
-Everything stays on the phone. There is no account and no server, and the app doesn't have the internet permission, which you can confirm in its permission list in Android settings.
+Everything stays on the phone. There is no account and no server. The only use of the internet is a once-a-day request to GitHub for the latest release number, so the app can tell you when a new version is out; it sends nothing about you or your data, and you can turn it off in Settings.
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="30%" alt="Home screen showing cards for today's tasks, budget, counters, countdowns and notes">

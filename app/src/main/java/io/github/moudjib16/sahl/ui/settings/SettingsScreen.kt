@@ -118,6 +118,7 @@ internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewM
         onExport = { exportLauncher.launch("sahl-backup-${LocalDate.now()}.json") },
         onRestore = { restoreLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
         onOpenLicenses = onOpenLicenses,
+        onUpdateCheckChange = viewModel::setUpdateCheckEnabled,
     )
 
     viewModel.pendingRestore?.let { restore ->
@@ -144,6 +145,7 @@ internal fun SettingsContent(
     onExport: () -> Unit,
     onRestore: () -> Unit,
     onOpenLicenses: () -> Unit,
+    onUpdateCheckChange: (Boolean) -> Unit,
 ) {
     var choosingCurrency by rememberSaveable { mutableStateOf(false) }
     var choosingWeekStart by rememberSaveable { mutableStateOf(false) }
@@ -275,6 +277,12 @@ internal fun SettingsContent(
                 modifier = Modifier.padding(horizontal = 4.dp),
                 headlineContent = { Text(stringResource(R.string.app_name)) },
                 supportingContent = { Text(stringResource(R.string.settings_version, appVersion())) },
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_update_check),
+                summary = stringResource(R.string.settings_update_check_summary),
+                checked = uiState.updateCheckEnabled,
+                onCheckedChange = onUpdateCheckChange,
             )
             ActionRow(R.string.settings_whats_new, R.string.settings_whats_new_summary, enabled = true, onClick = { readingWhatsNew = true })
             LinkRow(R.string.settings_made_by, AUTHOR_URL)
