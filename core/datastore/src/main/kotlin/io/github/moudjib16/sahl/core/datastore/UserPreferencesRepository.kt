@@ -112,6 +112,34 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[BACKUP_REMINDER_FROM] = moment.toEpochMilli() }
     }
 
+    /** The versionCode the app was last opened at; null on a fresh install and on versions before 1.2. */
+    val lastOpenedVersion: Flow<Int?> = preferences.map { it[LAST_OPENED_VERSION] }
+
+    suspend fun setLastOpenedVersion(versionCode: Int) {
+        dataStore.edit { it[LAST_OPENED_VERSION] = versionCode }
+    }
+
+    /** Ask GitHub once a day whether a newer release is out; on by default. */
+    val updateCheckEnabled: Flow<Boolean> = preferences.map { it[UPDATE_CHECK] ?: true }
+
+    suspend fun setUpdateCheckEnabled(enabled: Boolean) {
+        dataStore.edit { it[UPDATE_CHECK] = enabled }
+    }
+
+    /** When GitHub last answered the update check. */
+    val lastUpdateCheck: Flow<Instant?> = preferences.map { prefs -> prefs[LAST_UPDATE_CHECK]?.let(Instant::ofEpochMilli) }
+
+    suspend fun setLastUpdateCheck(moment: Instant) {
+        dataStore.edit { it[LAST_UPDATE_CHECK] = moment.toEpochMilli() }
+    }
+
+    /** The newest version the user chose not to hear about again. */
+    val dismissedUpdate: Flow<String?> = preferences.map { it[DISMISSED_UPDATE] }
+
+    suspend fun setDismissedUpdate(version: String) {
+        dataStore.edit { it[DISMISSED_UPDATE] = version }
+    }
+
     /** Ids of features the user hid; stored this way round so features added later start visible. */
     val hiddenFeatures: Flow<Set<String>> = preferences.map { it[HIDDEN_FEATURES].orEmpty() }
 
@@ -158,6 +186,10 @@ class UserPreferencesRepository @Inject constructor(
         val DEFAULT_REMINDER_MINUTES = intPreferencesKey("default_reminder_minutes")
         val BACKUP_REMINDER = booleanPreferencesKey("backup_reminder")
         val BACKUP_REMINDER_FROM = longPreferencesKey("backup_reminder_from")
+        val LAST_OPENED_VERSION = intPreferencesKey("last_opened_version")
+        val UPDATE_CHECK = booleanPreferencesKey("update_check")
+        val LAST_UPDATE_CHECK = longPreferencesKey("last_update_check")
+        val DISMISSED_UPDATE = stringPreferencesKey("dismissed_update")
         const val DEFAULT_CURRENCY = "DZD"
         const val MINUTES_PER_DAY = 24 * 60
         val DEFAULT_REMINDER_TIME: LocalTime = LocalTime.of(9, 0)

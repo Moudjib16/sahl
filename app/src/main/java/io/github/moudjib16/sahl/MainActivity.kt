@@ -37,6 +37,8 @@ import io.github.moudjib16.sahl.core.ui.ZelligeSplash
 import io.github.moudjib16.sahl.security.authenticate
 import io.github.moudjib16.sahl.ui.LockScreen
 import io.github.moudjib16.sahl.ui.SahlApp
+import io.github.moudjib16.sahl.ui.UpdateDialog
+import io.github.moudjib16.sahl.ui.WhatsNewDialog
 import kotlinx.coroutines.delay
 import javax.inject.Inject
 
@@ -102,6 +104,15 @@ class MainActivity : FragmentActivity() {
                                 pinnedFeatures = visibleFeatures.filter { it.id in pinnedFeatures },
                                 modifier = if (lockState == LockState.LOCKED) Modifier.clearAndSetSemantics {} else Modifier,
                             )
+                        }
+                    }
+                    // Waits for the splash and the lock, so the notes are not read through or behind them.
+                    if (lockState == LockState.UNLOCKED && !splashVisible) {
+                        val update = viewModel.availableUpdate
+                        if (viewModel.showWhatsNew) {
+                            WhatsNewDialog(viewModel.versionName, onDismiss = viewModel::dismissWhatsNew)
+                        } else if (update != null) {
+                            UpdateDialog(update, onDone = viewModel::dismissUpdate)
                         }
                     }
                     if (lockState == LockState.LOCKED) {

@@ -50,6 +50,20 @@
     <string name="settings_version">Version %1$s</string>
     <string name="settings_made_by">Made by Moudjib16</string>
     <string name="settings_source_code">Source code</string>
+    <string name="settings_whats_new">What\'s new</string>
+    <string name="settings_whats_new_summary">Changes in this version</string>
+    <string name="whats_new_title">What\'s new in %1$s</string>
+    <string name="whats_new_done">Got it</string>
+    <string name="whats_new_notes">• Budget: transfers between accounts, income and expenses that repeat weekly, monthly or yearly, and export to CSV.\n• Tasks: repeating tasks, subtasks, drag to reorder, and Move all to today on the Overdue tab.\n• Account starting balances can be negative, and amounts show in DZD, USD or EUR.\n• Settings: first day of the week, default reminder time, and a monthly backup reminder. Backups now include your settings.\n• Sahl checks GitHub once a day for a newer version. You can turn this off in Settings.</string>
+    <string name="settings_update_check">Check for updates</string>
+    <string name="settings_update_check_summary">Once a day, ask GitHub whether a newer version is out. Nothing about you or your data is sent.</string>
+    <string name="update_title">Sahl %1$s is available</string>
+    <string name="update_message">Download it from the release page on GitHub. It installs over this version and keeps your data.</string>
+    <string name="update_open">Open release page</string>
+    <string name="update_later">Later</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_licenses_summary">The libraries and fonts Sahl is built with</string>
+    <string name="settings_back">Back</string>
 
     <string name="settings_privacy">Privacy</string>
     <string name="settings_app_lock">App lock</string>

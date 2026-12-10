@@ -9,7 +9,7 @@
 
 Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools in one place: tasks, a budget, counters, countdowns, notes, shopping lists, habits, debts and a study timer. Each tool is its own module, and you choose which ones appear on Home and in the navigation bar.
 
-Everything stays on the phone. There is no account and no server, and the app doesn't have the internet permission, which you can confirm in its permission list in Android settings.
+Everything stays on the phone. There is no account and no server. The only use of the internet is a once-a-day request to GitHub for the latest release number, so the app can tell you when a new version is out; it sends nothing about you or your data, and you can turn it off in Settings.
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="30%" alt="Home screen showing cards for today's tasks, budget, counters, countdowns and notes">
@@ -30,9 +30,9 @@ Everything stays on the phone. There is no account and no server, and the app do
 
 ## What it does
 
-**Tasks.** Lists with their own colours, due dates, priorities and reminders. Views for today, upcoming, overdue and completed tasks, plus search. Swipe a task to complete or delete it, with undo. Completing a task turns its checkbox into a filled eight-point star.
+**Tasks.** Lists with their own colours, due dates, priorities and reminders. Views for today, upcoming, overdue and completed tasks, plus search. Tasks can repeat daily, weekly, monthly or yearly and hold a checklist of subtasks; drag to reorder subtasks and lists, and move everything overdue to today in one tap. Swipe a task to complete or delete it, with undo. Completing a task turns its checkbox into a filled eight-point star.
 
-**Budget.** Cash, CCP (Algérie Poste) and bank accounts with their balances. Income and expenses grouped by day and filtered by account or category. A monthly limit per category that turns saffron past 80% and red once it's exceeded; a new month starts with the previous month's limits. Charts for spending by category, income against expenses over six months, and the balance through the month.
+**Budget.** Cash, CCP (Algérie Poste) and bank accounts with their balances, which can start below zero for an overdraft or a credit card. Income and expenses grouped by day and filtered by account or category, and transfers that move money between accounts without counting as spending. Rent, a salary or a subscription can repeat weekly, monthly or yearly and is added on its date. Everything exports as a CSV file for a spreadsheet. A monthly limit per category that turns saffron past 80% and red once it's exceeded; a new month starts with the previous month's limits. Charts for spending by category, income against expenses over six months, and the balance through the month.
 
 **Counters.** Tally counters for laps, dhikr or stock. The whole screen is one large button that adds a step, with a smaller one to take a step back, and every tap gives a light vibration. An optional target is traced around the eight-point star, which fills when you reach it. Counts never go below zero.
 
@@ -50,15 +50,15 @@ Everything stays on the phone. There is no account and no server, and the app do
 
 **Home and navigation.** One card per tool: what's due today, with stars that fill as tasks get done, how much of the month's budget is left, the counter you used last with a quick +1, the next countdown, your latest notes, what's left to buy, today's habits, what you owe and are owed, and the running timer. The navigation bar holds Home, Settings and up to three tools you pin; the others open from their card on Home.
 
-**Settings.** Light, dark and AMOLED themes, with your wallpaper colours as an option, and a currency (DZD by default). Hide the tools you don't use and pin up to three to the navigation bar. App lock asks for your fingerprint, face or screen lock when Sahl opens and after a minute away.
+**Settings.** Light, dark and AMOLED themes, with your wallpaper colours as an option, and a currency: DZD by default, USD or EUR. The first day of the week, the time new task reminders start at, and a monthly reminder to back up. Hide the tools you don't use and pin up to three to the navigation bar. App lock asks for your fingerprint, face or screen lock when Sahl opens and after a minute away. The About section shows what changed in each version and the open-source licenses.
 
-Backup writes all data to a JSON file you choose, and restore brings it back. The file is plain, unencrypted JSON holding your balances, transactions and notes, so keep it somewhere private.
+Backup writes all data and settings to a JSON file you choose, and restore brings them back. The file is plain, unencrypted JSON holding your balances, transactions and notes, so keep it somewhere private.
 
 ## Install
 
 Download the APK from the [latest release](https://github.com/Moudjib16/sahl/releases/latest) and open it on the phone. Android will ask once to allow installs from the app you opened it with. Sahl needs Android 8.0 or newer.
 
-Updates install over the previous version and keep your data. Export a backup from Settings now and then anyway; it's the only copy outside the phone.
+Updates install over the previous version and keep your data. Sahl tells you when a new version is out; turn that off in Settings if you prefer. Export a backup from Settings now and then anyway; it's the only copy outside the phone.
 
 To get updates without checking the releases page, add the repository URL to [Obtainium](https://github.com/ImranR98/Obtainium).
 
@@ -109,7 +109,7 @@ Money is stored as whole numbers of centimes, never as floating point, and forma
 
 ## Fonts and icons
 
-The app bundles [Alexandria](https://github.com/Gue3bara/Alexandria) and [IBM Plex Sans Arabic](https://github.com/IBM/plex), both under the SIL Open Font License 1.1; the license texts are in `core/ui/licenses/`. Most icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0); the few it doesn't have, such as the tally marks, hourglass and basket, are drawn for Sahl in the same sharp style.
+The app bundles [Alexandria](https://github.com/Gue3bara/Alexandria) and [IBM Plex Sans Arabic](https://github.com/IBM/plex), both under the SIL Open Font License 1.1; the license texts are in `app/src/main/assets/licenses/` and on the Open-source licenses screen in Settings. Most icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0); the few it doesn't have, such as the tally marks, hourglass and basket, are drawn for Sahl in the same sharp style.
 
 ## License
 

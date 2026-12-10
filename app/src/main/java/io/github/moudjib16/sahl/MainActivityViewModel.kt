@@ -1,19 +1,28 @@
 package io.github.moudjib16.sahl
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
+import io.github.moudjib16.sahl.release.AvailableUpdate
+import io.github.moudjib16.sahl.release.availableUpdate
+import io.github.moudjib16.sahl.release.fetchLatestReleaseTag
+import io.github.moudjib16.sahl.release.isUpdateCheckDue
+import io.github.moudjib16.sahl.release.shouldShowWhatsNew
 import io.github.moudjib16.sahl.security.needsRelock
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Clock
 import java.time.DayOfWeek
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -23,8 +32,22 @@ enum class LockState { UNKNOWN, LOCKED, UNLOCKED }
 
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
-    preferences: UserPreferencesRepository,
+    private val preferences: UserPreferencesRepository,
+    private val clock: Clock,
+    @ApplicationContext context: Context,
 ) : ViewModel() {
+    private val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+
+    val versionName: String = packageInfo.versionName.orEmpty()
+
+    /** True on the first launch after an update, until the notes are dismissed. */
+    var showWhatsNew by mutableStateOf(false)
+        private set
+
+    /** A newer release found by today's check, until the user answers. */
+    var availableUpdate by mutableStateOf<AvailableUpdate?>(null)
+        private set
+
     val themeMode: StateFlow<ThemeMode> = preferences.themeMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.SYSTEM)
 
@@ -55,6 +78,19 @@ class MainActivityViewModel @Inject constructor(
         viewModelScope.launch {
             lockState = if (preferences.appLockEnabled.first()) LockState.LOCKED else LockState.UNLOCKED
         }
+        viewModelScope.launch {
+            val current = PackageInfoCompat.getLongVersionCode(packageInfo).toInt()
+            val freshInstall = packageInfo.firstInstallTime == packageInfo.lastUpdateTime
+            showWhatsNew = shouldShowWhatsNew(preferences.lastOpenedVersion.first(), current, freshInstall)
+            preferences.setLastOpenedVersion(current)
+        }
+        viewModelScope.launch {
+            if (!preferences.updateCheckEnabled.first() || !isUpdateCheckDue(preferences.lastUpdateCheck.first(), clock.instant())) return@launch
+            // Only an answer counts as the day's check, so a launch without a network tries again next time.
+            val tag = fetchLatestReleaseTag() ?: return@launch
+            preferences.setLastUpdateCheck(clock.instant())
+            availableUpdate = availableUpdate(versionName, tag, preferences.dismissedUpdate.first())
+        }
     }
 
     fun onBackground(now: Long) {
@@ -64,6 +100,16 @@ class MainActivityViewModel @Inject constructor(
     fun onForeground(now: Long) {
         if (needsRelock(appLockEnabled.value, backgroundedAt, now)) lockState = LockState.LOCKED
         backgroundedAt = null
+    }
+
+    fun dismissWhatsNew() {
+        showWhatsNew = false
+    }
+
+    fun dismissUpdate() {
+        val update = availableUpdate ?: return
+        availableUpdate = null
+        viewModelScope.launch { preferences.setDismissedUpdate(update.version) }
     }
 
     fun unlock() {

@@ -61,6 +61,7 @@ import io.github.moudjib16.sahl.core.ui.TimeDialog
 import io.github.moudjib16.sahl.core.ui.timeText
 import io.github.moudjib16.sahl.security.authenticate
 import io.github.moudjib16.sahl.security.canUseAppLock
+import io.github.moudjib16.sahl.ui.WhatsNewDialog
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -72,7 +73,7 @@ import java.time.temporal.WeekFields
 import java.util.Currency
 
 @Composable
-internal fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -116,6 +117,8 @@ internal fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         },
         onExport = { exportLauncher.launch("sahl-backup-${LocalDate.now()}.json") },
         onRestore = { restoreLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
+        onOpenLicenses = onOpenLicenses,
+        onUpdateCheckChange = viewModel::setUpdateCheckEnabled,
     )
 
     viewModel.pendingRestore?.let { restore ->
@@ -141,10 +144,13 @@ internal fun SettingsContent(
     onAppLockChange: (Boolean) -> Unit,
     onExport: () -> Unit,
     onRestore: () -> Unit,
+    onOpenLicenses: () -> Unit,
+    onUpdateCheckChange: (Boolean) -> Unit,
 ) {
     var choosingCurrency by rememberSaveable { mutableStateOf(false) }
     var choosingWeekStart by rememberSaveable { mutableStateOf(false) }
     var choosingReminderTime by rememberSaveable { mutableStateOf(false) }
+    var readingWhatsNew by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -272,8 +278,16 @@ internal fun SettingsContent(
                 headlineContent = { Text(stringResource(R.string.app_name)) },
                 supportingContent = { Text(stringResource(R.string.settings_version, appVersion())) },
             )
+            SwitchRow(
+                title = stringResource(R.string.settings_update_check),
+                summary = stringResource(R.string.settings_update_check_summary),
+                checked = uiState.updateCheckEnabled,
+                onCheckedChange = onUpdateCheckChange,
+            )
+            ActionRow(R.string.settings_whats_new, R.string.settings_whats_new_summary, enabled = true, onClick = { readingWhatsNew = true })
             LinkRow(R.string.settings_made_by, AUTHOR_URL)
             LinkRow(R.string.settings_source_code, SOURCE_URL)
+            ActionRow(R.string.settings_licenses, R.string.settings_licenses_summary, enabled = true, onClick = onOpenLicenses)
         }
     }
     if (choosingWeekStart) {
@@ -289,6 +303,9 @@ internal fun SettingsContent(
             onDismiss = { choosingReminderTime = false },
             onConfirm = { onDefaultReminderTimeChange(it); choosingReminderTime = false },
         )
+    }
+    if (readingWhatsNew) {
+        WhatsNewDialog(appVersion(), onDismiss = { readingWhatsNew = false })
     }
     if (choosingCurrency) {
         CurrencyDialog(

@@ -38,6 +38,7 @@ data class SettingsUiState(
     val firstDayOfWeek: DayOfWeek? = null,
     val defaultReminderTime: LocalTime = LocalTime.of(9, 0),
     val backupReminderEnabled: Boolean = false,
+    val updateCheckEnabled: Boolean = true,
 )
 
 // combine() takes at most five flows with their types kept, so the rest arrive together.
@@ -46,6 +47,7 @@ private data class OtherSettings(
     val firstDayOfWeek: DayOfWeek?,
     val defaultReminderTime: LocalTime,
     val backupReminderEnabled: Boolean,
+    val updateCheckEnabled: Boolean,
 )
 
 enum class BackupMessage { EXPORTED, EXPORT_FAILED, RESTORED, RESTORE_FAILED, NOT_A_BACKUP, NEWER_VERSION }
@@ -62,7 +64,7 @@ class SettingsViewModel @Inject constructor(
         preferences.dynamicColor,
         preferences.currencyCode,
         combine(preferences.hiddenFeatures, preferences.pinnedFeatures, ::Pair),
-        combine(preferences.appLockEnabled, preferences.firstDayOfWeek, preferences.defaultReminderTime, preferences.backupReminderEnabled, ::OtherSettings),
+        combine(preferences.appLockEnabled, preferences.firstDayOfWeek, preferences.defaultReminderTime, preferences.backupReminderEnabled, preferences.updateCheckEnabled, ::OtherSettings),
     ) { themeMode, dynamicColor, currencyCode, (hidden, pinned), other ->
         SettingsUiState(
             themeMode = themeMode,
@@ -74,6 +76,7 @@ class SettingsViewModel @Inject constructor(
             firstDayOfWeek = other.firstDayOfWeek,
             defaultReminderTime = other.defaultReminderTime,
             backupReminderEnabled = other.backupReminderEnabled,
+            updateCheckEnabled = other.updateCheckEnabled,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -97,6 +100,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setBackupReminderEnabled(enabled: Boolean) {
         viewModelScope.launch { preferences.setBackupReminderEnabled(enabled, clock.instant()) }
+    }
+
+    fun setUpdateCheckEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferences.setUpdateCheckEnabled(enabled) }
     }
 
     fun setAppLockEnabled(enabled: Boolean) {
