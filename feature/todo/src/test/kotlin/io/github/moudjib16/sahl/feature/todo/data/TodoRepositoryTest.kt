@@ -37,7 +37,7 @@ class TodoRepositoryTest {
             .addCallback(SeedDefaultList("Personal"))
             .allowMainThreadQueries()
             .build()
-        repository = TodoRepository(database.taskDao(), database.taskListDao(), clock, reminders)
+        repository = TodoRepository(database, clock, reminders)
     }
 
     @After
@@ -74,7 +74,7 @@ class TodoRepositoryTest {
             override fun withZone(zone: ZoneId) = throw UnsupportedOperationException()
             override fun instant(): Instant = start.plusMillis(testScheduler.currentTime)
         }
-        val repository = TodoRepository(db.taskDao(), db.taskListDao(), moving, reminders)
+        val repository = TodoRepository(db, moving, reminders)
         // 08:00 on the 8th in Algiers.
         repository.saveTask(Task(listId = repository.lists.first().first().id, title = "Call the bank", dueAt = Instant.parse("2026-12-08T07:00:00Z"), createdAt = start))
 
@@ -90,7 +90,7 @@ class TodoRepositoryTest {
     @Test
     fun todayIsTwentyThreeHoursLongWhenTheClocksGoForward() = runTest {
         // Paris moves from UTC+1 to UTC+2 on 29 March 2026; a fixed 24-hour day would end an hour late.
-        val paris = TodoRepository(database.taskDao(), database.taskListDao(), Clock.fixed(Instant.parse("2026-03-29T10:00:00Z"), ZoneId.of("Europe/Paris")), reminders)
+        val paris = TodoRepository(database, Clock.fixed(Instant.parse("2026-03-29T10:00:00Z"), ZoneId.of("Europe/Paris")), reminders)
         add("just after midnight", "2026-03-28T23:30:00Z") // 00:30 on the 29th, UTC+1
         add("late evening", "2026-03-29T21:45:00Z") // 23:45 on the 29th, UTC+2
         add("next day", "2026-03-29T22:15:00Z") // 00:15 on the 30th, UTC+2
@@ -116,10 +116,13 @@ class TodoRepositoryTest {
     fun deletedTaskCanBeRestored() = runTest {
         val task = repository.getTask(add("call mom", "2026-12-07T18:00:00Z"))!!
 
-        repository.deleteTask(task)
-        repository.restoreTask(task)
+        repository.saveTask(task, listOf(Subtask(taskId = 0, title = "ask about the trip", isDone = true, position = 0)))
+        val subtasks = repository.getSubtasks(task.id)
+
+        repository.restoreTask(task, repository.deleteTask(task))
 
         assertEquals(task, repository.getTask(task.id))
+        assertEquals(subtasks, repository.getSubtasks(task.id))
     }
 
     @Test
@@ -147,10 +150,10 @@ class TodoRepositoryTest {
             repository.saveTask(Task(listId = firstListId(), title = "bills", reminderAt = at, createdAt = clock.instant())),
         )!!
 
-        repository.deleteTask(task)
+        val subtasks = repository.deleteTask(task)
         assertNull(reminders.scheduled[task.id])
 
-        repository.restoreTask(task)
+        repository.restoreTask(task, subtasks)
         assertEquals(at, reminders.scheduled[task.id])
     }
 
@@ -164,6 +167,80 @@ class TodoRepositoryTest {
 
         assertEquals(TodaySummary(dueToday = 2, doneToday = 1, overdue = 1), repository.observeToday().first())
     }
+
+    @Test
+    fun savingReplacesSubtasksInTheGivenOrder() = runTest {
+        val id = add("trip", "2026-12-09T08:00:00Z")
+        repository.saveTask(repository.getTask(id)!!, listOf(sub("tickets"), sub("hotel")))
+        repository.saveTask(repository.getTask(id)!!, listOf(sub("hotel"), sub("visa", isDone = true)))
+
+        assertEquals(listOf("hotel" to false, "visa" to true), repository.getSubtasks(id).map { it.title to it.isDone })
+        assertEquals(SubtaskProgress(id, done = 1, total = 2), repository.subtaskProgress.first()[id])
+
+        repository.saveTask(repository.getTask(id)!!.copy(title = "holiday"))
+        assertEquals(2, repository.getSubtasks(id).size)
+    }
+
+    @Test
+    fun completingALateRepeatingTaskCreatesItsNextOccurrenceAfterToday() = runTest {
+        // Due 08:00 on 5 December in Algiers, reminded half an hour before.
+        val id = repository.saveTask(
+            Task(
+                listId = firstListId(),
+                title = "water the plants",
+                dueAt = Instant.parse("2026-12-05T07:00:00Z"),
+                reminderAt = Instant.parse("2026-12-05T06:30:00Z"),
+                repeat = Repeat.DAILY,
+                createdAt = clock.instant(),
+            ),
+            listOf(sub("balcony", isDone = true), sub("kitchen")),
+        )
+        val task = repository.getTask(id)!!
+
+        val nextId = repository.setDone(task, true)!!
+
+        val next = repository.getTask(nextId)!!
+        assertEquals(Instant.parse("2026-12-08T07:00:00Z"), next.dueAt)
+        assertEquals(Instant.parse("2026-12-08T06:30:00Z"), next.reminderAt)
+        assertEquals(Repeat.DAILY to false, next.repeat to next.isDone)
+        assertEquals(listOf("balcony" to false, "kitchen" to false), repository.getSubtasks(nextId).map { it.title to it.isDone })
+        assertEquals(listOf(true, false), repository.getSubtasks(id).map { it.isDone })
+        assertEquals(next.reminderAt, reminders.scheduled[nextId])
+
+        repository.undoDone(task, nextId)
+
+        assertNull(repository.getTask(nextId))
+        assertNull(reminders.scheduled[nextId])
+        assertEquals(task, repository.getTask(id))
+    }
+
+    @Test
+    fun completingATaskThatDoesNotRepeatCreatesNothing() = runTest {
+        val task = repository.getTask(add("once", "2026-12-07T09:00:00Z"))!!
+
+        assertNull(repository.setDone(task, true))
+        assertEquals(listOf("once"), titles(TaskFilter.ALL))
+    }
+
+    @Test
+    fun movingToTodayKeepsTimesStillAheadAndOtherwiseUsesTheEndOfTheDay() = runTest {
+        // It is 23:30 on 7 December in Algiers.
+        val late = repository.getTask(add("late", "2026-12-05T22:45:00Z"))!! // 23:45 on the 5th
+        val morning = repository.getTask(add("morning", "2026-12-06T09:00:00Z"))!! // 10:00 on the 6th
+        val dateOnly = repository.getTask(add("date only", "2026-12-06T22:59:00Z"))!! // end of the 6th
+
+        repository.moveToToday(listOf(late, morning, dateOnly))
+
+        assertEquals(Instant.parse("2026-12-07T22:45:00Z"), repository.getTask(late.id)!!.dueAt)
+        assertEquals(Instant.parse("2026-12-07T22:59:00Z"), repository.getTask(morning.id)!!.dueAt)
+        assertEquals(Instant.parse("2026-12-07T22:59:00Z"), repository.getTask(dateOnly.id)!!.dueAt)
+        assertEquals(emptyList<String>(), titles(TaskFilter.OVERDUE))
+
+        repository.restoreDueDates(listOf(late, morning, dateOnly))
+        assertEquals(listOf(late, morning, dateOnly), listOf(late, morning, dateOnly).map { repository.getTask(it.id) })
+    }
+
+    private fun sub(title: String, isDone: Boolean = false) = Subtask(taskId = 0, title = title, isDone = isDone, position = 0)
 
     private suspend fun firstListId() = repository.lists.first().first().id
 }

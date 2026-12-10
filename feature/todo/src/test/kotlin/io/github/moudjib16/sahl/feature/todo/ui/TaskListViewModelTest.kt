@@ -46,7 +46,7 @@ class TaskListViewModelTest {
             .addCallback(SeedDefaultList("Personal"))
             .allowMainThreadQueries()
             .build()
-        repository = TodoRepository(database.taskDao(), database.taskListDao(), clock, FakeReminderScheduler())
+        repository = TodoRepository(database, clock, FakeReminderScheduler())
     }
 
     @After

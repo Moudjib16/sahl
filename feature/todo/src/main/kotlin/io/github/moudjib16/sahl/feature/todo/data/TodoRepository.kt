@@ -1,24 +1,34 @@
 package io.github.moudjib16.sahl.feature.todo.data
 
-import io.github.moudjib16.sahl.feature.todo.reminders.ReminderScheduler
+import androidx.room.withTransaction
 import io.github.moudjib16.sahl.core.common.currentDate
+import io.github.moudjib16.sahl.feature.todo.reminders.ReminderScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class TodoRepository @Inject constructor(
-    private val taskDao: TaskDao,
-    private val listDao: TaskListDao,
+    private val database: TodoDatabase,
     private val clock: Clock,
     private val reminders: ReminderScheduler,
 ) {
+    private val taskDao = database.taskDao()
+    private val listDao = database.taskListDao()
+    private val subtaskDao = database.subtaskDao()
+
     val lists: Flow<List<TaskList>> = listDao.observeAll()
+
+    /** Subtask progress keyed by task id; tasks without subtasks are absent. */
+    val subtaskProgress: Flow<Map<Long, SubtaskProgress>> =
+        subtaskDao.observeProgress().map { progress -> progress.associateBy { it.taskId } }
 
     /**
      * Day boundaries follow the device time zone and move on at each midnight while the flow is
@@ -57,29 +67,106 @@ class TodoRepository @Inject constructor(
 
     suspend fun getTask(id: Long): Task? = taskDao.getById(id)
 
-    /** Inserts a new task (id 0) or updates an existing one, and returns its id. */
-    suspend fun saveTask(task: Task): Long {
-        val id = if (task.id == 0L) taskDao.insert(task) else task.id.also { taskDao.update(task) }
+    suspend fun getSubtasks(taskId: Long): List<Subtask> = subtaskDao.forTask(taskId)
+
+    /**
+     * Inserts a new task (id 0) or updates an existing one, and returns its id.
+     * [subtasks] replace the task's subtasks in their given order; null leaves them as they are.
+     */
+    suspend fun saveTask(task: Task, subtasks: List<Subtask>? = null): Long {
+        val id = database.withTransaction {
+            val id = if (task.id == 0L) taskDao.insert(task) else task.id.also { taskDao.update(task) }
+            if (subtasks != null) replaceSubtasks(id, subtasks)
+            id
+        }
         syncReminder(task.copy(id = id))
         return id
     }
 
-    suspend fun setDone(task: Task, isDone: Boolean) {
+    private suspend fun replaceSubtasks(taskId: Long, subtasks: List<Subtask>) {
+        subtaskDao.deleteForTask(taskId)
+        subtaskDao.insertAll(subtasks.mapIndexed { position, subtask -> subtask.copy(id = 0, taskId = taskId, position = position) })
+    }
+
+    /**
+     * Completing a repeating task also creates its next occurrence, with the subtasks unticked;
+     * its id is returned so [undoDone] can remove it again.
+     */
+    suspend fun setDone(task: Task, isDone: Boolean): Long? {
         val updated = task.copy(isDone = isDone, completedAt = if (isDone) clock.instant() else null)
-        taskDao.update(updated)
+        val next = if (isDone && !task.isDone) task.nextOccurrence() else null
+        val nextId = database.withTransaction {
+            taskDao.update(updated)
+            next?.let {
+                taskDao.insert(it).also { id -> replaceSubtasks(id, subtaskDao.forTask(task.id).map { subtask -> subtask.copy(isDone = false) }) }
+            }
+        }
         syncReminder(updated)
+        if (next != null && nextId != null) syncReminder(next.copy(id = nextId))
+        return nextId
     }
 
-    suspend fun deleteTask(task: Task) {
-        taskDao.delete(task)
-        reminders.cancel(task.id)
-    }
-
-    /** Puts a deleted task back with its original id, for undo. */
-    suspend fun restoreTask(task: Task) {
-        taskDao.insert(task)
+    /** Puts [task] back as it was before [setDone], removing the occurrence that created, if any. */
+    suspend fun undoDone(task: Task, nextId: Long?) {
+        database.withTransaction {
+            if (nextId != null) taskDao.deleteById(nextId)
+            taskDao.update(task)
+        }
+        nextId?.let(reminders::cancel)
         syncReminder(task)
     }
+
+    private fun Task.nextOccurrence(): Task? {
+        if (repeat == Repeat.NONE) return null
+        val due = dueAt?.atZone(clock.zone)?.toLocalDateTime() ?: return null
+        val steps = repeat.stepsPast(due, LocalDate.now(clock))
+        // The reminder moves by the same number of steps, so it keeps its place relative to the due date.
+        fun shift(moment: Instant) = repeat.advance(moment.atZone(clock.zone).toLocalDateTime(), steps).atZone(clock.zone).toInstant()
+        return copy(
+            id = 0,
+            dueAt = shift(dueAt),
+            reminderAt = reminderAt?.let(::shift),
+            isDone = false,
+            completedAt = null,
+            createdAt = clock.instant(),
+        )
+    }
+
+    /** Returns the task's subtasks, which are deleted with it, so undo can put them back. */
+    suspend fun deleteTask(task: Task): List<Subtask> {
+        val subtasks = subtaskDao.forTask(task.id)
+        taskDao.delete(task)
+        reminders.cancel(task.id)
+        return subtasks
+    }
+
+    /** Puts a deleted task back with its original id and its subtasks, for undo. */
+    suspend fun restoreTask(task: Task, subtasks: List<Subtask> = emptyList()) {
+        database.withTransaction {
+            taskDao.insert(task)
+            subtaskDao.insertAll(subtasks)
+        }
+        syncReminder(task)
+    }
+
+    /**
+     * Moves [tasks] to today at their own time of day, or to the end of today once that time has
+     * passed, so they do not turn overdue again at once. Reminders are left alone.
+     */
+    suspend fun moveToToday(tasks: List<Task>) {
+        val now = clock.instant()
+        val today = LocalDate.now(clock)
+        taskDao.updateAll(
+            tasks.map { task ->
+                val time = task.dueAt?.atZone(clock.zone)?.toLocalTime() ?: DateOnlyTime
+                val sameTime = today.atTime(time).atZone(clock.zone).toInstant()
+                task.copy(dueAt = if (sameTime.isAfter(now)) sameTime else today.atTime(DateOnlyTime).atZone(clock.zone).toInstant())
+            },
+        )
+    }
+
+    /** Writes [tasks] back as they were, for undo after [moveToToday]. */
+    suspend fun restoreDueDates(tasks: List<Task>) = taskDao.updateAll(tasks)
 
     private fun syncReminder(task: Task) {
         val at = task.reminderAt
