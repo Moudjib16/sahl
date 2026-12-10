@@ -13,6 +13,7 @@ android {
 dependencies {
     implementation(project(":core:datastore"))
     implementation(libs.vico.compose.m3)
+    implementation(libs.androidx.work.runtime)
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)

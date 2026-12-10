@@ -20,6 +20,7 @@ import java.time.ZoneId
 class BudgetRepositoryTest {
     private lateinit var database: BudgetDatabase
     private lateinit var repository: BudgetRepository
+    private val scheduler = FakeRecurringScheduler()
     private val clock = Clock.fixed(Instant.parse("2026-12-07T10:00:00Z"), ZoneId.of("Africa/Algiers"))
     private val december = YearMonth.of(2026, 12)
 
@@ -29,7 +30,7 @@ class BudgetRepositoryTest {
             .addCallback(SeedBudgetDefaults("Cash") { it.icon })
             .allowMainThreadQueries()
             .build()
-        repository = BudgetRepository(database.accountDao(), database.categoryDao(), database.transactionDao(), database.budgetDao(), clock)
+        repository = BudgetRepository(database, clock, scheduler)
     }
 
     @After
@@ -107,5 +108,59 @@ class BudgetRepositoryTest {
         val names = repository.observeBudgetLines(december).first().map { it.category.name }
         assertEquals(false, "home" in names)
         assertEquals(true, "bills" in names)
+    }
+
+    private suspend fun cashId() = repository.accounts.first().first().account.id
+
+    private suspend fun startMonthlyRent(start: LocalDate) = repository.saveTransaction(
+        Transaction(accountId = cashId(), categoryId = categoryId("home"), amountMinor = 30_000, type = TransactionType.EXPENSE, date = start, createdAt = clock.instant()),
+        Repeat.MONTHLY,
+    )
+
+    private suspend fun rentDates() =
+        repository.observeTransactionsBetween(YearMonth.of(2026, 1), december).first().map { it.date }.sorted()
+
+    @Test
+    fun aRepeatingTransactionCatchesUpFromItsStartDate() = runTest {
+        startMonthlyRent(LocalDate.of(2026, 8, 31))
+
+        val expected = listOf(LocalDate.of(2026, 8, 31), LocalDate.of(2026, 9, 30), LocalDate.of(2026, 10, 31), LocalDate.of(2026, 11, 30))
+        assertEquals(expected, rentDates())
+        assertEquals(LocalDate.of(2026, 12, 31), repository.recurring.first().single().nextDate)
+        assertEquals(true, scheduler.scheduled)
+    }
+
+    @Test
+    fun addingDueRecurringTwiceAddsEachDateOnce() = runTest {
+        startMonthlyRent(LocalDate.of(2026, 11, 7))
+        repository.addDueRecurring()
+        repository.addDueRecurring()
+
+        assertEquals(listOf(LocalDate.of(2026, 11, 7), LocalDate.of(2026, 12, 7)), rentDates())
+    }
+
+    @Test
+    fun stoppingARuleKeepsWhatItAdded() = runTest {
+        startMonthlyRent(LocalDate.of(2026, 11, 7))
+        repository.stopRecurring(repository.recurring.first().single())
+
+        assertEquals(emptyList<Recurring>(), repository.recurring.first())
+        assertEquals(2, rentDates().size)
+    }
+
+    @Test
+    fun transfersMoveBalancesButNotSpending() = runTest {
+        val bank = repository.saveAccount(Account(name = "Bank", type = AccountType.BANK, initialBalanceMinor = 50_000))
+        val transfer = Transfer(fromAccountId = bank, toAccountId = cashId(), amountMinor = 20_000, date = LocalDate.of(2026, 12, 3), createdAt = clock.instant())
+        val id = repository.saveTransfer(transfer)
+
+        assertEquals(listOf(20_000L, 30_000L), repository.accounts.first().map { it.balanceMinor })
+        assertEquals(0L, repository.observeBudgetLines(december).first().sumOf { it.spentMinor })
+        assertEquals(listOf(transfer.copy(id = id)), repository.observeTransfers(december, bank).first())
+
+        repository.deleteTransfer(transfer.copy(id = id))
+        assertEquals(emptyList<Transfer>(), repository.observeTransfers(december).first())
+        repository.restoreTransfer(transfer.copy(id = id))
+        assertEquals(id, repository.getTransfer(id)?.id)
     }
 }

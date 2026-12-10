@@ -10,6 +10,7 @@ import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
 import io.github.moudjib16.sahl.feature.budget.data.BudgetDatabase
 import io.github.moudjib16.sahl.feature.budget.data.BudgetLine
 import io.github.moudjib16.sahl.feature.budget.data.BudgetRepository
+import io.github.moudjib16.sahl.feature.budget.data.FakeRecurringScheduler
 import io.github.moudjib16.sahl.feature.budget.data.SeedBudgetDefaults
 import io.github.moudjib16.sahl.feature.budget.data.Transaction
 import io.github.moudjib16.sahl.feature.budget.data.TransactionType
@@ -54,7 +55,7 @@ class BudgetViewModelTest {
             .addCallback(SeedBudgetDefaults("Cash") { "${it.type} ${it.icon}" })
             .allowMainThreadQueries()
             .build()
-        repository = BudgetRepository(database.accountDao(), database.categoryDao(), database.transactionDao(), database.budgetDao(), clock)
+        repository = BudgetRepository(database, clock, FakeRecurringScheduler())
     }
 
     @After

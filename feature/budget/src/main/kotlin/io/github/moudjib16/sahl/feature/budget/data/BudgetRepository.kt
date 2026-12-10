@@ -1,5 +1,7 @@
 package io.github.moudjib16.sahl.feature.budget.data
 
+import androidx.room.withTransaction
+import io.github.moudjib16.sahl.feature.budget.recurring.RecurringScheduler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onStart
@@ -14,14 +16,20 @@ data class BudgetLine(val category: Category, val limitMinor: Long?, val spentMi
 
 @Singleton
 class BudgetRepository @Inject constructor(
-    private val accountDao: AccountDao,
-    private val categoryDao: CategoryDao,
-    private val transactionDao: TransactionDao,
-    private val budgetDao: BudgetDao,
+    private val database: BudgetDatabase,
     private val clock: Clock,
+    private val scheduler: RecurringScheduler,
 ) {
+    private val accountDao = database.accountDao()
+    private val categoryDao = database.categoryDao()
+    private val transactionDao = database.transactionDao()
+    private val transferDao = database.transferDao()
+    private val recurringDao = database.recurringDao()
+    private val budgetDao = database.budgetDao()
+
     val accounts: Flow<List<AccountBalance>> = accountDao.observeWithBalances()
     val categories: Flow<List<Category>> = categoryDao.observeAll()
+    val recurring: Flow<List<Recurring>> = recurringDao.observeAll()
 
     fun today(): LocalDate = LocalDate.now(clock)
 
@@ -36,11 +44,82 @@ class BudgetRepository @Inject constructor(
     fun observeTotalBalanceBefore(date: LocalDate): Flow<Long> =
         combine(accounts, transactionDao.observeNetBefore(date)) { accounts, net -> accounts.sumOf { it.account.initialBalanceMinor } + net }
 
+    fun observeTransfers(month: YearMonth, accountId: Long? = null): Flow<List<Transfer>> =
+        transferDao.observe(month.atDay(1), month.plusMonths(1).atDay(1), accountId)
+
     suspend fun getTransaction(id: Long): Transaction? = transactionDao.getById(id)
 
-    /** Inserts a new transaction (id 0) or updates an existing one, and returns its id. */
-    suspend fun saveTransaction(transaction: Transaction): Long =
-        if (transaction.id == 0L) transactionDao.insert(transaction) else transaction.id.also { transactionDao.update(transaction) }
+    /**
+     * Inserts a new transaction (id 0) or updates an existing one, and returns its id. A new
+     * transaction with a [repeat] also starts a recurring rule, with itself as the first occurrence.
+     */
+    suspend fun saveTransaction(transaction: Transaction, repeat: Repeat? = null): Long {
+        if (transaction.id != 0L) return transaction.id.also { transactionDao.update(transaction) }
+        if (repeat == null) return transactionDao.insert(transaction)
+        val id = database.withTransaction {
+            recurringDao.insert(
+                Recurring(
+                    accountId = transaction.accountId,
+                    categoryId = transaction.categoryId,
+                    amountMinor = transaction.amountMinor,
+                    type = transaction.type,
+                    note = transaction.note,
+                    repeat = repeat,
+                    startDate = transaction.date,
+                    added = 1,
+                ),
+            )
+            transactionDao.insert(transaction)
+        }
+        scheduler.ensureScheduled()
+        // A start date in the past may already have later occurrences due.
+        addDueRecurring()
+        return id
+    }
+
+    /** Ends a rule; the transactions it already added stay. */
+    suspend fun stopRecurring(rule: Recurring) = recurringDao.delete(rule)
+
+    /**
+     * Records every occurrence that is due by today, missed ones included. It runs in one database
+     * transaction, so the worker and an opening screen calling it at once cannot add a date twice.
+     */
+    suspend fun addDueRecurring() {
+        database.withTransaction {
+            val today = today()
+            for (rule in recurringDao.getAll()) {
+                var added = rule.added
+                while (rule.repeat.dateAfter(rule.startDate, added) <= today) {
+                    transactionDao.insert(rule.occurrenceOn(rule.repeat.dateAfter(rule.startDate, added)))
+                    added++
+                }
+                if (added != rule.added) recurringDao.update(rule.copy(added = added))
+            }
+        }
+    }
+
+    private fun Recurring.occurrenceOn(date: LocalDate) = Transaction(
+        accountId = accountId,
+        categoryId = categoryId,
+        amountMinor = amountMinor,
+        type = type,
+        date = date,
+        note = note,
+        createdAt = clock.instant(),
+    )
+
+    suspend fun getTransfer(id: Long): Transfer? = transferDao.getById(id)
+
+    /** Inserts a new transfer (id 0) or updates an existing one, and returns its id. */
+    suspend fun saveTransfer(transfer: Transfer): Long =
+        if (transfer.id == 0L) transferDao.insert(transfer) else transfer.id.also { transferDao.update(transfer) }
+
+    suspend fun deleteTransfer(transfer: Transfer) = transferDao.delete(transfer)
+
+    /** Puts a deleted transfer back with its original id, for undo. */
+    suspend fun restoreTransfer(transfer: Transfer) {
+        transferDao.insert(transfer)
+    }
 
     suspend fun deleteTransaction(transaction: Transaction) = transactionDao.delete(transaction)
 
