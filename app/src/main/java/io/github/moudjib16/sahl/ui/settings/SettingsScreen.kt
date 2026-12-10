@@ -72,7 +72,7 @@ import java.time.temporal.WeekFields
 import java.util.Currency
 
 @Composable
-internal fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
+internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -116,6 +116,7 @@ internal fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         },
         onExport = { exportLauncher.launch("sahl-backup-${LocalDate.now()}.json") },
         onRestore = { restoreLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
+        onOpenLicenses = onOpenLicenses,
     )
 
     viewModel.pendingRestore?.let { restore ->
@@ -141,6 +142,7 @@ internal fun SettingsContent(
     onAppLockChange: (Boolean) -> Unit,
     onExport: () -> Unit,
     onRestore: () -> Unit,
+    onOpenLicenses: () -> Unit,
 ) {
     var choosingCurrency by rememberSaveable { mutableStateOf(false) }
     var choosingWeekStart by rememberSaveable { mutableStateOf(false) }
@@ -274,6 +276,7 @@ internal fun SettingsContent(
             )
             LinkRow(R.string.settings_made_by, AUTHOR_URL)
             LinkRow(R.string.settings_source_code, SOURCE_URL)
+            ActionRow(R.string.settings_licenses, R.string.settings_licenses_summary, enabled = true, onClick = onOpenLicenses)
         }
     }
     if (choosingWeekStart) {

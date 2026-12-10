@@ -109,7 +109,7 @@ Money is stored as whole numbers of centimes, never as floating point, and forma
 
 ## Fonts and icons
 
-The app bundles [Alexandria](https://github.com/Gue3bara/Alexandria) and [IBM Plex Sans Arabic](https://github.com/IBM/plex), both under the SIL Open Font License 1.1; the license texts are in `core/ui/licenses/`. Most icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0); the few it doesn't have, such as the tally marks, hourglass and basket, are drawn for Sahl in the same sharp style.
+The app bundles [Alexandria](https://github.com/Gue3bara/Alexandria) and [IBM Plex Sans Arabic](https://github.com/IBM/plex), both under the SIL Open Font License 1.1; the license texts are in `app/src/main/assets/licenses/` and on the Open-source licenses screen in Settings. Most icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0); the few it doesn't have, such as the tally marks, hourglass and basket, are drawn for Sahl in the same sharp style.
 
 ## License
 

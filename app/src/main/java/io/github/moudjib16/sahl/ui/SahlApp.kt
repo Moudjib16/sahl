@@ -27,10 +27,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import io.github.moudjib16.sahl.R
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.ui.home.HomeScreen
+import io.github.moudjib16.sahl.ui.settings.LicenseTextScreen
+import io.github.moudjib16.sahl.ui.settings.LicensesScreen
 import io.github.moudjib16.sahl.ui.settings.SettingsScreen
 import kotlinx.serialization.Serializable
 
@@ -39,6 +42,12 @@ data object HomeRoute
 
 @Serializable
 data object SettingsRoute
+
+@Serializable
+data object LicensesRoute
+
+@Serializable
+data class LicenseTextRoute(val title: String, val file: String)
 
 /**
  * [features] all keep their screens, so links such as reminders still open; only [visibleFeatures]
@@ -91,7 +100,17 @@ fun SahlApp(
                 )
             }
             features.forEach { feature -> with(feature) { registerGraph(navController) } }
-            composable<SettingsRoute> { SettingsScreen() }
+            composable<SettingsRoute> { SettingsScreen(onOpenLicenses = { navController.navigate(LicensesRoute) }) }
+            composable<LicensesRoute> {
+                LicensesScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpen = { navController.navigate(LicenseTextRoute(it.name, it.file)) },
+                )
+            }
+            composable<LicenseTextRoute> { entry ->
+                val route = entry.toRoute<LicenseTextRoute>()
+                LicenseTextScreen(title = route.title, file = route.file, onBack = { navController.popBackStack() })
+            }
         }
     }
 }
