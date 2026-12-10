@@ -70,7 +70,7 @@ internal fun LicensesScreen(onBack: () -> Unit, onOpen: (OpenSourceItem) -> Unit
 internal fun LicenseTextScreen(title: String, file: String, onBack: () -> Unit) {
     val context = LocalContext.current
     val text by produceState("", file) {
-        value = withContext(Dispatchers.IO) { context.assets.open("licenses/$file").bufferedReader().use { it.readText() } }
+        value = withContext(Dispatchers.IO) { unwrap(context.assets.open("licenses/$file").bufferedReader().use { it.readText() }) }
     }
     Scaffold(topBar = { BackTopBar(title, onBack) }) { padding ->
         Text(
@@ -84,6 +84,24 @@ internal fun LicenseTextScreen(title: String, file: String, onBack: () -> Unit) 
         )
     }
 }
+
+/**
+ * Licence files are hard-wrapped near 80 columns, which a phone wraps a second time. A long line
+ * continues into the next one; short lines (headings) and lines without letters (rules) keep their break.
+ */
+internal fun unwrap(text: String): String {
+    val lines = text.trim().lines().map { it.trim() }
+    return buildString {
+        lines.forEachIndexed { i, line ->
+            append(line)
+            val next = lines.getOrNull(i + 1) ?: return@forEachIndexed
+            val continues = line.length >= WRAPPED_LINE_LENGTH && line.any(Char::isLetter) && next.any(Char::isLetter)
+            append(if (continues) ' ' else '\n')
+        }
+    }
+}
+
+private const val WRAPPED_LINE_LENGTH = 45
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
