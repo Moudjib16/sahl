@@ -12,6 +12,6 @@ class SahlApplication : Application() {
         super.onCreate()
         createNotificationChannels()
         BackupReminderWorker.schedule(this)
-        WidgetRefreshWorker.schedule(this)
+        WidgetRefreshWorker.ensureScheduled(this)
     }
 }

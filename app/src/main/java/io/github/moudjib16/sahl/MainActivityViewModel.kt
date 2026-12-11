@@ -22,6 +22,7 @@ import io.github.moudjib16.sahl.release.isUpdateCheckDue
 import io.github.moudjib16.sahl.release.shouldShowWhatsNew
 import io.github.moudjib16.sahl.security.needsRelock
 import io.github.moudjib16.sahl.shortcuts.syncLauncherShortcuts
+import io.github.moudjib16.sahl.widgets.WidgetRefreshWorker
 import io.github.moudjib16.sahl.widgets.WidgetUpdater
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -101,16 +102,24 @@ class MainActivityViewModel @Inject constructor(
         }
         viewModelScope.launch {
             // A widget placed on Home follows the data while the app is open, not only on resume.
+            // Room re-emits on any write to a table, so only a real change redraws.
             combine(
                 todoWidgetSource.today,
                 counterWidgetSource.latest,
                 habitsWidgetSource.today,
                 countdownWidgetSource.next,
-            ) { _, _, _, _ -> }.collect { WidgetUpdater.updateAll(appContext) }
+            ) { tasks, counter, habits, countdown -> listOf(tasks, counter, habits, countdown) }
+                .distinctUntilChanged()
+                .collect {
+                    WidgetUpdater.updateAll(appContext)
+                    WidgetRefreshWorker.scheduleNext(appContext)
+                }
         }
         viewModelScope.launch {
-            // Widgets paint with the app palette, so a theme change redraws them too.
-            preferences.themeMode.distinctUntilChanged().collect { WidgetUpdater.updateAll(appContext) }
+            // Widgets paint with the app palette and their buttons follow app lock, so either redraws them.
+            combine(preferences.themeMode, preferences.appLockEnabled, ::Pair)
+                .distinctUntilChanged()
+                .collect { WidgetUpdater.updateAll(appContext) }
         }
         viewModelScope.launch {
             val current = PackageInfoCompat.getLongVersionCode(packageInfo).toInt()

@@ -13,6 +13,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 @RunWith(RobolectricTestRunner::class)
@@ -65,5 +66,20 @@ class HabitsWidgetDataTest {
     @Test
     fun emptyWhenNothingIsScheduledToday() = runTest {
         assertTrue(source.today.first().isEmpty())
+    }
+
+    @Test
+    fun toggleTodayTicksAndUnticksTheLocalDayNotTheUtcOne() = runTest {
+        repository.add("Read", 0, EVERY_DAY)
+        val id = habit("Read").id
+
+        source.toggleToday(id)
+
+        assertEquals(listOf(true), source.today.first().map { it.isDone })
+        assertEquals(listOf(LocalDate.of(2026, 12, 10)), repository.checks(id).first().map { it.date })
+
+        source.toggleToday(id)
+
+        assertEquals(listOf(false), source.today.first().map { it.isDone })
     }
 }

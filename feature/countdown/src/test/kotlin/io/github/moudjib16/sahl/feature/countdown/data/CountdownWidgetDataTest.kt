@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,6 +16,7 @@ import org.robolectric.RobolectricTestRunner
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneOffset
 
 @RunWith(RobolectricTestRunner::class)
@@ -68,5 +70,25 @@ class CountdownWidgetDataTest {
         insert("Trip", "2026-12-11")
 
         assertEquals("2 days", source.next.first()!!.timeLeft)
+    }
+
+    @Test
+    fun anHourlyCountdownShowsTheDayAndItsTimeInsteadOfHoursThatWouldGoStale() = runTest {
+        database.countdownDao().insert(
+            Countdown(
+                title = "Train",
+                date = LocalDate.parse("2026-12-09"),
+                time = LocalTime.of(18, 0),
+                inHours = true,
+                color = 0,
+                createdAt = clock.instant(),
+            ),
+        )
+
+        val countdown = source.next.first()!!
+
+        assertEquals("Today", countdown.timeLeft)
+        assertTrue(countdown.date, countdown.date.startsWith("Dec 9, 2026") && "6:00" in countdown.date)
+        assertEquals(Instant.parse("2026-12-09T18:00:00Z"), countdown.endsAt)
     }
 }

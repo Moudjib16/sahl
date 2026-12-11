@@ -38,17 +38,20 @@ class CounterWidget : GlanceAppWidget() {
         val entryPoint = context.widgetEntryPoint()
         val flow = entryPoint.counterWidgetSource().latest
         val initial = flow.first()
-        val colorsFlow = context.widgetColorsFlow(entryPoint.preferences())
+        val colorsFlow = widgetColorsFlow(entryPoint.preferences())
         val initialColors = colorsFlow.first()
+        val lockedFlow = entryPoint.preferences().appLockEnabled
+        val initialLocked = lockedFlow.first()
         provideContent {
             val colors by colorsFlow.collectAsState(initial = initialColors)
-            GlanceTheme(colors) { CounterWidgetContent(flow, initial) }
+            val locked by lockedFlow.collectAsState(initial = initialLocked)
+            GlanceTheme(colors) { CounterWidgetContent(flow, initial, locked) }
         }
     }
 }
 
 @Composable
-private fun CounterWidgetContent(flow: Flow<WidgetCounter?>, initial: WidgetCounter?) {
+private fun CounterWidgetContent(flow: Flow<WidgetCounter?>, initial: WidgetCounter?, locked: Boolean) {
     val observed by flow.collectAsState(initial = initial)
     val counter = observed
     val context = LocalContext.current
@@ -82,9 +85,12 @@ private fun CounterWidgetContent(flow: Flow<WidgetCounter?>, initial: WidgetCoun
                 )
                 Button(
                     text = context.getString(R.string.widget_counter_add, counter.step),
-                    onClick = actionRunCallback<CounterIncrementAction>(
-                        actionParametersOf(CounterIdKey to counter.id),
-                    ),
+                    // With app lock on, the button opens the app to unlock instead of counting.
+                    onClick = if (locked) {
+                        widgetTap(context, CounterDeepLink)
+                    } else {
+                        actionRunCallback<CounterIncrementAction>(actionParametersOf(CounterIdKey to counter.id))
+                    },
                     style = TextStyle(
                         color = GlanceTheme.colors.onPrimary,
                         fontSize = 15.sp,
@@ -114,11 +120,14 @@ internal val CounterIdKey = ActionParameters.Key<Long>("counterId")
 /**
  * Adds one step through the repository, then redraws every counter widget in place. Glance
  * instantiates this class on its own, so it must keep a public zero-argument constructor.
+ * A widget drawn before app lock was turned on can still send this, so the lock is checked
+ * here too; the redraw then swaps the button for one that opens the app.
  */
 class CounterIncrementAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val id = parameters[CounterIdKey] ?: return
-        context.widgetEntryPoint().counterWidgetSource().increment(id)
+        val entryPoint = context.widgetEntryPoint()
+        if (!entryPoint.preferences().appLockEnabled.first()) entryPoint.counterWidgetSource().increment(id)
         CounterWidget().updateAll(context)
     }
 }

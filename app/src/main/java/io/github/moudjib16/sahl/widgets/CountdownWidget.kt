@@ -28,7 +28,7 @@ class CountdownWidget : GlanceAppWidget() {
         val entryPoint = context.widgetEntryPoint()
         val flow = entryPoint.countdownWidgetSource().next
         val initial = flow.first()
-        val colorsFlow = context.widgetColorsFlow(entryPoint.preferences())
+        val colorsFlow = widgetColorsFlow(entryPoint.preferences())
         val initialColors = colorsFlow.first()
         provideContent {
             val colors by colorsFlow.collectAsState(initial = initialColors)
