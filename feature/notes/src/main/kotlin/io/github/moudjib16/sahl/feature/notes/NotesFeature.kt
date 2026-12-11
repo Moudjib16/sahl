@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.feature.notes.ui.NoteEditScreen
@@ -19,6 +20,10 @@ data object NotesRoute
 @Serializable
 data class NoteEditRoute(val noteId: Long = 0)
 
+/** Launcher shortcut target for starting a new note (`$NoteDeepLinkBase/0`). */
+const val NoteDeepLinkBase = "sahl://notes/note"
+const val NewNoteDeepLink = "$NoteDeepLinkBase/0"
+
 class NotesFeature @Inject constructor() : AppFeature {
     override val id = "notes"
     override val title = R.string.notes_title
@@ -30,7 +35,7 @@ class NotesFeature @Inject constructor() : AppFeature {
         composable<NotesRoute> {
             NotesScreen(onOpenNote = { id -> navController.navigate(NoteEditRoute(id)) })
         }
-        composable<NoteEditRoute> {
+        composable<NoteEditRoute>(deepLinks = listOf(navDeepLink { uriPattern = "$NoteDeepLinkBase/{noteId}" })) {
             NoteEditScreen(onBack = { navController.popBackStack() })
         }
     }

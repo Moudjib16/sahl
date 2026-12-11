@@ -1,6 +1,8 @@
 package io.github.moudjib16.sahl.feature.shopping.data
 
+import io.github.moudjib16.sahl.core.common.escapeLikeQuery
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -15,6 +17,12 @@ class ShoppingRepository @Inject constructor(
     val itemsLeft: Flow<List<ShoppingItem>> = dao.observeItemsLeft()
 
     fun items(listId: Long): Flow<List<ShoppingItem>> = dao.observeItems(listId)
+
+    fun search(query: String): Flow<List<ShoppingSearchRow>> {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return flowOf(emptyList())
+        return dao.searchItems(escapeLikeQuery(trimmed))
+    }
 
     suspend fun addList(name: String): Long = dao.insertList(ShoppingList(name = name.trim(), position = dao.nextListPosition()))
 

@@ -1,0 +1,86 @@
+package io.github.moudjib16.sahl.navigation
+
+import android.app.Application
+import android.content.Context
+import android.content.Intent
+import androidx.core.net.toUri
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.ComposeNavigator
+import androidx.navigation.compose.composable
+import androidx.navigation.createGraph
+import androidx.navigation.toRoute
+import androidx.test.core.app.ApplicationProvider
+import io.github.moudjib16.sahl.MainActivity
+import io.github.moudjib16.sahl.feature.budget.BudgetFeature
+import io.github.moudjib16.sahl.feature.budget.NewTransactionDeepLink
+import io.github.moudjib16.sahl.feature.budget.TransactionEditRoute
+import io.github.moudjib16.sahl.feature.notes.NewNoteDeepLink
+import io.github.moudjib16.sahl.feature.notes.NoteEditRoute
+import io.github.moudjib16.sahl.feature.notes.NotesFeature
+import io.github.moudjib16.sahl.feature.todo.NewTaskDeepLink
+import io.github.moudjib16.sahl.feature.todo.TaskEditRoute
+import io.github.moudjib16.sahl.feature.todo.TodoFeature
+import io.github.moudjib16.sahl.ui.HomeRoute
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
+class DeepLinkTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    private fun navController(): NavHostController = NavHostController(context).apply {
+        navigatorProvider.addNavigator(ComposeNavigator())
+        graph = createGraph(startDestination = HomeRoute) {
+            composable<HomeRoute> {}
+            with(TodoFeature()) { registerGraph(this@apply) }
+            with(BudgetFeature()) { registerGraph(this@apply) }
+            with(NotesFeature()) { registerGraph(this@apply) }
+        }
+    }
+
+    // Same flags the launcher shortcuts and notification intents carry, so Navigation builds the
+    // deep link stack inside Sahl's own task instead of treating it as another app's task.
+    private fun deepLinkIntent(uri: String) = Intent(context, MainActivity::class.java)
+        .setAction(Intent.ACTION_VIEW)
+        .setData(uri.toUri())
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+
+    @Test
+    fun newTaskDeepLinkOpensTaskEditWithHomeUnderneath() {
+        val nav = navController()
+        assertTrue(nav.handleDeepLink(deepLinkIntent(NewTaskDeepLink)))
+        val entry = nav.currentBackStackEntry!!
+        assertTrue(entry.destination.hasRoute<TaskEditRoute>())
+        assertEquals(TaskEditRoute(taskId = 0L), entry.toRoute<TaskEditRoute>())
+        assertTrue(nav.popBackStack())
+        assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
+    }
+
+    @Test
+    fun newTransactionDeepLinkOpensTransactionEditWithHomeUnderneath() {
+        val nav = navController()
+        assertTrue(nav.handleDeepLink(deepLinkIntent(NewTransactionDeepLink)))
+        val entry = nav.currentBackStackEntry!!
+        assertTrue(entry.destination.hasRoute<TransactionEditRoute>())
+        assertEquals(TransactionEditRoute(), entry.toRoute<TransactionEditRoute>())
+        assertTrue(nav.popBackStack())
+        assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
+    }
+
+    @Test
+    fun newNoteDeepLinkOpensNoteEditWithHomeUnderneath() {
+        val nav = navController()
+        assertTrue(nav.handleDeepLink(deepLinkIntent(NewNoteDeepLink)))
+        val entry = nav.currentBackStackEntry!!
+        assertTrue(entry.destination.hasRoute<NoteEditRoute>())
+        assertEquals(NoteEditRoute(noteId = 0L), entry.toRoute<NoteEditRoute>())
+        assertTrue(nav.popBackStack())
+        assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
+    }
+}

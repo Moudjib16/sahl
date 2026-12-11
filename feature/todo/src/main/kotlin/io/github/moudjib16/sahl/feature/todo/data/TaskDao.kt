@@ -34,6 +34,18 @@ interface TaskDao {
         query: String,
     ): Flow<List<Task>>
 
+    @Query(
+        """
+        SELECT * FROM tasks
+        WHERE title LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+           OR notes LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+        ORDER BY isDone,
+                 CASE WHEN isDone THEN completedAt END DESC,
+                 dueAt IS NULL, dueAt, priority DESC, createdAt DESC
+        """,
+    )
+    fun search(escapedQuery: String): Flow<List<Task>>
+
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun getById(id: Long): Task?
 

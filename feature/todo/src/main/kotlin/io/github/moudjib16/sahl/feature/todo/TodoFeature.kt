@@ -25,7 +25,8 @@ data class TaskEditRoute(val taskId: Long = 0, val listId: Long? = null)
 data object ManageListsRoute
 
 /** Reminder notifications open `$TaskDeepLinkBase/<taskId>`. */
-internal const val TaskDeepLinkBase = "sahl://todo/task"
+const val TaskDeepLinkBase = "sahl://todo/task"
+const val NewTaskDeepLink = "$TaskDeepLinkBase/0"
 
 class TodoFeature @Inject constructor() : AppFeature {
     override val id = "todo"

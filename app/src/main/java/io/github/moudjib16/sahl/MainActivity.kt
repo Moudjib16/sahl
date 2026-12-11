@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
+import io.github.moudjib16.sahl.core.featureapi.SearchSource
 import io.github.moudjib16.sahl.core.ui.LocalWeekStart
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.ZelligeSplash
@@ -49,6 +50,9 @@ import javax.inject.Inject
 class MainActivity : FragmentActivity() {
     @Inject
     lateinit var features: Set<@JvmSuppressWildcards AppFeature>
+
+    @Inject
+    lateinit var searchSources: Set<@JvmSuppressWildcards SearchSource>
 
     private val viewModel: MainActivityViewModel by viewModels()
 
@@ -100,11 +104,13 @@ class MainActivity : FragmentActivity() {
                     // The app stays composed under the lock so its navigation and form state survive.
                     if (lockState != LockState.UNKNOWN) {
                         val visibleFeatures = sortedFeatures.filterNot { it.id in hiddenFeatures }
+                        val searchableFeatureIds = remember(searchSources) { searchSources.mapTo(mutableSetOf()) { it.featureId } }
                         CompositionLocalProvider(LocalWeekStart provides weekStart) {
                             SahlApp(
                                 features = sortedFeatures,
                                 visibleFeatures = visibleFeatures,
                                 pinnedFeatures = visibleFeatures.filter { it.id in pinnedFeatures },
+                                searchableFeatureIds = searchableFeatureIds,
                                 modifier = if (lockState == LockState.LOCKED) Modifier.clearAndSetSemantics {} else Modifier,
                             )
                         }

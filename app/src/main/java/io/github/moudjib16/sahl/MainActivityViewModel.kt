@@ -17,8 +17,10 @@ import io.github.moudjib16.sahl.release.fetchLatestReleaseTag
 import io.github.moudjib16.sahl.release.isUpdateCheckDue
 import io.github.moudjib16.sahl.release.shouldShowWhatsNew
 import io.github.moudjib16.sahl.security.needsRelock
+import io.github.moudjib16.sahl.shortcuts.syncLauncherShortcuts
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -80,6 +82,11 @@ class MainActivityViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             lockState = if (preferences.appLockEnabled.first()) LockState.LOCKED else LockState.UNLOCKED
+        }
+        viewModelScope.launch {
+            preferences.hiddenFeatures.distinctUntilChanged().collect { hidden ->
+                syncLauncherShortcuts(context, hidden)
+            }
         }
         viewModelScope.launch {
             val current = PackageInfoCompat.getLongVersionCode(packageInfo).toInt()

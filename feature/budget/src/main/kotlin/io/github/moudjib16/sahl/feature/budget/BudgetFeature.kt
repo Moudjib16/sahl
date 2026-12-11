@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.feature.budget.ui.AccountsScreen
@@ -31,6 +32,9 @@ data object CategoriesRoute
 
 @Serializable
 data object RecurringRoute
+
+/** Launcher shortcut target for recording a new transaction. */
+const val NewTransactionDeepLink = "sahl://budget/transaction/new"
 
 class BudgetFeature @Inject constructor() : AppFeature {
     override val id = "budget"
@@ -59,7 +63,7 @@ class BudgetFeature @Inject constructor() : AppFeature {
         composable<AccountsRoute> {
             AccountsScreen(onBack = { navController.popBackStack() })
         }
-        composable<TransactionEditRoute> {
+        composable<TransactionEditRoute>(deepLinks = listOf(navDeepLink { uriPattern = NewTransactionDeepLink })) {
             TransactionEditScreen(onBack = { navController.popBackStack() })
         }
     }

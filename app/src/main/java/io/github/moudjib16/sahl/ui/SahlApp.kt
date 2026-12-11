@@ -1,5 +1,8 @@
 package io.github.moudjib16.sahl.ui
 
+import android.content.Intent
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -13,11 +16,13 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.core.util.Consumer
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -32,6 +37,7 @@ import io.github.moudjib16.sahl.R
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.ui.home.HomeScreen
+import io.github.moudjib16.sahl.ui.search.SearchScreen
 import io.github.moudjib16.sahl.ui.settings.LicenseTextScreen
 import io.github.moudjib16.sahl.ui.settings.LicensesScreen
 import io.github.moudjib16.sahl.ui.settings.SettingsScreen
@@ -39,6 +45,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data object HomeRoute
+
+@Serializable
+data object SearchRoute
 
 @Serializable
 data object SettingsRoute
@@ -58,9 +67,17 @@ fun SahlApp(
     features: List<AppFeature>,
     visibleFeatures: List<AppFeature>,
     pinnedFeatures: List<AppFeature>,
+    searchableFeatureIds: Set<String>,
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
+    val activity = LocalActivity.current as? ComponentActivity
+    DisposableEffect(activity, navController) {
+        if (activity == null) return@DisposableEffect onDispose {}
+        val listener = Consumer<Intent> { intent -> navController.handleDeepLink(intent) }
+        activity.addOnNewIntentListener(listener)
+        onDispose { activity.removeOnNewIntentListener(listener) }
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
     val topLevelRoutes = remember(features) { listOf(HomeRoute, SettingsRoute) + features.map { it.startRoute } }
@@ -95,8 +112,16 @@ fun SahlApp(
             composable<HomeRoute> {
                 HomeScreen(
                     features = visibleFeatures,
+                    showSearch = visibleFeatures.any { it.id in searchableFeatureIds },
+                    onSearch = { navController.navigate(SearchRoute) },
                     onOpenFeature = { navController.navigateToTopLevel(it.startRoute) },
                     onNavigate = { navController.navigate(it) },
+                )
+            }
+            composable<SearchRoute> {
+                SearchScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenRoute = { route -> navController.navigate(route) },
                 )
             }
             features.forEach { feature -> with(feature) { registerGraph(navController) } }

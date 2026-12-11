@@ -8,6 +8,14 @@ import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
+data class ShoppingSearchRow(
+    val listId: Long,
+    val listName: String,
+    val itemName: String,
+    val quantity: String?,
+    val isChecked: Boolean,
+)
+
 // An abstract class rather than an interface so clearing ticked items can be one @Transaction.
 @Dao
 abstract class ShoppingDao {
@@ -45,6 +53,17 @@ abstract class ShoppingDao {
         """,
     )
     abstract fun observeItemsLeft(): Flow<List<ShoppingItem>>
+
+    @Query(
+        """
+        SELECT i.listId AS listId, l.name AS listName, i.name AS itemName, i.quantity AS quantity, i.isChecked AS isChecked
+        FROM shopping_items i
+        JOIN shopping_lists l ON l.id = i.listId
+        WHERE i.name LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+        ORDER BY i.isChecked, l.position, l.id, i.position DESC
+        """,
+    )
+    abstract fun searchItems(escapedQuery: String): Flow<List<ShoppingSearchRow>>
 
     @Query("SELECT * FROM shopping_items")
     abstract suspend fun getItems(): List<ShoppingItem>
