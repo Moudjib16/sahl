@@ -19,7 +19,7 @@ import io.github.moudjib16.sahl.feature.todo.TodoDeepLink
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 
-/** Today's tasks, done ones included and struck through. */
+/** Overdue tasks first, then today's, done ones included and struck through. */
 class TodoWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val entryPoint = context.widgetEntryPoint()
@@ -51,7 +51,7 @@ private fun TodoWidgetContent(flow: Flow<List<WidgetTask>>, initial: List<Widget
             WidgetEmpty(context.getString(R.string.widget_todo_empty))
         } else {
             val shown = tasks.take(MAX_TASK_ROWS)
-            shown.forEach { task -> WidgetCheckRow(label = task.title, done = task.isDone) }
+            shown.forEach { task -> WidgetCheckRow(label = task.title, done = task.isDone, overdue = task.isOverdue) }
             val rest = tasks.size - shown.size
             if (rest > 0) {
                 Text(

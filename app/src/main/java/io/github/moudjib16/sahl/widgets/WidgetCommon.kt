@@ -93,13 +93,21 @@ internal fun WidgetHeader(title: String, badge: String? = null) {
 }
 
 /**
- * One task or habit: a filled dot when done, struck through, on a single line. With [onClick]
+ * One task or habit: a filled dot when done, struck through, on a single line; an [overdue] task
+ * takes the error color, the same warning the Tasks screen uses. With [onClick]
  * the row is its own tap target instead of opening the app, so it gets a little more height.
  */
 @Composable
-internal fun WidgetCheckRow(label: String, done: Boolean, onClick: Action? = null) {
+internal fun WidgetCheckRow(label: String, done: Boolean, overdue: Boolean = false, onClick: Action? = null) {
     val context = LocalContext.current
-    val description = context.getString(if (done) R.string.widget_item_done else R.string.widget_item_not_done, label)
+    val description = context.getString(
+        when {
+            done -> R.string.widget_item_done
+            overdue -> R.string.widget_item_overdue
+            else -> R.string.widget_item_not_done
+        },
+        label,
+    )
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
@@ -111,7 +119,13 @@ internal fun WidgetCheckRow(label: String, done: Boolean, onClick: Action? = nul
         Box(
             modifier = GlanceModifier
                 .size(9.dp)
-                .background(if (done) GlanceTheme.colors.primary else GlanceTheme.colors.outline)
+                .background(
+                    when {
+                        done -> GlanceTheme.colors.primary
+                        overdue -> GlanceTheme.colors.error
+                        else -> GlanceTheme.colors.outline
+                    },
+                )
                 .cornerRadius(5.dp),
         ) {}
         Spacer(modifier = GlanceModifier.width(8.dp))
@@ -120,7 +134,11 @@ internal fun WidgetCheckRow(label: String, done: Boolean, onClick: Action? = nul
             modifier = GlanceModifier.defaultWeight(),
             maxLines = 1,
             style = TextStyle(
-                color = if (done) GlanceTheme.colors.onSurfaceVariant else GlanceTheme.colors.onSurface,
+                color = when {
+                    done -> GlanceTheme.colors.onSurfaceVariant
+                    overdue -> GlanceTheme.colors.error
+                    else -> GlanceTheme.colors.onSurface
+                },
                 fontSize = 13.sp,
                 textDecoration = if (done) TextDecoration.LineThrough else TextDecoration.None,
             ),

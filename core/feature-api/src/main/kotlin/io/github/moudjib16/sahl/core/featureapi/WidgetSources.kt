@@ -8,7 +8,7 @@ import java.time.Instant
  * [SearchSource], so the widgets in the app module never depend on another feature's data classes.
  */
 
-/** Today's tasks, done ones included, for the Tasks widget. */
+/** Open overdue tasks, then today's tasks with done ones included, for the Tasks widget. */
 interface TodoWidgetSource {
     val today: Flow<List<WidgetTask>>
 }
@@ -17,6 +17,7 @@ data class WidgetTask(
     val id: Long,
     val title: String,
     val isDone: Boolean,
+    val isOverdue: Boolean,
 )
 
 /** The counter changed last, and the same step the app's + button adds. */

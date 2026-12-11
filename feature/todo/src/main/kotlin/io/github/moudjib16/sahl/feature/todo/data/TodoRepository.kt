@@ -71,10 +71,18 @@ class TodoRepository @Inject constructor(
         }
     }
 
-    /** Today's tasks, done ones included, for the home-screen widget. */
+    /**
+     * The home-screen widget's tasks as (open ones overdue from before today, today's with done
+     * ones included). Overdue is counted from the start of today, like the Home card.
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun observeWidgetToday(): Flow<List<Task>> = currentDate(clock).flatMapLatest { today ->
-        taskDao.observe(null, null, today.startMillis(), today.plusDays(1).startMillis(), "")
+    fun observeWidgetTasks(): Flow<Pair<List<Task>, List<Task>>> = currentDate(clock).flatMapLatest { today ->
+        val startOfToday = today.startMillis()
+        combine(
+            taskDao.observe(null, false, null, startOfToday, ""),
+            taskDao.observe(null, null, startOfToday, today.plusDays(1).startMillis(), ""),
+            ::Pair,
+        )
     }
 
     private fun LocalDate.startMillis() = atStartOfDay(clock.zone).toInstant().toEpochMilli()

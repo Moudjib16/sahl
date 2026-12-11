@@ -36,7 +36,7 @@ class TodoWidgetDataTest {
     fun tearDown() = database.close()
 
     @Test
-    fun showsOnlyTodaysTasksIncludingDoneOnes() = runTest {
+    fun showsOpenOverdueTasksFirstThenTodaysIncludingDoneOnes() = runTest {
         val listId = repository.lists.first().first().id
         repository.saveTask(Task(listId = listId, title = "Open today", dueAt = Instant.parse("2026-12-10T07:00:00Z"), createdAt = clock.instant()))
         repository.saveTask(
@@ -51,12 +51,23 @@ class TodoWidgetDataTest {
         )
         repository.saveTask(Task(listId = listId, title = "Tomorrow", dueAt = Instant.parse("2026-12-11T07:00:00Z"), createdAt = clock.instant()))
         repository.saveTask(Task(listId = listId, title = "Yesterday", dueAt = Instant.parse("2026-12-09T07:00:00Z"), createdAt = clock.instant()))
+        repository.saveTask(
+            Task(
+                listId = listId,
+                title = "Done yesterday",
+                dueAt = Instant.parse("2026-12-09T08:00:00Z"),
+                isDone = true,
+                completedAt = clock.instant(),
+                createdAt = clock.instant(),
+            ),
+        )
         repository.saveTask(Task(listId = listId, title = "No due date", createdAt = clock.instant()))
 
         val tasks = source.today.first()
 
-        assertEquals(listOf("Open today", "Done today"), tasks.map { it.title })
-        assertEquals(listOf(false, true), tasks.map { it.isDone })
+        assertEquals(listOf("Yesterday", "Open today", "Done today"), tasks.map { it.title })
+        assertEquals(listOf(false, false, true), tasks.map { it.isDone })
+        assertEquals(listOf(true, false, false), tasks.map { it.isOverdue })
         assertTrue(tasks.all { it.id > 0 })
     }
 
