@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.feature.habits.ui.HabitDetailScreen
@@ -18,6 +19,9 @@ data object HabitsRoute
 @Serializable
 data class HabitDetailRoute(val id: Long)
 
+/** The Habits widget opens the habit list. */
+const val HabitsDeepLink = "sahl://habits"
+
 class HabitsFeature @Inject constructor() : AppFeature {
     override val id = "habits"
     override val title = R.string.habits_title
@@ -26,7 +30,7 @@ class HabitsFeature @Inject constructor() : AppFeature {
     override val order = 6
 
     override fun NavGraphBuilder.registerGraph(navController: NavController) {
-        composable<HabitsRoute> {
+        composable<HabitsRoute>(deepLinks = listOf(navDeepLink { uriPattern = HabitsDeepLink })) {
             HabitsScreen(onOpenHabit = { id -> navController.navigate(HabitDetailRoute(id)) })
         }
         composable<HabitDetailRoute> {

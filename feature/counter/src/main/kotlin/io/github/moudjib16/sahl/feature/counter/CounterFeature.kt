@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.feature.counter.ui.CounterDashboardCard
@@ -18,6 +19,9 @@ data object CountersRoute
 @Serializable
 data class CounterDetailRoute(val id: Long)
 
+/** The Counter widget opens the counter list. */
+const val CounterDeepLink = "sahl://counter"
+
 class CounterFeature @Inject constructor() : AppFeature {
     override val id = "counter"
     override val title = R.string.counter_title
@@ -26,7 +30,7 @@ class CounterFeature @Inject constructor() : AppFeature {
     override val order = 2
 
     override fun NavGraphBuilder.registerGraph(navController: NavController) {
-        composable<CountersRoute> {
+        composable<CountersRoute>(deepLinks = listOf(navDeepLink { uriPattern = CounterDeepLink })) {
             CountersScreen(onOpenCounter = { id -> navController.navigate(CounterDetailRoute(id)) })
         }
         composable<CounterDetailRoute> {

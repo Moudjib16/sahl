@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
@@ -42,7 +43,9 @@ import io.github.moudjib16.sahl.ui.SahlApp
 import io.github.moudjib16.sahl.ui.UpdateDialog
 import io.github.moudjib16.sahl.ui.WhatsNewDialog
 import io.github.moudjib16.sahl.ui.inUserOrder
+import io.github.moudjib16.sahl.widgets.WidgetUpdater
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 // A FragmentActivity because BiometricPrompt shows its dialog as a fragment.
@@ -144,6 +147,7 @@ class MainActivity : FragmentActivity() {
     override fun onStart() {
         super.onStart()
         viewModel.onForeground(SystemClock.elapsedRealtime())
+        lifecycleScope.launch { WidgetUpdater.updateAll(this@MainActivity) }
     }
 
     override fun onStop() {

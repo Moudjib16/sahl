@@ -28,6 +28,9 @@ data object ManageListsRoute
 const val TaskDeepLinkBase = "sahl://todo/task"
 const val NewTaskDeepLink = "$TaskDeepLinkBase/0"
 
+/** The Tasks widget opens the task list. */
+const val TodoDeepLink = "sahl://todo"
+
 class TodoFeature @Inject constructor() : AppFeature {
     override val id = "todo"
     override val title = R.string.todo_title
@@ -36,7 +39,7 @@ class TodoFeature @Inject constructor() : AppFeature {
     override val order = 0
 
     override fun NavGraphBuilder.registerGraph(navController: NavController) {
-        composable<TodoRoute> {
+        composable<TodoRoute>(deepLinks = listOf(navDeepLink { uriPattern = TodoDeepLink })) {
             TaskListScreen(
                 onAddTask = { listId -> navController.navigate(TaskEditRoute(listId = listId)) },
                 onOpenTask = { taskId -> navController.navigate(TaskEditRoute(taskId = taskId)) },

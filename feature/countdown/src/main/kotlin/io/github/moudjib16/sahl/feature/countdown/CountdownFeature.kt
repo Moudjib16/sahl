@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.feature.countdown.ui.CountdownDashboardCard
@@ -14,6 +15,9 @@ import javax.inject.Inject
 @Serializable
 data object CountdownsRoute
 
+/** The Countdown widget opens the countdown list. */
+const val CountdownDeepLink = "sahl://countdown"
+
 class CountdownFeature @Inject constructor() : AppFeature {
     override val id = "countdown"
     override val title = R.string.countdown_title
@@ -22,7 +26,9 @@ class CountdownFeature @Inject constructor() : AppFeature {
     override val order = 3
 
     override fun NavGraphBuilder.registerGraph(navController: NavController) {
-        composable<CountdownsRoute> { CountdownsScreen() }
+        composable<CountdownsRoute>(deepLinks = listOf(navDeepLink { uriPattern = CountdownDeepLink })) {
+            CountdownsScreen()
+        }
     }
 
     @Composable
