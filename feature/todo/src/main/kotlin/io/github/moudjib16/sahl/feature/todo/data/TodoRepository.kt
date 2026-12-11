@@ -2,11 +2,13 @@ package io.github.moudjib16.sahl.feature.todo.data
 
 import androidx.room.withTransaction
 import io.github.moudjib16.sahl.core.common.currentDate
+import io.github.moudjib16.sahl.core.common.escapeLikeQuery
 import io.github.moudjib16.sahl.feature.todo.reminders.ReminderScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.time.Clock
 import java.time.Instant
@@ -48,6 +50,12 @@ class TodoRepository @Inject constructor(
                 TaskFilter.ALL -> taskDao.observe(listId, null, null, null, search)
             }
         }
+    }
+
+    fun search(query: String): Flow<List<Task>> {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return flowOf(emptyList())
+        return taskDao.search(escapeLikeQuery(trimmed))
     }
 
     /** The Home card's figures for today, moving on at midnight like [observeTasks]. */

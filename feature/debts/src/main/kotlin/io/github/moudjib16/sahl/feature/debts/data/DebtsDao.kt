@@ -28,6 +28,18 @@ abstract class DebtsDao {
     )
     abstract fun observeSummary(id: Long): Flow<DebtSummary?>
 
+    @Query(
+        """
+        SELECT d.*, COALESCE((SELECT SUM(r.amountMinor) FROM debt_repayments r WHERE r.debtId = d.id), 0) AS paidMinor
+        FROM debts d
+        WHERE d.person LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+           OR d.note LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+        ORDER BY (d.amountMinor - COALESCE((SELECT SUM(r.amountMinor) FROM debt_repayments r WHERE r.debtId = d.id), 0)) <= 0,
+                 d.date DESC, d.id DESC
+        """,
+    )
+    abstract fun search(escapedQuery: String): Flow<List<DebtSummary>>
+
     @Query("SELECT * FROM debt_repayments WHERE debtId = :debtId ORDER BY date DESC, id DESC")
     abstract fun observeRepayments(debtId: Long): Flow<List<Repayment>>
 

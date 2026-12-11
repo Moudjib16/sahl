@@ -1,6 +1,8 @@
 package io.github.moudjib16.sahl.feature.debts.data
 
+import io.github.moudjib16.sahl.core.common.escapeLikeQuery
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
@@ -12,6 +14,12 @@ class DebtsRepository @Inject constructor(
     private val clock: Clock,
 ) {
     val summaries: Flow<List<DebtSummary>> = dao.observeSummaries()
+
+    fun search(query: String): Flow<List<DebtSummary>> {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return flowOf(emptyList())
+        return dao.search(escapeLikeQuery(trimmed))
+    }
 
     fun summary(id: Long): Flow<DebtSummary?> = dao.observeSummary(id)
 

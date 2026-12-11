@@ -21,6 +21,7 @@
     <string name="shopping_empty_title">Nothing to buy</string>
     <string name="shopping_empty_message">Type what you need above; the keyboard stays open for the next item.</string>
     <string name="shopping_in_cart">In the cart (%1$d)</string>
+    <string name="shopping_search_in_cart">In the cart</string>
     <string name="shopping_show_cart">Show items in the cart</string>
     <string name="shopping_hide_cart">Hide items in the cart</string>
     <string name="shopping_clear">Clear</string>

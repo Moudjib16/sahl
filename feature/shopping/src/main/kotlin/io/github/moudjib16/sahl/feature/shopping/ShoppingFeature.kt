@@ -11,14 +11,15 @@ import io.github.moudjib16.sahl.feature.shopping.ui.ShoppingScreen
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
 
+/** [listId] opens a specific list directly, or falls back to the first list when null. */
 @Serializable
-data object ShoppingRoute
+data class ShoppingRoute(val listId: Long? = null)
 
 class ShoppingFeature @Inject constructor() : AppFeature {
     override val id = "shopping"
     override val title = R.string.shopping_title
     override val icon = SahlIcons.Basket
-    override val startRoute: Any = ShoppingRoute
+    override val startRoute: Any = ShoppingRoute()
     override val order = 5
 
     override fun NavGraphBuilder.registerGraph(navController: NavController) {

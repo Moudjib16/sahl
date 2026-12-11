@@ -19,6 +19,16 @@ interface NoteDao {
     )
     fun observe(query: String): Flow<List<Note>>
 
+    @Query(
+        """
+        SELECT * FROM notes
+        WHERE title LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+           OR body LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+        ORDER BY pinned DESC, updatedAt DESC, id DESC
+        """,
+    )
+    fun search(escapedQuery: String): Flow<List<Note>>
+
     @Query("SELECT * FROM notes ORDER BY updatedAt DESC, id DESC LIMIT :limit")
     fun observeLatest(limit: Int): Flow<List<Note>>
 

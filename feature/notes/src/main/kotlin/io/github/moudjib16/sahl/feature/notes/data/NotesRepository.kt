@@ -1,6 +1,8 @@
 package io.github.moudjib16.sahl.feature.notes.data
 
+import io.github.moudjib16.sahl.core.common.escapeLikeQuery
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -11,6 +13,12 @@ class NotesRepository @Inject constructor(
     private val clock: Clock,
 ) {
     fun observe(query: String): Flow<List<Note>> = dao.observe(query.trim())
+
+    fun search(query: String): Flow<List<Note>> {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return flowOf(emptyList())
+        return dao.search(escapeLikeQuery(trimmed))
+    }
 
     fun observeLatest(limit: Int): Flow<List<Note>> = dao.observeLatest(limit)
 
