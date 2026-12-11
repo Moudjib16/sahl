@@ -22,6 +22,7 @@ import io.github.moudjib16.sahl.release.isUpdateCheckDue
 import io.github.moudjib16.sahl.release.shouldShowWhatsNew
 import io.github.moudjib16.sahl.security.needsRelock
 import io.github.moudjib16.sahl.shortcuts.syncLauncherShortcuts
+import io.github.moudjib16.sahl.widgets.WidgetRefreshWorker
 import io.github.moudjib16.sahl.widgets.WidgetUpdater
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -109,7 +110,10 @@ class MainActivityViewModel @Inject constructor(
                 countdownWidgetSource.next,
             ) { tasks, counter, habits, countdown -> listOf(tasks, counter, habits, countdown) }
                 .distinctUntilChanged()
-                .collect { WidgetUpdater.updateAll(appContext) }
+                .collect {
+                    WidgetUpdater.updateAll(appContext)
+                    WidgetRefreshWorker.scheduleNext(appContext)
+                }
         }
         viewModelScope.launch {
             // Widgets paint with the app palette, so a theme change redraws them too.

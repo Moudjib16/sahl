@@ -1,6 +1,7 @@
 package io.github.moudjib16.sahl.core.featureapi
 
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 
 /**
  * Read-only data for the home-screen widgets. Each feature binds its own source in Hilt, like
@@ -54,4 +55,6 @@ data class WidgetCountdown(
     val title: String,
     val timeLeft: String,
     val date: String,
+    /** When it is over, so the widget can be redrawn to drop it. */
+    val endsAt: Instant,
 )
