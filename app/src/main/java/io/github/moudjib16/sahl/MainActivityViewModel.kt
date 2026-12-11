@@ -116,8 +116,10 @@ class MainActivityViewModel @Inject constructor(
                 }
         }
         viewModelScope.launch {
-            // Widgets paint with the app palette, so a theme change redraws them too.
-            preferences.themeMode.distinctUntilChanged().collect { WidgetUpdater.updateAll(appContext) }
+            // Widgets paint with the app palette and their buttons follow app lock, so either redraws them.
+            combine(preferences.themeMode, preferences.appLockEnabled, ::Pair)
+                .distinctUntilChanged()
+                .collect { WidgetUpdater.updateAll(appContext) }
         }
         viewModelScope.launch {
             val current = PackageInfoCompat.getLongVersionCode(packageInfo).toInt()

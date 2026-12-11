@@ -32,15 +32,18 @@ class HabitsWidget : GlanceAppWidget() {
         val initial = flow.first()
         val colorsFlow = widgetColorsFlow(entryPoint.preferences())
         val initialColors = colorsFlow.first()
+        val lockedFlow = entryPoint.preferences().appLockEnabled
+        val initialLocked = lockedFlow.first()
         provideContent {
             val colors by colorsFlow.collectAsState(initial = initialColors)
-            GlanceTheme(colors) { HabitsWidgetContent(flow, initial) }
+            val locked by lockedFlow.collectAsState(initial = initialLocked)
+            GlanceTheme(colors) { HabitsWidgetContent(flow, initial, locked) }
         }
     }
 }
 
 @Composable
-private fun HabitsWidgetContent(flow: Flow<List<WidgetHabit>>, initial: List<WidgetHabit>) {
+private fun HabitsWidgetContent(flow: Flow<List<WidgetHabit>>, initial: List<WidgetHabit>, locked: Boolean) {
     val habits by flow.collectAsState(initial = initial)
     val context = LocalContext.current
     WidgetFrame(HabitsDeepLink) {
@@ -60,7 +63,12 @@ private fun HabitsWidgetContent(flow: Flow<List<WidgetHabit>>, initial: List<Wid
                 WidgetCheckRow(
                     label = habit.name,
                     done = habit.isDone,
-                    onClick = actionRunCallback<HabitToggleAction>(actionParametersOf(HabitIdKey to habit.id)),
+                    // With app lock on, a row has no action of its own, so the tap opens the app to unlock.
+                    onClick = if (locked) {
+                        null
+                    } else {
+                        actionRunCallback<HabitToggleAction>(actionParametersOf(HabitIdKey to habit.id))
+                    },
                 )
             }
             val rest = habits.size - shown.size
@@ -86,11 +94,13 @@ internal val HabitIdKey = ActionParameters.Key<Long>("habitId")
 /**
  * Ticks or unticks today's check through the repository, then redraws every habits widget in
  * place. Glance instantiates this class on its own, so it must keep a public zero-argument constructor.
+ * Checks app lock again for a widget drawn before the lock was turned on, like [CounterIncrementAction].
  */
 class HabitToggleAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val id = parameters[HabitIdKey] ?: return
-        context.widgetEntryPoint().habitsWidgetSource().toggleToday(id)
+        val entryPoint = context.widgetEntryPoint()
+        if (!entryPoint.preferences().appLockEnabled.first()) entryPoint.habitsWidgetSource().toggleToday(id)
         HabitsWidget().updateAll(context)
     }
 }
