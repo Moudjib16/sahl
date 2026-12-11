@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 
-/** Feeds the Habits widget from the same habits and checks as the app. */
+/** Feeds the Habits widget from the same habits and checks as the app, and ticks them from it. */
 class HabitsWidgetData @Inject constructor(
     private val repository: HabitsRepository,
 ) : HabitsWidgetSource {
@@ -17,4 +17,6 @@ class HabitsWidgetData @Inject constructor(
                 .filter { !it.archived && it.isScheduledOn(today) }
                 .map { habit -> WidgetHabit(id = habit.id, name = habit.name, isDone = habit.id in done) }
         }
+
+    override suspend fun toggleToday(id: Long) = repository.toggleToday(id)
 }

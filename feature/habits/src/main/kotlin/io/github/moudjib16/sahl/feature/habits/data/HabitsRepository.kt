@@ -40,4 +40,6 @@ class HabitsRepository @Inject constructor(
     suspend fun delete(habit: Habit) = dao.deleteHabit(habit)
 
     suspend fun toggle(habit: Habit, date: LocalDate) = dao.toggle(habit.id, date)
+
+    suspend fun toggleToday(habitId: Long) = dao.toggle(habitId, LocalDate.now(clock))
 }

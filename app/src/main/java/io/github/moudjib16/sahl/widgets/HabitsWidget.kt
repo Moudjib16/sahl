@@ -8,7 +8,12 @@ import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceTheme
 import androidx.glance.LocalContext
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.updateAll
 import androidx.glance.appwidget.provideContent
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
@@ -51,7 +56,13 @@ private fun HabitsWidgetContent(flow: Flow<List<WidgetHabit>>, initial: List<Wid
             WidgetEmpty(context.getString(R.string.widget_habits_empty))
         } else {
             val shown = habits.take(MAX_HABIT_ROWS)
-            shown.forEach { habit -> WidgetCheckRow(label = habit.name, done = habit.isDone) }
+            shown.forEach { habit ->
+                WidgetCheckRow(
+                    label = habit.name,
+                    done = habit.isDone,
+                    onClick = actionRunCallback<HabitToggleAction>(actionParametersOf(HabitIdKey to habit.id)),
+                )
+            }
             val rest = habits.size - shown.size
             if (rest > 0) {
                 Text(
@@ -69,3 +80,17 @@ private fun HabitsWidgetContent(flow: Flow<List<WidgetHabit>>, initial: List<Wid
 }
 
 private const val MAX_HABIT_ROWS = 4
+
+internal val HabitIdKey = ActionParameters.Key<Long>("habitId")
+
+/**
+ * Ticks or unticks today's check through the repository, then redraws every habits widget in
+ * place. Glance instantiates this class on its own, so it must keep a public zero-argument constructor.
+ */
+class HabitToggleAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val id = parameters[HabitIdKey] ?: return
+        context.widgetEntryPoint().habitsWidgetSource().toggleToday(id)
+        HabitsWidget().updateAll(context)
+    }
+}

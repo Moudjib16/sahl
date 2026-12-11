@@ -34,9 +34,11 @@ data class WidgetCounter(
     val target: Int?,
 )
 
-/** Unarchived habits scheduled today, with today's tick. */
+/** Unarchived habits scheduled today, with today's tick, which the widget can toggle. */
 interface HabitsWidgetSource {
     val today: Flow<List<WidgetHabit>>
+
+    suspend fun toggleToday(id: Long)
 }
 
 data class WidgetHabit(

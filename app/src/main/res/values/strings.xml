@@ -100,11 +100,14 @@
     <string name="widget_counter_add">+%1$d</string>
     <string name="widget_counter_progress">%1$d of %2$d</string>
     <string name="widget_habits_name">Habits today</string>
-    <string name="widget_habits_description">The habits scheduled for today.</string>
+    <string name="widget_habits_description">The habits scheduled for today. Tap one to tick it.</string>
     <string name="widget_habits_empty">Nothing scheduled today</string>
     <string name="widget_countdown_name">Countdown</string>
     <string name="widget_countdown_description">The next date coming up.</string>
     <string name="widget_countdown_empty">Nothing coming up</string>
+    <!-- Read aloud for a task or habit row on a widget. -->
+    <string name="widget_item_done">%1$s, done</string>
+    <string name="widget_item_not_done">%1$s, not done</string>
     <!-- Done of total, on the Tasks and Habits widgets. -->
     <string name="widget_done_badge">%1$d/%2$d</string>
     <plurals name="widget_more_tasks">
