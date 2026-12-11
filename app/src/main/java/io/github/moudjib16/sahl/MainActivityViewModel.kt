@@ -11,6 +11,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
+import io.github.moudjib16.sahl.core.featureapi.CounterWidgetSource
+import io.github.moudjib16.sahl.core.featureapi.CountdownWidgetSource
+import io.github.moudjib16.sahl.core.featureapi.HabitsWidgetSource
+import io.github.moudjib16.sahl.core.featureapi.TodoWidgetSource
 import io.github.moudjib16.sahl.release.AvailableUpdate
 import io.github.moudjib16.sahl.release.availableUpdate
 import io.github.moudjib16.sahl.release.fetchLatestReleaseTag
@@ -18,8 +22,10 @@ import io.github.moudjib16.sahl.release.isUpdateCheckDue
 import io.github.moudjib16.sahl.release.shouldShowWhatsNew
 import io.github.moudjib16.sahl.security.needsRelock
 import io.github.moudjib16.sahl.shortcuts.syncLauncherShortcuts
+import io.github.moudjib16.sahl.widgets.WidgetUpdater
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
@@ -36,8 +42,13 @@ enum class LockState { UNKNOWN, LOCKED, UNLOCKED }
 class MainActivityViewModel @Inject constructor(
     private val preferences: UserPreferencesRepository,
     private val clock: Clock,
+    todoWidgetSource: TodoWidgetSource,
+    counterWidgetSource: CounterWidgetSource,
+    habitsWidgetSource: HabitsWidgetSource,
+    countdownWidgetSource: CountdownWidgetSource,
     @ApplicationContext context: Context,
 ) : ViewModel() {
+    private val appContext = context.applicationContext
     private val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
 
     val versionName: String = packageInfo.versionName.orEmpty()
@@ -87,6 +98,19 @@ class MainActivityViewModel @Inject constructor(
             preferences.hiddenFeatures.distinctUntilChanged().collect { hidden ->
                 syncLauncherShortcuts(context, hidden)
             }
+        }
+        viewModelScope.launch {
+            // A widget placed on Home follows the data while the app is open, not only on resume.
+            combine(
+                todoWidgetSource.today,
+                counterWidgetSource.latest,
+                habitsWidgetSource.today,
+                countdownWidgetSource.next,
+            ) { _, _, _, _ -> }.collect { WidgetUpdater.updateAll(appContext) }
+        }
+        viewModelScope.launch {
+            // Widgets paint with the app palette, so a theme change redraws them too.
+            preferences.themeMode.distinctUntilChanged().collect { WidgetUpdater.updateAll(appContext) }
         }
         viewModelScope.launch {
             val current = PackageInfoCompat.getLongVersionCode(packageInfo).toInt()

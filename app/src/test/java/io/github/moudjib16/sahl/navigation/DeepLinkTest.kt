@@ -18,9 +18,20 @@ import io.github.moudjib16.sahl.feature.budget.TransactionEditRoute
 import io.github.moudjib16.sahl.feature.notes.NewNoteDeepLink
 import io.github.moudjib16.sahl.feature.notes.NoteEditRoute
 import io.github.moudjib16.sahl.feature.notes.NotesFeature
+import io.github.moudjib16.sahl.feature.countdown.CountdownDeepLink
+import io.github.moudjib16.sahl.feature.countdown.CountdownFeature
+import io.github.moudjib16.sahl.feature.countdown.CountdownsRoute
+import io.github.moudjib16.sahl.feature.counter.CounterDeepLink
+import io.github.moudjib16.sahl.feature.counter.CounterFeature
+import io.github.moudjib16.sahl.feature.counter.CountersRoute
+import io.github.moudjib16.sahl.feature.habits.HabitsDeepLink
+import io.github.moudjib16.sahl.feature.habits.HabitsFeature
+import io.github.moudjib16.sahl.feature.habits.HabitsRoute
 import io.github.moudjib16.sahl.feature.todo.NewTaskDeepLink
 import io.github.moudjib16.sahl.feature.todo.TaskEditRoute
+import io.github.moudjib16.sahl.feature.todo.TodoDeepLink
 import io.github.moudjib16.sahl.feature.todo.TodoFeature
+import io.github.moudjib16.sahl.feature.todo.TodoRoute
 import io.github.moudjib16.sahl.ui.HomeRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -41,6 +52,9 @@ class DeepLinkTest {
             with(TodoFeature()) { registerGraph(this@apply) }
             with(BudgetFeature()) { registerGraph(this@apply) }
             with(NotesFeature()) { registerGraph(this@apply) }
+            with(CounterFeature()) { registerGraph(this@apply) }
+            with(HabitsFeature()) { registerGraph(this@apply) }
+            with(CountdownFeature()) { registerGraph(this@apply) }
         }
     }
 
@@ -80,6 +94,42 @@ class DeepLinkTest {
         val entry = nav.currentBackStackEntry!!
         assertTrue(entry.destination.hasRoute<NoteEditRoute>())
         assertEquals(NoteEditRoute(noteId = 0L), entry.toRoute<NoteEditRoute>())
+        assertTrue(nav.popBackStack())
+        assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
+    }
+
+    @Test
+    fun todoDeepLinkOpensTaskListWithHomeUnderneath() {
+        val nav = navController()
+        assertTrue(nav.handleDeepLink(deepLinkIntent(TodoDeepLink)))
+        assertTrue(nav.currentDestination!!.hasRoute<TodoRoute>())
+        assertTrue(nav.popBackStack())
+        assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
+    }
+
+    @Test
+    fun counterDeepLinkOpensCounterListWithHomeUnderneath() {
+        val nav = navController()
+        assertTrue(nav.handleDeepLink(deepLinkIntent(CounterDeepLink)))
+        assertTrue(nav.currentDestination!!.hasRoute<CountersRoute>())
+        assertTrue(nav.popBackStack())
+        assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
+    }
+
+    @Test
+    fun habitsDeepLinkOpensHabitListWithHomeUnderneath() {
+        val nav = navController()
+        assertTrue(nav.handleDeepLink(deepLinkIntent(HabitsDeepLink)))
+        assertTrue(nav.currentDestination!!.hasRoute<HabitsRoute>())
+        assertTrue(nav.popBackStack())
+        assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
+    }
+
+    @Test
+    fun countdownDeepLinkOpensCountdownListWithHomeUnderneath() {
+        val nav = navController()
+        assertTrue(nav.handleDeepLink(deepLinkIntent(CountdownDeepLink)))
+        assertTrue(nav.currentDestination!!.hasRoute<CountdownsRoute>())
         assertTrue(nav.popBackStack())
         assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
     }

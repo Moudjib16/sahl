@@ -90,4 +90,29 @@
     <string name="search_empty_title">No matches</string>
     <string name="search_empty_message">Nothing matches “%1$s”.</string>
     <string name="search_see_all">See all (%1$d)</string>
+
+    <string name="widget_todo_name">Tasks today</string>
+    <string name="widget_todo_description">Your tasks for today.</string>
+    <string name="widget_todo_empty">Nothing due today</string>
+    <string name="widget_counter_name">Counter</string>
+    <string name="widget_counter_description">The counter you used last, with a button to add.</string>
+    <string name="widget_counter_empty">No counters yet</string>
+    <string name="widget_counter_add">+%1$d</string>
+    <string name="widget_counter_progress">%1$d of %2$d</string>
+    <string name="widget_habits_name">Habits today</string>
+    <string name="widget_habits_description">The habits scheduled for today.</string>
+    <string name="widget_habits_empty">Nothing scheduled today</string>
+    <string name="widget_countdown_name">Countdown</string>
+    <string name="widget_countdown_description">The next date coming up.</string>
+    <string name="widget_countdown_empty">Nothing coming up</string>
+    <!-- Done of total, on the Tasks and Habits widgets. -->
+    <string name="widget_done_badge">%1$d/%2$d</string>
+    <plurals name="widget_more_tasks">
+        <item quantity="one">%d more task</item>
+        <item quantity="other">%d more tasks</item>
+    </plurals>
+    <plurals name="widget_more_habits">
+        <item quantity="one">%d more habit</item>
+        <item quantity="other">%d more habits</item>
+    </plurals>
 </resources>

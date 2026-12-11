@@ -71,6 +71,12 @@ class TodoRepository @Inject constructor(
         }
     }
 
+    /** Today's tasks, done ones included, for the home-screen widget. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeWidgetToday(): Flow<List<Task>> = currentDate(clock).flatMapLatest { today ->
+        taskDao.observe(null, null, today.startMillis(), today.plusDays(1).startMillis(), "")
+    }
+
     private fun LocalDate.startMillis() = atStartOfDay(clock.zone).toInstant().toEpochMilli()
 
     suspend fun getTask(id: Long): Task? = taskDao.getById(id)

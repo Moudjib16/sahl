@@ -1,0 +1,71 @@
+package io.github.moudjib16.sahl.widgets
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.sp
+import androidx.glance.GlanceId
+import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.provideContent
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import io.github.moudjib16.sahl.R
+import io.github.moudjib16.sahl.core.featureapi.WidgetHabit
+import io.github.moudjib16.sahl.feature.habits.HabitsDeepLink
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+
+/** The habits scheduled today, with today's tick and nothing archived. */
+class HabitsWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val entryPoint = context.widgetEntryPoint()
+        val flow = entryPoint.habitsWidgetSource().today
+        val initial = flow.first()
+        val colorsFlow = context.widgetColorsFlow(entryPoint.preferences())
+        val initialColors = colorsFlow.first()
+        provideContent {
+            val colors by colorsFlow.collectAsState(initial = initialColors)
+            GlanceTheme(colors) { HabitsWidgetContent(flow, initial) }
+        }
+    }
+}
+
+@Composable
+private fun HabitsWidgetContent(flow: Flow<List<WidgetHabit>>, initial: List<WidgetHabit>) {
+    val habits by flow.collectAsState(initial = initial)
+    val context = LocalContext.current
+    WidgetFrame(HabitsDeepLink) {
+        WidgetHeader(
+            title = context.getString(R.string.widget_habits_name),
+            badge = if (habits.isEmpty()) null else context.getString(
+                R.string.widget_done_badge,
+                habits.count { it.isDone },
+                habits.size,
+            ),
+        )
+        if (habits.isEmpty()) {
+            WidgetEmpty(context.getString(R.string.widget_habits_empty))
+        } else {
+            val shown = habits.take(MAX_HABIT_ROWS)
+            shown.forEach { habit -> WidgetCheckRow(label = habit.name, done = habit.isDone) }
+            val rest = habits.size - shown.size
+            if (rest > 0) {
+                Text(
+                    text = context.resources.getQuantityString(R.plurals.widget_more_habits, rest, rest),
+                    maxLines = 1,
+                    style = TextStyle(
+                        color = GlanceTheme.colors.onSurfaceVariant,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+private const val MAX_HABIT_ROWS = 4

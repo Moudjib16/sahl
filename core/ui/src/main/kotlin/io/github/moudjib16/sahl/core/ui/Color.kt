@@ -92,6 +92,16 @@ internal val DarkColors = darkColorScheme(
     surfaceContainerHighest = Color(0xFF2A335C),
 )
 
+/**
+ * The palette a home-screen widget paints with. Glance has no MaterialTheme, so the app module
+ * hands it these colors; wallpaper colors are never used on a widget.
+ */
+fun sahlWidgetColors(dark: Boolean, amoled: Boolean): ColorScheme = when {
+    !dark -> LightColors
+    amoled -> DarkColors.toAmoled()
+    else -> DarkColors
+}
+
 // Pure black backgrounds switch pixels off on OLED screens; raised surfaces keep a hint of indigo.
 internal fun ColorScheme.toAmoled() = copy(
     background = Color.Black,
