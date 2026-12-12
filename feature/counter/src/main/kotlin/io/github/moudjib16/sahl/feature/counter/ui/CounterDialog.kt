@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.moudjib16.sahl.core.common.Digits
 import io.github.moudjib16.sahl.core.ui.SwatchColors
 import io.github.moudjib16.sahl.core.ui.SwatchPicker
 import io.github.moudjib16.sahl.feature.counter.R
@@ -38,8 +39,8 @@ internal fun CounterDialog(
 ) {
     var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
     var color by rememberSaveable { mutableIntStateOf(initial?.color ?: SwatchColors.first()) }
-    var step by rememberSaveable { mutableStateOf((initial?.step ?: 1).toString()) }
-    var target by rememberSaveable { mutableStateOf(initial?.target?.toString().orEmpty()) }
+    var step by rememberSaveable { mutableStateOf(Digits.localize((initial?.step ?: 1).toString())) }
+    var target by rememberSaveable { mutableStateOf(initial?.target?.let { Digits.localize(it.toString()) }.orEmpty()) }
     val stepValue = step.toIntOrNull()?.takeIf { it >= 1 }
     val targetValue = target.toIntOrNull()?.takeIf { it >= 1 }
     val valid = name.isNotBlank() && stepValue != null && (target.isEmpty() || targetValue != null)

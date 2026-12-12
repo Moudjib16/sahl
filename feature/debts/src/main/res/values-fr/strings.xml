@@ -1,0 +1,74 @@
+<resources>
+    <string name="debts_title">Dettes</string>
+
+    <string name="debts_owed_to_me">On me doit</string>
+    <string name="debts_i_owe">Je dois</string>
+    <string name="debts_people">Personnes</string>
+    <string name="debts_settled">Réglées</string>
+    <string name="debts_net">Solde net</string>
+    <string name="debts_new">Nouvelle dette</string>
+
+    <string name="debts_empty_owed_title">Personne ne vous doit rien</string>
+    <string name="debts_empty_owed_message">Prêtez quelque chose et notez-le ici, pour ne pas l\'oublier.</string>
+    <string name="debts_empty_owe_title">Vous ne devez rien à personne</string>
+    <string name="debts_empty_owe_message">Quand vous empruntez, ajoutez-le ici et cochez-le au fur et à mesure des remboursements.</string>
+    <string name="debts_empty_people_title">Aucune dette en cours</string>
+    <string name="debts_empty_people_message">Les personnes à qui vous devez ou qui vous doivent apparaissent ici avec ce qu\'il reste entre vous.</string>
+    <string name="debts_empty_settled_title">Rien de réglé pour l\'instant</string>
+    <string name="debts_empty_settled_message">Une dette arrive ici une fois remboursée.</string>
+
+    <string name="debts_person_owes_you">Vous doit %1$s</string>
+    <string name="debts_you_owe_person">Vous devez %1$s</string>
+    <string name="debts_even">Tout est équilibré</string>
+    <plurals name="debts_open_count">
+        <item quantity="one">%d dette en cours</item>
+        <item quantity="many">%d dettes en cours</item>
+        <item quantity="other">%d dettes en cours</item>
+    </plurals>
+    <string name="debts_of_total">sur %1$s</string>
+    <string name="debts_paid_off">Remboursée</string>
+    <string name="debts_all_clear">Tout est réglé</string>
+    <string name="debts_none_yet">Aucune dette</string>
+    <plurals name="debts_overdue_count">
+        <item quantity="one">%d en retard</item>
+        <item quantity="many">%d en retard</item>
+        <item quantity="other">%d en retard</item>
+    </plurals>
+
+    <string name="debts_today">Aujourd\'hui</string>
+    <string name="debts_yesterday">Hier</string>
+    <string name="debts_due_today">À rendre aujourd\'hui</string>
+    <string name="debts_due">À rendre le %1$s</string>
+    <string name="debts_overdue_since">En retard depuis le %1$s</string>
+
+    <string name="debts_edit_new">Nouvelle dette</string>
+    <string name="debts_edit_existing">Modifier la dette</string>
+    <string name="debts_close">Fermer</string>
+    <string name="debts_save">Enregistrer</string>
+    <string name="debts_person">Personne</string>
+    <string name="debts_note">Note</string>
+    <string name="debts_date">Date</string>
+    <string name="debts_due_date">Date d\'échéance</string>
+    <string name="debts_no_due_date">Aucune échéance</string>
+    <string name="debts_clear_due_date">Supprimer l\'échéance</string>
+    <string name="debts_repaid_so_far">Déjà remboursé : %1$s. Le montant ne peut pas être inférieur.</string>
+
+    <string name="debts_back">Retour</string>
+    <string name="debts_more">Plus d\'options</string>
+    <string name="debts_edit">Modifier</string>
+    <string name="debts_delete">Supprimer</string>
+    <string name="debts_delete_title">Supprimer cette dette ?</string>
+    <string name="debts_delete_message">Ses remboursements sont aussi supprimés.</string>
+    <string name="debts_remaining">Restant</string>
+    <string name="debts_paid_so_far">%1$s remboursés</string>
+    <string name="debts_started">Depuis le %1$s</string>
+    <string name="debts_add_repayment">Ajouter un remboursement</string>
+    <string name="debts_repayments">Remboursements</string>
+    <string name="debts_repayments_empty">Rien de remboursé pour l\'instant.</string>
+    <string name="debts_repayment_deleted">Remboursement supprimé</string>
+    <string name="debts_undo">Annuler</string>
+    <string name="debts_delete_repayment">Supprimer le remboursement</string>
+    <string name="debts_record">Enregistrer</string>
+    <string name="debts_pay_all">Payer le reste (%1$s)</string>
+    <string name="debts_repayment_title">Remboursement</string>
+</resources>

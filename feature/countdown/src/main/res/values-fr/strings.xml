@@ -1,0 +1,60 @@
+<resources>
+    <string name="countdown_title">Comptes à rebours</string>
+
+    <string name="countdown_empty_title">Aucun compte à rebours</string>
+    <string name="countdown_empty_message">Ajoutez un examen, un voyage ou un anniversaire pour voir combien de jours restent.</string>
+    <string name="countdown_nothing_ahead">Rien à venir</string>
+    <string name="countdown_none_upcoming">Aucune date à venir</string>
+
+    <string name="countdown_today">Aujourd\'hui</string>
+    <string name="countdown_tomorrow">Demain</string>
+    <string name="countdown_yesterday">Hier</string>
+    <string name="countdown_earlier_today">Plus tôt aujourd\'hui</string>
+    <plurals name="countdown_hours_left">
+        <item quantity="one">%d heure</item>
+        <item quantity="many">%d heures</item>
+        <item quantity="other">%d heures</item>
+    </plurals>
+    <plurals name="countdown_minutes_left">
+        <item quantity="one">%d minute</item>
+        <item quantity="many">%d minutes</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="countdown_date_and_time">%1$s, %2$s</string>
+    <plurals name="countdown_days_left">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+    <plurals name="countdown_days_ago">
+        <item quantity="one">il y a %d jour</item>
+        <item quantity="many">il y a %d jours</item>
+        <item quantity="other">il y a %d jours</item>
+    </plurals>
+
+    <string name="countdown_past">Passé</string>
+    <string name="countdown_archived">Archivés (%1$d)</string>
+    <string name="countdown_show_archived">Afficher les comptes à rebours archivés</string>
+    <string name="countdown_hide_archived">Masquer les comptes à rebours archivés</string>
+
+    <string name="countdown_new">Nouveau compte à rebours</string>
+    <string name="countdown_edit">Modifier le compte à rebours</string>
+    <string name="countdown_name">Titre</string>
+    <string name="countdown_date">Date</string>
+    <string name="countdown_time">Heure</string>
+    <string name="countdown_add_time">Ajouter une heure</string>
+    <string name="countdown_remove_time">Supprimer l\'heure</string>
+    <string name="countdown_count_in">Compter en</string>
+    <string name="countdown_count_days">Jours</string>
+    <string name="countdown_count_hours">Heures</string>
+    <string name="countdown_save">Enregistrer</string>
+    <string name="countdown_cancel">Annuler</string>
+
+    <string name="countdown_more_options">Plus d\'options pour %1$s</string>
+    <string name="countdown_archive">Archiver</string>
+    <string name="countdown_unarchive">Désarchiver</string>
+    <string name="countdown_delete">Supprimer</string>
+    <string name="countdown_archived_message">Compte à rebours archivé</string>
+    <string name="countdown_deleted">Compte à rebours supprimé</string>
+    <string name="countdown_undo">Annuler</string>
+</resources>

@@ -1,0 +1,123 @@
+<resources>
+    <string name="todo_title">المهام</string>
+    <string name="todo_default_list">شخصي</string>
+    <string name="todo_dashboard_nothing_due">لا شيء مستحق اليوم</string>
+
+    <string name="todo_all_lists">كل القوائم</string>
+    <string name="todo_choose_list">اختر قائمة</string>
+    <string name="todo_search">بحث</string>
+    <string name="todo_search_hint">ابحث في المهام</string>
+    <string name="todo_close_search">إغلاق البحث</string>
+
+    <string name="todo_filter_today">اليوم</string>
+    <string name="todo_filter_upcoming">القادمة</string>
+    <string name="todo_filter_overdue">المتأخرة</string>
+    <string name="todo_filter_completed">المكتملة</string>
+    <string name="todo_filter_all">الكل</string>
+
+    <string name="todo_task_completed">أُنجزت المهمة</string>
+    <string name="todo_task_deleted">حُذفت المهمة</string>
+    <string name="todo_undo">تراجع</string>
+    <string name="todo_delete">حذف</string>
+    <string name="todo_complete">إنجاز</string>
+
+    <string name="todo_due_today">اليوم</string>
+    <string name="todo_due_tomorrow">غدًا</string>
+    <string name="todo_due_yesterday">أمس</string>
+    <string name="todo_due_with_time">%1$s، %2$s</string>
+    <string name="todo_has_reminder">تم ضبط تذكير</string>
+    <string name="todo_priority_low">أولوية منخفضة</string>
+    <string name="todo_priority_medium">أولوية متوسطة</string>
+    <string name="todo_priority_high">أولوية عالية</string>
+
+    <string name="todo_empty_today_title">لا شيء مستحق اليوم</string>
+    <string name="todo_empty_today_message">ستظهر هنا المهام المستحقة اليوم.</string>
+    <string name="todo_empty_upcoming_title">لا شيء مخطط له</string>
+    <string name="todo_empty_upcoming_message">ستظهر هنا المهام المستحقة بعد اليوم.</string>
+    <string name="todo_empty_overdue_title">لا شيء متأخر</string>
+    <string name="todo_empty_overdue_message">لا شيء تجاوز موعد استحقاقه.</string>
+    <string name="todo_empty_completed_title">لا مهام منجزة بعد</string>
+    <string name="todo_empty_completed_message">ستظهر هنا المهام التي تنجزها.</string>
+    <string name="todo_empty_all_title">لا مهام بعد</string>
+    <string name="todo_empty_all_message">اضغط + لإضافة أول مهمة.</string>
+    <string name="todo_empty_search_title">لا نتائج</string>
+    <string name="todo_empty_search_message">لا مهام تحتوي «%1$s».</string>
+
+
+    <string name="todo_add_task">إضافة مهمة</string>
+    <string name="todo_new_task">مهمة جديدة</string>
+    <string name="todo_edit_task">تعديل المهمة</string>
+    <string name="todo_close">إغلاق</string>
+    <string name="todo_save">حفظ</string>
+    <string name="todo_title_hint">ما الذي يجب فعله؟</string>
+    <string name="todo_notes_hint">ملاحظات</string>
+    <string name="todo_due">الاستحقاق</string>
+    <string name="todo_add_date">إضافة تاريخ</string>
+    <string name="todo_add_time">إضافة وقت</string>
+    <string name="todo_remove_due">إزالة تاريخ الاستحقاق</string>
+    <string name="todo_priority">الأولوية</string>
+    <string name="todo_priority_option_none">بدون</string>
+    <string name="todo_priority_option_low">منخفضة</string>
+    <string name="todo_priority_option_medium">متوسطة</string>
+    <string name="todo_priority_option_high">عالية</string>
+    <string name="todo_list">القائمة</string>
+    <string name="todo_reminder">التذكير</string>
+    <string name="todo_add_reminder">إضافة تذكير</string>
+    <string name="todo_remove_reminder">إزالة التذكير</string>
+    <string name="todo_notifications_off">الإشعارات متوقفة لسهل، لذلك لن يظهر هذا التذكير. يمكنك تشغيلها من إعدادات النظام.</string>
+    <string name="todo_cancel">إلغاء</string>
+    <string name="todo_repeat">التكرار</string>
+    <string name="todo_repeat_none">أبدًا</string>
+    <string name="todo_repeat_daily">يوميًا</string>
+    <string name="todo_repeat_weekly">أسبوعيًا</string>
+    <string name="todo_repeat_monthly">شهريًا</string>
+    <string name="todo_repeat_yearly">سنويًا</string>
+    <string name="todo_repeats">يتكرر</string>
+    <string name="todo_subtasks">المهام الفرعية</string>
+    <string name="todo_add_subtask">إضافة مهمة فرعية</string>
+    <string name="todo_subtask_hint">مهمة فرعية</string>
+    <string name="todo_remove_subtask">إزالة المهمة الفرعية</string>
+    <string name="todo_subtask_progress">%1$d/%2$d</string>
+    <string name="todo_subtask_progress_description">أُنجزت %1$d من %2$d مهام فرعية</string>
+    <string name="todo_move_to_today">نقل الكل إلى اليوم</string>
+    <plurals name="todo_moved_to_today">
+        <item quantity="zero">لم تُنقل أي مهمة إلى اليوم</item>
+        <item quantity="one">نُقلت %d مهمة إلى اليوم</item>
+        <item quantity="two">نُقلت مهمتان إلى اليوم</item>
+        <item quantity="few">نُقلت %d مهام إلى اليوم</item>
+        <item quantity="many">نُقلت %d مهمة إلى اليوم</item>
+        <item quantity="other">نُقلت %d مهمة إلى اليوم</item>
+    </plurals>
+
+
+    <string name="todo_manage_lists">إدارة القوائم</string>
+    <string name="todo_lists_title">القوائم</string>
+    <string name="todo_back">رجوع</string>
+    <string name="todo_new_list">قائمة جديدة</string>
+    <string name="todo_edit_list">تعديل القائمة</string>
+    <string name="todo_list_name">الاسم</string>
+    <string name="todo_delete_list">حذف %1$s</string>
+    <string name="todo_delete_list_title">حذف «%1$s»؟</string>
+    <string name="todo_delete_list_message">ستُحذف مهامها أيضًا.</string>
+
+
+    <plurals name="todo_dashboard_open">
+        <item quantity="zero">لا مهام للقيام بها</item>
+        <item quantity="one">%d للقيام به</item>
+        <item quantity="two">مهمتان للقيام بهما</item>
+        <item quantity="few">%d مهام للقيام بها</item>
+        <item quantity="many">%d مهمة للقيام بها</item>
+        <item quantity="other">%d مهمة للقيام بها</item>
+    </plurals>
+    <plurals name="todo_dashboard_overdue">
+        <item quantity="zero">لا شيء متأخر</item>
+        <item quantity="one">%d متأخرة</item>
+        <item quantity="two">مهمتان متأخرتان</item>
+        <item quantity="few">%d مهام متأخرة</item>
+        <item quantity="many">%d مهمة متأخرة</item>
+        <item quantity="other">%d مهمة متأخرة</item>
+    </plurals>
+    <string name="todo_dashboard_all_done">كل شيء منجز اليوم</string>
+    <string name="todo_dashboard_progress">أُنجزت %1$d من %2$d مهام مستحقة اليوم</string>
+    <string name="todo_dashboard_more">+%1$d</string>
+</resources>

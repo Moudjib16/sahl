@@ -42,6 +42,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.moudjib16.sahl.core.common.Digits
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.ui.ConfirmDialog
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
@@ -155,8 +157,8 @@ internal fun HabitDetailContent(
 @Composable
 private fun StatsRow(stats: HabitStats) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Stat(stats.currentStreak.toString(), stringResource(R.string.habits_current_streak), Modifier.weight(1f))
-        Stat(stats.bestStreak.toString(), stringResource(R.string.habits_best_streak), Modifier.weight(1f))
+        Stat(Digits.format(stats.currentStreak.toLong()), stringResource(R.string.habits_current_streak), Modifier.weight(1f))
+        Stat(Digits.format(stats.bestStreak.toLong()), stringResource(R.string.habits_best_streak), Modifier.weight(1f))
     }
 }
 
@@ -184,7 +186,7 @@ private fun MonthCalendar(
 ) {
     val locale = currentLocale()
     val weekdays = weekdays()
-    val title = remember(month, locale) { month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)) }
+    val title = remember(month, locale) { month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale).localized()) }
     val leading = weekdays.indexOf(month.atDay(1).dayOfWeek)
     val cells = List(leading) { null } + (1..month.lengthOfMonth()).map(month::atDay)
 
@@ -249,7 +251,7 @@ private fun DayCell(
 ) {
     val colors = MaterialTheme.colorScheme
     val outline = colors.outline
-    val dateText = remember(date) { date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)) }
+    val dateText = remember(date) { date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).localized()) }
     val description = stringResource(if (done) R.string.habits_day_done else R.string.habits_day_not_done, dateText)
     Box(
         modifier = modifier
@@ -266,7 +268,7 @@ private fun DayCell(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = date.dayOfMonth.toString(),
+            text = Digits.localize(date.dayOfMonth.toString()),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (isToday) FontWeight.Bold else null,
             color = when {

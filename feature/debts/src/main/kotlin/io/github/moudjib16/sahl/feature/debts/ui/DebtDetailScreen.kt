@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.common.MoneyFormatter
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.ui.AmountDisplay
 import io.github.moudjib16.sahl.core.ui.AmountInput
 import io.github.moudjib16.sahl.core.ui.AmountKeypad
@@ -238,7 +239,7 @@ private fun SummaryBlock(summary: DebtSummary, today: LocalDate, currencyCode: S
             }
         }
         Text(
-            text = stringResource(R.string.debts_started, debt.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))),
+            text = stringResource(R.string.debts_started, debt.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).localized())),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

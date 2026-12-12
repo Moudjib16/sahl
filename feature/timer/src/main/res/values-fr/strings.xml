@@ -1,0 +1,46 @@
+<resources>
+    <string name="timer_title">Minuteur d\'étude</string>
+
+    <string name="timer_focus">Concentration</string>
+    <string name="timer_short_break">Pause courte</string>
+    <string name="timer_long_break">Pause longue</string>
+
+    <string name="timer_pause">Pause</string>
+    <string name="timer_resume">Reprendre</string>
+    <string name="timer_stop">Arrêter</string>
+    <string name="timer_skip">Passer</string>
+    <string name="timer_start">Démarrer</string>
+    <string name="timer_start_phase">Démarrer %1$s</string>
+
+    <string name="timer_notification_paused">En pause, %1$s restant</string>
+    <string name="timer_notification_next">Ensuite : %1$s, %2$d min</string>
+    <string name="timer_focus_finished">Concentration terminée</string>
+    <string name="timer_break_finished">Pause terminée</string>
+
+    <string name="timer_label_hint">Qu\'étudiez-vous ? (facultatif)</string>
+    <string name="timer_lengths">%1$d min de concentration, %2$d min de pause</string>
+    <string name="timer_start_phase_minutes">Démarrer %1$s, %2$d min</string>
+    <string name="timer_notifications_off">Autorisez les notifications dans les réglages Android pour que le minuteur sonne quand Sahl est fermé.</string>
+
+    <string name="timer_settings_title">Durées du minuteur</string>
+    <string name="timer_setting_focus">Concentration (minutes)</string>
+    <string name="timer_setting_short_break">Pause courte (minutes)</string>
+    <string name="timer_setting_long_break">Pause longue (minutes)</string>
+    <string name="timer_setting_every">Pause longue après chaque (phases de concentration)</string>
+    <string name="timer_setting_keep_screen_on">Garder l\'écran allumé pendant le minuteur</string>
+    <string name="timer_save">Enregistrer</string>
+    <string name="timer_cancel">Annuler</string>
+
+    <string name="timer_today">Aujourd\'hui</string>
+    <string name="timer_this_week">Cette semaine</string>
+    <string name="timer_no_label">Sans libellé</string>
+    <string name="timer_stats_empty">Le temps de concentration terminé s\'additionne ici, par libellé.</string>
+    <string name="timer_duration_hm">%1$d h %2$d min</string>
+    <string name="timer_duration_m">%d min</string>
+
+    <string name="timer_card_none">Aucune concentration aujourd\'hui</string>
+    <string name="timer_card_today">%1$s de concentration aujourd\'hui</string>
+    <string name="timer_card_left">%d min restantes</string>
+    <string name="timer_card_up">Temps écoulé</string>
+    <string name="timer_card_paused">En pause, %d min restantes</string>
+</resources>

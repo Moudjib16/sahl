@@ -3,6 +3,7 @@ package io.github.moudjib16.sahl.feature.countdown.data
 import android.content.Context
 import android.content.res.Resources
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.featureapi.CountdownWidgetSource
 import io.github.moudjib16.sahl.core.featureapi.WidgetCountdown
 import io.github.moudjib16.sahl.feature.countdown.R
@@ -19,18 +20,18 @@ class CountdownWidgetData @Inject constructor(
     repository: CountdownRepository,
     @ApplicationContext private val context: Context,
 ) : CountdownWidgetSource {
-    private val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-    private val dateTimeFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-
     // The repository ticks every minute; only a real change should reach the widget.
     override val next: Flow<WidgetCountdown?> = repository.next.map { next ->
+        val resources = context.resources
         next.countdown?.let { countdown ->
             WidgetCountdown(
                 id = countdown.id,
                 title = countdown.title,
-                timeLeft = countdown.widgetDaysLeft(context.resources, next.now.toLocalDate()),
-                date = countdown.time?.let { countdown.date.atTime(it).format(dateTimeFormatter) }
-                    ?: countdown.date.format(dateFormatter),
+                timeLeft = countdown.widgetDaysLeft(resources, next.now.toLocalDate()),
+                date = countdown.time?.let {
+                    countdown.date.atTime(it)
+                        .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).localized())
+                } ?: countdown.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).localized()),
                 endsAt = countdown.endsAt(next.now.zone).toInstant(),
             )
         }

@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.ui.EmptyState
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.ui.MoneyText
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
@@ -120,7 +121,7 @@ private fun RecurringItem(row: RecurringRow, currencyCode: String, onStop: () ->
                 text = stringResource(
                     R.string.budget_recurring_next,
                     stringResource(repeatLabel(rule.repeat)),
-                    rule.nextDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
+                    rule.nextDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).localized()),
                     row.account.name,
                 ),
                 maxLines = 1,

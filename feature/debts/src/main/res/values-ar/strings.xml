@@ -1,0 +1,80 @@
+<resources>
+    <string name="debts_title">الديون</string>
+
+    <string name="debts_owed_to_me">لي عند الآخرين</string>
+    <string name="debts_i_owe">عليّ</string>
+    <string name="debts_people">الأشخاص</string>
+    <string name="debts_settled">المسددة</string>
+    <string name="debts_net">الرصيد الصافي</string>
+    <string name="debts_new">دين جديد</string>
+
+    <string name="debts_empty_owed_title">لا أحد مدين لك</string>
+    <string name="debts_empty_owed_message">أقرض شيئًا واكتبه هنا كي لا يُنسى.</string>
+    <string name="debts_empty_owe_title">لست مدينًا لأحد</string>
+    <string name="debts_empty_owe_message">عندما تقترض، أضفه هنا وأشّره أثناء السداد.</string>
+    <string name="debts_empty_people_title">لا ديون مفتوحة</string>
+    <string name="debts_empty_people_message">يظهر هنا من تدين له أو من يدين لك، مع ما بقي بينكما.</string>
+    <string name="debts_empty_settled_title">لا شيء مسدد بعد</string>
+    <string name="debts_empty_settled_message">ينتقل الدين إلى هنا بعد سداده.</string>
+
+    <string name="debts_person_owes_you">يدين لك بـ %1$s</string>
+    <string name="debts_you_owe_person">تدين لـ %1$s</string>
+    <string name="debts_even">متوازن</string>
+    <plurals name="debts_open_count">
+        <item quantity="zero">لا ديون مفتوحة</item>
+        <item quantity="one">%d دين مفتوح</item>
+        <item quantity="two">دينان مفتوحان</item>
+        <item quantity="few">%d ديون مفتوحة</item>
+        <item quantity="many">%d دينًا مفتوحًا</item>
+        <item quantity="other">%d دين مفتوح</item>
+    </plurals>
+    <string name="debts_of_total">من %1$s</string>
+    <string name="debts_paid_off">مسدد</string>
+    <string name="debts_all_clear">كل شيء مسدد</string>
+    <string name="debts_none_yet">لا ديون بعد</string>
+    <plurals name="debts_overdue_count">
+        <item quantity="zero">لا شيء متأخر</item>
+        <item quantity="one">%d متأخر</item>
+        <item quantity="two">دينان متأخران</item>
+        <item quantity="few">%d ديون متأخرة</item>
+        <item quantity="many">%d دينًا متأخرًا</item>
+        <item quantity="other">%d دين متأخر</item>
+    </plurals>
+
+    <string name="debts_today">اليوم</string>
+    <string name="debts_yesterday">أمس</string>
+    <string name="debts_due_today">مستحق اليوم</string>
+    <string name="debts_due">مستحق %1$s</string>
+    <string name="debts_overdue_since">متأخر منذ %1$s</string>
+
+    <string name="debts_edit_new">دين جديد</string>
+    <string name="debts_edit_existing">تعديل الدين</string>
+    <string name="debts_close">إغلاق</string>
+    <string name="debts_save">حفظ</string>
+    <string name="debts_person">الشخص</string>
+    <string name="debts_note">ملاحظة</string>
+    <string name="debts_date">التاريخ</string>
+    <string name="debts_due_date">تاريخ الاستحقاق</string>
+    <string name="debts_no_due_date">بلا تاريخ استحقاق</string>
+    <string name="debts_clear_due_date">إزالة تاريخ الاستحقاق</string>
+    <string name="debts_repaid_so_far">سُدد حتى الآن: %1$s. لا يمكن أن يكون المبلغ أقل.</string>
+
+    <string name="debts_back">رجوع</string>
+    <string name="debts_more">خيارات إضافية</string>
+    <string name="debts_edit">تعديل</string>
+    <string name="debts_delete">حذف</string>
+    <string name="debts_delete_title">حذف هذا الدين؟</string>
+    <string name="debts_delete_message">تُحذف دفعاته أيضًا.</string>
+    <string name="debts_remaining">المتبقي</string>
+    <string name="debts_paid_so_far">%1$s سُددت</string>
+    <string name="debts_started">منذ %1$s</string>
+    <string name="debts_add_repayment">إضافة دفعة</string>
+    <string name="debts_repayments">الدفعات</string>
+    <string name="debts_repayments_empty">لا شيء مسدد بعد.</string>
+    <string name="debts_repayment_deleted">حُذفت الدفعة</string>
+    <string name="debts_undo">تراجع</string>
+    <string name="debts_delete_repayment">حذف الدفعة</string>
+    <string name="debts_record">تسجيل</string>
+    <string name="debts_pay_all">سداد الباقي (%1$s)</string>
+    <string name="debts_repayment_title">الدفعة</string>
+</resources>

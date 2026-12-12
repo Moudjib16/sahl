@@ -50,6 +50,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.moudjib16.sahl.core.common.Digits
 import io.github.moudjib16.sahl.core.notifications.canPostNotifications
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.StarDial
@@ -302,10 +303,10 @@ private fun SettingsDialog(
     onDismiss: () -> Unit,
     onSave: (TimerSettings, keepScreenOn: Boolean) -> Unit,
 ) {
-    var focus by rememberSaveable { mutableStateOf(initial.focusMinutes.toString()) }
-    var shortBreak by rememberSaveable { mutableStateOf(initial.shortBreakMinutes.toString()) }
-    var longBreak by rememberSaveable { mutableStateOf(initial.longBreakMinutes.toString()) }
-    var every by rememberSaveable { mutableStateOf(initial.longBreakEvery.toString()) }
+    var focus by rememberSaveable { mutableStateOf(Digits.localize(initial.focusMinutes.toString())) }
+    var shortBreak by rememberSaveable { mutableStateOf(Digits.localize(initial.shortBreakMinutes.toString())) }
+    var longBreak by rememberSaveable { mutableStateOf(Digits.localize(initial.longBreakMinutes.toString())) }
+    var every by rememberSaveable { mutableStateOf(Digits.localize(initial.longBreakEvery.toString())) }
     var keepScreenOn by rememberSaveable { mutableStateOf(initialKeepScreenOn) }
     val edited = TimerSettings(
         focusMinutes = focus.toIntOrNull() ?: 0,
@@ -345,7 +346,7 @@ private fun NumberField(value: String, label: Int, range: IntRange, onChange: (S
         value = value,
         onValueChange = { onChange(it.filter(Char::isDigit).take(3)) },
         label = { Text(stringResource(label)) },
-        supportingText = { Text("${range.first}–${range.last}") },
+        supportingText = { Text(Digits.localize("${range.first}–${range.last}")) },
         isError = value.toIntOrNull() !in range,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

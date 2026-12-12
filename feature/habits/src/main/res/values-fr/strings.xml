@@ -1,0 +1,45 @@
+<resources>
+    <string name="habits_title">Habitudes</string>
+
+    <string name="habits_empty_title">Aucune habitude</string>
+    <string name="habits_empty_message">Ajoutez quelque chose que vous voulez faire régulièrement, puis cochez-le chaque jour.</string>
+    <string name="habits_nothing_today">Rien de prévu aujourd\'hui.</string>
+    <string name="habits_not_today">Pas aujourd\'hui (%1$d)</string>
+    <string name="habits_archived">Archivées (%1$d)</string>
+    <string name="habits_show_section">Afficher</string>
+    <string name="habits_hide_section">Masquer</string>
+
+    <plurals name="habits_streak">
+        <item quantity="one">série de %d jour</item>
+        <item quantity="many">série de %d jours</item>
+        <item quantity="other">série de %d jours</item>
+    </plurals>
+    <string name="habits_every_day">Chaque jour</string>
+
+    <string name="habits_new">Nouvelle habitude</string>
+    <string name="habits_edit">Modifier l\'habitude</string>
+    <string name="habits_name">Nom</string>
+    <string name="habits_days">Jours</string>
+    <string name="habits_save">Enregistrer</string>
+    <string name="habits_cancel">Annuler</string>
+    <string name="habits_more_options">Plus d\'options pour %1$s</string>
+    <string name="habits_more">Plus d\'options</string>
+    <string name="habits_move_up">Monter</string>
+    <string name="habits_move_down">Descendre</string>
+    <string name="habits_archive">Archiver</string>
+    <string name="habits_unarchive">Désarchiver</string>
+    <string name="habits_delete">Supprimer</string>
+    <string name="habits_delete_title">Supprimer %1$s ?</string>
+    <string name="habits_delete_message">Tout son historique est aussi supprimé.</string>
+    <string name="habits_back">Retour</string>
+
+    <string name="habits_current_streak">Série actuelle</string>
+    <string name="habits_best_streak">Meilleure série</string>
+    <string name="habits_previous_month">Mois précédent</string>
+    <string name="habits_next_month">Mois suivant</string>
+    <string name="habits_day_done">%1$s, fait</string>
+    <string name="habits_day_not_done">%1$s, non fait</string>
+
+    <string name="habits_card_progress">%1$d sur %2$d aujourd\'hui</string>
+    <string name="habits_card_all_done">Tout est fait aujourd\'hui</string>
+</resources>

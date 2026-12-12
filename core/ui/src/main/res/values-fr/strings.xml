@@ -1,0 +1,19 @@
+<resources>
+    <string name="cancel">Annuler</string>
+    <string name="ok">OK</string>
+    <string name="pick_time">Choisir une heure</string>
+    <string name="amount_description">Montant, %1$s %2$s</string>
+    <string name="keypad_separator">Séparateur décimal</string>
+    <string name="keypad_backspace">Supprimer le dernier chiffre</string>
+    <string name="swatch_teal">Bleu canard</string>
+    <string name="swatch_saffron">Safran</string>
+    <string name="swatch_brick">Brique</string>
+    <string name="swatch_indigo">Indigo</string>
+    <string name="swatch_olive">Olive</string>
+    <string name="swatch_plum">Prune</string>
+    <string name="swatch_sky">Ciel</string>
+    <string name="swatch_slate">Ardoise</string>
+    <string name="reorder">Réorganiser %1$s</string>
+    <string name="move_up">Monter</string>
+    <string name="move_down">Descendre</string>
+</resources>
