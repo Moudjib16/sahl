@@ -30,7 +30,7 @@ class TodoSearchSourceTest {
             .allowMainThreadQueries()
             .build()
         repository = TodoRepository(database, clock, FakeReminderScheduler())
-        source = TodoSearchSource(repository, completedLabel = "Completed")
+        source = TodoSearchSource(repository, completedLabel = { "Completed" })
     }
 
     @After

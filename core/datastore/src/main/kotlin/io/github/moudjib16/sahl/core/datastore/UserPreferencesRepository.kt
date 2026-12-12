@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import io.github.moudjib16.sahl.core.common.AppLanguage
+import io.github.moudjib16.sahl.core.common.DigitStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -45,6 +47,20 @@ class UserPreferencesRepository @Inject constructor(
 
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[THEME_MODE] = mode.name }
+    }
+
+    /** The app language; SYSTEM follows the phone and falls back to English. */
+    val appLanguage: Flow<AppLanguage> = preferences.map(::appLanguageOf)
+
+    suspend fun setAppLanguage(language: AppLanguage) {
+        dataStore.edit { it[APP_LANGUAGE] = language.name }
+    }
+
+    /** Latin digits unless the user asks for Arabic-Indic ones. */
+    val digitStyle: Flow<DigitStyle> = preferences.map(::digitStyleOf)
+
+    suspend fun setDigitStyle(digits: DigitStyle) {
+        dataStore.edit { it[DIGIT_STYLE] = digits.name }
     }
 
     /**
@@ -195,8 +211,17 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[FEATURE_ORDER] = featureIds.joinToString(",") }
     }
 
-    private companion object {
-        val THEME_MODE = stringPreferencesKey("theme_mode")
+    companion object {
+        // Read by the Application before Hilt exists, so the names live in one place.
+        fun appLanguageOf(preferences: Preferences): AppLanguage =
+            AppLanguage.entries.find { it.name == preferences[APP_LANGUAGE] } ?: AppLanguage.SYSTEM
+
+        fun digitStyleOf(preferences: Preferences): DigitStyle =
+            DigitStyle.entries.find { it.name == preferences[DIGIT_STYLE] } ?: DigitStyle.LATIN
+
+        private val THEME_MODE = stringPreferencesKey("theme_mode")
+        private val APP_LANGUAGE = stringPreferencesKey("app_language")
+        private val DIGIT_STYLE = stringPreferencesKey("digit_style")
         val CURRENCY_CODE = stringPreferencesKey("currency_code")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val APP_LOCK = booleanPreferencesKey("app_lock")

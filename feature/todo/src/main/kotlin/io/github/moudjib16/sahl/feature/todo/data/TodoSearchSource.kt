@@ -13,22 +13,23 @@ import javax.inject.Inject
 
 class TodoSearchSource internal constructor(
     private val repository: TodoRepository,
-    private val completedLabel: String,
+    private val completedLabel: () -> String,
 ) : SearchSource {
     @Inject
     constructor(
         repository: TodoRepository,
         @ApplicationContext context: Context,
-    ) : this(repository, context.getString(R.string.todo_filter_completed))
+    ) : this(repository, { context.getString(R.string.todo_filter_completed) })
 
     override val featureId: String = "todo"
 
     override fun search(query: String): Flow<List<SearchResult>> = repository.search(query).map { tasks ->
+        val label = completedLabel()
         tasks.map { task ->
             val snippet = matchingSnippet(task.notes, query)
             val detail = when {
-                task.isDone && snippet != null -> "$completedLabel · $snippet"
-                task.isDone -> completedLabel
+                task.isDone && snippet != null -> "$label · $snippet"
+                task.isDone -> label
                 else -> snippet
             }
             SearchResult(

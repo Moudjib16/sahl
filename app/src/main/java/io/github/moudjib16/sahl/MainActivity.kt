@@ -1,5 +1,6 @@
 package io.github.moudjib16.sahl
 
+import android.content.Context
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -31,6 +32,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.moudjib16.sahl.core.common.AppLocale
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.featureapi.SearchSource
@@ -58,6 +60,12 @@ class MainActivity : FragmentActivity() {
     lateinit var searchSources: Set<@JvmSuppressWildcards SearchSource>
 
     private val viewModel: MainActivityViewModel by viewModels()
+
+    // Activities are created from the package's configuration, not the Application's, so the app's
+    // language has to be applied here too.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

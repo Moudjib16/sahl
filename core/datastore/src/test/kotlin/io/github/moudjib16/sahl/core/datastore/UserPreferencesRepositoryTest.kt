@@ -1,6 +1,8 @@
 package io.github.moudjib16.sahl.core.datastore
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import io.github.moudjib16.sahl.core.common.AppLanguage
+import io.github.moudjib16.sahl.core.common.DigitStyle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -108,5 +110,23 @@ class UserPreferencesRepositoryTest {
         repository.setFeatureHidden("budget", true)
         repository.setFeatureHidden("budget", false)
         assertEquals(setOf("todo"), repository.pinnedFeatures.first())
+    }
+
+    @Test
+    fun appLanguageFollowsThePhoneUntilChosen() = runTest {
+        val repository = repository(backgroundScope)
+        assertEquals(AppLanguage.SYSTEM, repository.appLanguage.first())
+        repository.setAppLanguage(AppLanguage.ARABIC)
+        assertEquals(AppLanguage.ARABIC, repository.appLanguage.first())
+        repository.setAppLanguage(AppLanguage.SYSTEM)
+        assertEquals(AppLanguage.SYSTEM, repository.appLanguage.first())
+    }
+
+    @Test
+    fun digitStyleIsLatinUntilArabicIndicIsChosen() = runTest {
+        val repository = repository(backgroundScope)
+        assertEquals(DigitStyle.LATIN, repository.digitStyle.first())
+        repository.setDigitStyle(DigitStyle.ARABIC_INDIC)
+        assertEquals(DigitStyle.ARABIC_INDIC, repository.digitStyle.first())
     }
 }

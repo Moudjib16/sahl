@@ -50,9 +50,9 @@ class DebtsSearchSourceTest {
         val source = DebtsSearchSource(
             repository = repository,
             preferences = preferences,
-            owedToMeLabel = "Owed to me",
-            iOweLabel = "I owe",
-            paidOffLabel = "Paid off",
+            owedToMeLabel = { "Owed to me" },
+            iOweLabel = { "I owe" },
+            paidOffLabel = { "Paid off" },
         )
 
         val settledId = repository.add("Karim", DebtDirection.I_OWE, 50_000, today, null, "Taxi")
