@@ -38,6 +38,7 @@ import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.featureapi.SearchSource
 import io.github.moudjib16.sahl.core.ui.LocalWeekStart
 import io.github.moudjib16.sahl.core.ui.SahlTheme
+import io.github.moudjib16.sahl.core.ui.SPLASH_ANIMATION_MILLIS
 import io.github.moudjib16.sahl.core.ui.ZelligeSplash
 import io.github.moudjib16.sahl.security.authenticate
 import io.github.moudjib16.sahl.ui.LockScreen
@@ -100,7 +101,7 @@ class MainActivity : FragmentActivity() {
             // Saveable, so rotating the phone doesn't replay the splash.
             var splashVisible by rememberSaveable { mutableStateOf(true) }
             LaunchedEffect(Unit) {
-                delay(SPLASH_MILLIS)
+                delay(SPLASH_ANIMATION_MILLIS + SPLASH_HOLD_MILLIS)
                 splashVisible = false
             }
 
@@ -144,7 +145,7 @@ class MainActivity : FragmentActivity() {
                         enter = EnterTransition.None,
                         exit = fadeOut(tween(durationMillis = 350)),
                     ) {
-                        ZelligeSplash()
+                        ZelligeSplash(animated = true)
                     }
                 }
             }
@@ -164,4 +165,5 @@ class MainActivity : FragmentActivity() {
     }
 }
 
-private const val SPLASH_MILLIS = 1200L
+// The finished word stays a moment before the fade, so it can be read.
+private const val SPLASH_HOLD_MILLIS = 300L
