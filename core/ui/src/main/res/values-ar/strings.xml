@@ -1,0 +1,19 @@
+<resources>
+    <string name="cancel">إلغاء</string>
+    <string name="ok">حسنًا</string>
+    <string name="pick_time">اختر وقتًا</string>
+    <string name="amount_description">المبلغ، %1$s %2$s</string>
+    <string name="keypad_separator">الفاصل العشري</string>
+    <string name="keypad_backspace">حذف آخر رقم</string>
+    <string name="swatch_teal">أزرق مخضر</string>
+    <string name="swatch_saffron">زعفراني</string>
+    <string name="swatch_brick">طوبي</string>
+    <string name="swatch_indigo">نيلي</string>
+    <string name="swatch_olive">زيتوني</string>
+    <string name="swatch_plum">برقوقي</string>
+    <string name="swatch_sky">سماوي</string>
+    <string name="swatch_slate">أردوازي</string>
+    <string name="reorder">إعادة ترتيب %1$s</string>
+    <string name="move_up">أعلى</string>
+    <string name="move_down">أسفل</string>
+</resources>

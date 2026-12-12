@@ -8,6 +8,7 @@ android {
 }
 
 dependencies {
+    api(project(":core:common"))
     api(libs.androidx.datastore.preferences)
     testImplementation(libs.kotlinx.coroutines.test)
 }

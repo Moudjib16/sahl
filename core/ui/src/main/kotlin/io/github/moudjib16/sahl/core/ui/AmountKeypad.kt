@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.moudjib16.sahl.core.common.Digits
 import java.text.DecimalFormatSymbols
 
 /** The typed amount in large type with its currency code; [AmountInput] produces [amountText]. */
@@ -61,7 +62,7 @@ fun AmountKeypad(showSeparator: Boolean, onDigit: (Char) -> Unit, onSeparator: (
     ) {
         listOf("123", "456", "789").forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { digit -> Key(onClick = { onDigit(digit) }) { KeyText(digit.toString()) } }
+                row.forEach { digit -> Key(onClick = { onDigit(digit) }) { KeyText(Digits.localize(digit.toString())) } }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -71,7 +72,7 @@ fun AmountKeypad(showSeparator: Boolean, onDigit: (Char) -> Unit, onSeparator: (
             } else {
                 Spacer(Modifier.weight(1f))
             }
-            Key(onClick = { onDigit('0') }) { KeyText("0") }
+            Key(onClick = { onDigit('0') }) { KeyText(Digits.localize("0")) }
             Key(onClick = onBackspace) {
                 Icon(Backspace, contentDescription = stringResource(R.string.keypad_backspace))
             }

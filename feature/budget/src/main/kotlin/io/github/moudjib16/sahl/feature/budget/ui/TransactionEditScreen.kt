@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.ui.AmountDisplay
 import io.github.moudjib16.sahl.core.ui.AmountInput
 import io.github.moudjib16.sahl.core.ui.AmountKeypad
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.ui.DateDialog
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
@@ -298,7 +299,7 @@ private fun dateLabel(date: LocalDate): String {
     return when (date) {
         today -> stringResource(R.string.budget_today)
         today.minusDays(1) -> stringResource(R.string.budget_yesterday)
-        else -> date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+        else -> date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).localized())
     }
 }
 

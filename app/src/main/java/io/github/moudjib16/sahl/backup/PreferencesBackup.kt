@@ -2,6 +2,8 @@ package io.github.moudjib16.sahl.backup
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.moudjib16.sahl.core.common.AppLanguage
+import io.github.moudjib16.sahl.core.common.DigitStyle
 import io.github.moudjib16.sahl.core.datastore.SUPPORTED_CURRENCIES
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
@@ -23,6 +25,8 @@ import javax.inject.Inject
 internal data class PreferencesBackupData(
     val themeMode: String? = null,
     val dynamicColor: Boolean? = null,
+    val appLanguage: String? = null,
+    val digitStyle: String? = null,
     val currencyCode: String? = null,
     val appLock: Boolean? = null,
     val hiddenFeatures: Set<String>? = null,
@@ -35,6 +39,7 @@ internal data class PreferencesBackupData(
     val defaultReminderMinutes: Int? = null,
     val backupReminder: Boolean? = null,
     val updateCheck: Boolean? = null,
+    val splashAnimation: Boolean? = null,
 )
 
 /**
@@ -57,6 +62,8 @@ class PreferencesBackup internal constructor(
         PreferencesBackupData(
             themeMode = preferences.themeMode.first().name,
             dynamicColor = preferences.dynamicColor.first(),
+            appLanguage = preferences.appLanguage.first().name,
+            digitStyle = preferences.digitStyle.first().name,
             currencyCode = preferences.currencyCode.first(),
             appLock = preferences.appLockEnabled.first(),
             hiddenFeatures = preferences.hiddenFeatures.first(),
@@ -68,6 +75,7 @@ class PreferencesBackup internal constructor(
             defaultReminderMinutes = preferences.defaultReminderTime.first().let { it.hour * 60 + it.minute },
             backupReminder = preferences.backupReminderEnabled.first(),
             updateCheck = preferences.updateCheckEnabled.first(),
+            splashAnimation = preferences.splashAnimation.first(),
         ),
     )
 
@@ -78,6 +86,8 @@ class PreferencesBackup internal constructor(
         return {
             ThemeMode.entries.find { it.name == backup.themeMode }?.let { preferences.setThemeMode(it) }
             backup.dynamicColor?.let { preferences.setDynamicColor(it) }
+            AppLanguage.entries.find { it.name == backup.appLanguage }?.let { preferences.setAppLanguage(it) }
+            DigitStyle.entries.find { it.name == backup.digitStyle }?.let { preferences.setDigitStyle(it) }
             backup.currencyCode?.takeIf { it in SUPPORTED_CURRENCIES }?.let { preferences.setCurrencyCode(it) }
             // On a phone without a screen lock the app could never be opened again.
             backup.appLock?.let { preferences.setAppLockEnabled(it && appLockAvailable()) }
@@ -94,6 +104,7 @@ class PreferencesBackup internal constructor(
             backup.defaultReminderMinutes?.takeIf { it in 0 until 24 * 60 }?.let { preferences.setDefaultReminderTime(LocalTime.of(it / 60, it % 60)) }
             backup.backupReminder?.let { preferences.setBackupReminderEnabled(it, clock.instant()) }
             backup.updateCheck?.let { preferences.setUpdateCheckEnabled(it) }
+            backup.splashAnimation?.let { preferences.setSplashAnimation(it) }
         }
     }
 }

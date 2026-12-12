@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.moudjib16.sahl.R
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.SahlIcons
@@ -85,7 +86,7 @@ internal fun HomeScreen(
 private fun Header(modifier: Modifier = Modifier) {
     val date = remember {
         val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM")
-        LocalDate.now().format(DateTimeFormatter.ofPattern(pattern))
+        LocalDate.now().format(DateTimeFormatter.ofPattern(pattern).localized())
     }
     Column(modifier) {
         Text(

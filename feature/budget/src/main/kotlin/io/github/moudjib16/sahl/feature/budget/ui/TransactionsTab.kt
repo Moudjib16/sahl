@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.MoneyText
 import io.github.moudjib16.sahl.core.ui.SahlIcons
@@ -71,7 +72,7 @@ internal fun TransactionsTab(
                 message = stringResource(R.string.budget_empty_filtered_message),
             )
             state.days.isEmpty() -> EmptyState(
-                title = stringResource(R.string.budget_empty_transactions_title, month.format(MonthFormat)),
+                title = stringResource(R.string.budget_empty_transactions_title, month.format(MonthFormat.localized())),
                 message = stringResource(R.string.budget_empty_transactions_message),
             )
             else -> TransactionList(state, onDelete, onOpen)
@@ -296,6 +297,6 @@ private fun dayLabel(date: LocalDate): String {
     return when (date) {
         today -> stringResource(R.string.budget_today)
         today.minusDays(1) -> stringResource(R.string.budget_yesterday)
-        else -> date.format(DayFormat)
+        else -> date.format(DayFormat.localized())
     }
 }

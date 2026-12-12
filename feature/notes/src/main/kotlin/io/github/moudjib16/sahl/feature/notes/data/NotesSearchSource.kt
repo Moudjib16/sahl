@@ -13,22 +13,23 @@ import javax.inject.Inject
 
 class NotesSearchSource internal constructor(
     private val repository: NotesRepository,
-    private val untitledLabel: String,
+    private val untitledLabel: () -> String,
 ) : SearchSource {
     @Inject
     constructor(
         repository: NotesRepository,
         @ApplicationContext context: Context,
-    ) : this(repository, context.getString(R.string.notes_untitled))
+    ) : this(repository, { context.getString(R.string.notes_untitled) })
 
     override val featureId: String = "notes"
 
     override fun search(query: String): Flow<List<SearchResult>> = repository.search(query).map { notes ->
+        val label = untitledLabel()
         notes.map { note ->
             val trimmedBody = note.body.trim()
             val title = note.title.trim()
                 .ifEmpty { trimmedBody.lineSequence().firstOrNull().orEmpty() }
-                .ifEmpty { untitledLabel }
+                .ifEmpty { label }
             val detailSource = if (note.title.isBlank()) trimmedBody.substringAfter('\n', "") else trimmedBody
             SearchResult(
                 title = title,

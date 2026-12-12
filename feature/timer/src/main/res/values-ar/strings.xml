@@ -1,0 +1,46 @@
+<resources>
+    <string name="timer_title">مؤقت الدراسة</string>
+
+    <string name="timer_focus">تركيز</string>
+    <string name="timer_short_break">استراحة قصيرة</string>
+    <string name="timer_long_break">استراحة طويلة</string>
+
+    <string name="timer_pause">إيقاف مؤقت</string>
+    <string name="timer_resume">استئناف</string>
+    <string name="timer_stop">إنهاء</string>
+    <string name="timer_skip">تخطي</string>
+    <string name="timer_start">بدء</string>
+    <string name="timer_start_phase">بدء %1$s</string>
+
+    <string name="timer_notification_paused">متوقف مؤقتًا، بقي %1$s</string>
+    <string name="timer_notification_next">التالي: %1$s، %2$d دقيقة</string>
+    <string name="timer_focus_finished">انتهى التركيز</string>
+    <string name="timer_break_finished">انتهت الاستراحة</string>
+
+    <string name="timer_label_hint">ماذا تدرس؟ (اختياري)</string>
+    <string name="timer_lengths">%1$d دقيقة تركيز، %2$d دقيقة استراحة</string>
+    <string name="timer_start_phase_minutes">بدء %1$s، %2$d دقيقة</string>
+    <string name="timer_notifications_off">اسمح بالإشعارات في إعدادات أندرويد ليرنّ المؤقت عندما يكون سهل مغلقًا.</string>
+
+    <string name="timer_settings_title">أطوال المؤقت</string>
+    <string name="timer_setting_focus">التركيز (دقائق)</string>
+    <string name="timer_setting_short_break">استراحة قصيرة (دقائق)</string>
+    <string name="timer_setting_long_break">استراحة طويلة (دقائق)</string>
+    <string name="timer_setting_every">استراحة طويلة بعد كل (مراحل تركيز)</string>
+    <string name="timer_setting_keep_screen_on">إبقاء الشاشة مضاءة أثناء عمل المؤقت</string>
+    <string name="timer_save">حفظ</string>
+    <string name="timer_cancel">إلغاء</string>
+
+    <string name="timer_today">اليوم</string>
+    <string name="timer_this_week">هذا الأسبوع</string>
+    <string name="timer_no_label">بلا تسمية</string>
+    <string name="timer_stats_empty">يُجمع هنا وقت التركيز المكتمل، حسب التسمية.</string>
+    <string name="timer_duration_hm">%1$d ساعة %2$d دقيقة</string>
+    <string name="timer_duration_m">%d دقيقة</string>
+
+    <string name="timer_card_none">لا تركيز اليوم بعد</string>
+    <string name="timer_card_today">تركيز %1$s اليوم</string>
+    <string name="timer_card_left">بقي %d دقيقة</string>
+    <string name="timer_card_up">انتهى الوقت</string>
+    <string name="timer_card_paused">متوقف مؤقتًا، بقي %d دقيقة</string>
+</resources>

@@ -1,0 +1,48 @@
+<resources>
+    <string name="habits_title">العادات</string>
+
+    <string name="habits_empty_title">لا عادات بعد</string>
+    <string name="habits_empty_message">أضف شيئًا تريد فعله بانتظام، ثم أشّره كل يوم.</string>
+    <string name="habits_nothing_today">لا شيء مجدول اليوم.</string>
+    <string name="habits_not_today">ليس اليوم (%1$d)</string>
+    <string name="habits_archived">المؤرشفة (%1$d)</string>
+    <string name="habits_show_section">إظهار</string>
+    <string name="habits_hide_section">إخفاء</string>
+
+    <plurals name="habits_streak">
+        <item quantity="zero">لا أيام متتالية</item>
+        <item quantity="one">سلسلة %d يوم</item>
+        <item quantity="two">سلسلة يومين</item>
+        <item quantity="few">سلسلة %d أيام</item>
+        <item quantity="many">سلسلة %d يومًا</item>
+        <item quantity="other">سلسلة %d يوم</item>
+    </plurals>
+    <string name="habits_every_day">كل يوم</string>
+
+    <string name="habits_new">عادة جديدة</string>
+    <string name="habits_edit">تعديل العادة</string>
+    <string name="habits_name">الاسم</string>
+    <string name="habits_days">الأيام</string>
+    <string name="habits_save">حفظ</string>
+    <string name="habits_cancel">إلغاء</string>
+    <string name="habits_more_options">خيارات إضافية لـ %1$s</string>
+    <string name="habits_more">خيارات إضافية</string>
+    <string name="habits_move_up">أعلى</string>
+    <string name="habits_move_down">أسفل</string>
+    <string name="habits_archive">أرشفة</string>
+    <string name="habits_unarchive">إلغاء الأرشفة</string>
+    <string name="habits_delete">حذف</string>
+    <string name="habits_delete_title">حذف %1$s؟</string>
+    <string name="habits_delete_message">يُحذف سجلها كله أيضًا.</string>
+    <string name="habits_back">رجوع</string>
+
+    <string name="habits_current_streak">السلسلة الحالية</string>
+    <string name="habits_best_streak">أفضل سلسلة</string>
+    <string name="habits_previous_month">الشهر السابق</string>
+    <string name="habits_next_month">الشهر التالي</string>
+    <string name="habits_day_done">%1$s، منجز</string>
+    <string name="habits_day_not_done">%1$s، غير منجز</string>
+
+    <string name="habits_card_progress">%1$d من %2$d اليوم</string>
+    <string name="habits_card_all_done">كل شيء منجز اليوم</string>
+</resources>

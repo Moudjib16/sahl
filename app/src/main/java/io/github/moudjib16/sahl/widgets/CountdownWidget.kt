@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.text.BidiFormatter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -67,7 +68,8 @@ private fun CountdownWidgetContent(flow: Flow<WidgetCountdown?>, initial: Widget
                 ),
             )
             Text(
-                text = countdown.date,
+                // The launcher's paragraph is LTR, so wrap for an LTR context (not the app locale's).
+                text = BidiFormatter.getInstance(false).unicodeWrap(countdown.date),
                 maxLines = 1,
                 modifier = GlanceModifier.padding(top = 2.dp),
                 style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),

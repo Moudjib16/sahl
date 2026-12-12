@@ -3,6 +3,7 @@ package io.github.moudjib16.sahl.feature.countdown.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.ui.timeText
 import io.github.moudjib16.sahl.feature.countdown.R
 import io.github.moudjib16.sahl.feature.countdown.data.Countdown
@@ -53,7 +54,7 @@ internal fun Countdown.dateText(): String {
     return stringResource(R.string.countdown_date_and_time, date.fullText(), timeText(time))
 }
 
-private fun LocalDate.fullText(): String = format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL))
+private fun LocalDate.fullText(): String = format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).localized())
 
 /** The date without the weekday, such as "January 18, 2027", for narrow places like the dialog's button. */
-internal fun LocalDate.longText(): String = format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))
+internal fun LocalDate.longText(): String = format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).localized())

@@ -1,0 +1,10 @@
+<resources>
+    <string name="channel_task_reminders">تذكيرات المهام</string>
+    <string name="channel_task_reminders_description">تنبيهات في وقت التذكير الذي تحدده لمهمة</string>
+    <string name="channel_timer_running">المؤقت يعمل</string>
+    <string name="channel_timer_running_description">العدّ التنازلي المعروض أثناء عمل مؤقت الدراسة</string>
+    <string name="channel_timer_finished">انتهى المؤقت</string>
+    <string name="channel_timer_finished_description">صوت واهتزاز عند انتهاء التركيز أو الاستراحة</string>
+    <string name="channel_backup_reminders">تذكيرات النسخ الاحتياطي</string>
+    <string name="channel_backup_reminders_description">تذكير شهري بتصدير بياناتك</string>
+</resources>

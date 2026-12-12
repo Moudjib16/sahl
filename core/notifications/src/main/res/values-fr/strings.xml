@@ -1,0 +1,10 @@
+<resources>
+    <string name="channel_task_reminders">Rappels de tâches</string>
+    <string name="channel_task_reminders_description">Alertes à l\'heure de rappel définie sur une tâche</string>
+    <string name="channel_timer_running">Minuteur en cours</string>
+    <string name="channel_timer_running_description">Le compte à rebours affiché pendant un minuteur d\'étude</string>
+    <string name="channel_timer_finished">Minuteur terminé</string>
+    <string name="channel_timer_finished_description">Son et vibration à la fin d\'une séance ou d\'une pause</string>
+    <string name="channel_backup_reminders">Rappels de sauvegarde</string>
+    <string name="channel_backup_reminders_description">Un rappel mensuel pour exporter vos données</string>
+</resources>

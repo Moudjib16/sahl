@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.text.BidiFormatter
 import androidx.glance.Button
 import androidx.glance.ButtonDefaults
 import androidx.glance.GlanceId
@@ -31,6 +32,7 @@ import io.github.moudjib16.sahl.core.featureapi.WidgetCounter
 import io.github.moudjib16.sahl.feature.counter.CounterDeepLink
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import java.text.NumberFormat
 
 /** The counter used last, with the same step its + button adds, without opening the app. */
 class CounterWidget : GlanceAppWidget() {
@@ -74,7 +76,7 @@ private fun CounterWidgetContent(flow: Flow<WidgetCounter?>, initial: WidgetCoun
                 verticalAlignment = Alignment.Vertical.CenterVertically,
             ) {
                 Text(
-                    text = counter.count.toString(),
+                    text = NumberFormat.getIntegerInstance().format(counter.count),
                     modifier = GlanceModifier.defaultWeight(),
                     maxLines = 1,
                     style = TextStyle(
@@ -105,7 +107,10 @@ private fun CounterWidgetContent(flow: Flow<WidgetCounter?>, initial: WidgetCoun
             val target = counter.target
             if (target != null && target > 0) {
                 Text(
-                    text = context.getString(R.string.widget_counter_progress, counter.count, target),
+                    // The launcher's paragraph is LTR, so wrap for an LTR context (not the app locale's).
+                    text = BidiFormatter.getInstance(false).unicodeWrap(
+                        context.getString(R.string.widget_counter_progress, counter.count, target),
+                    ),
                     maxLines = 1,
                     style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp),
                 )

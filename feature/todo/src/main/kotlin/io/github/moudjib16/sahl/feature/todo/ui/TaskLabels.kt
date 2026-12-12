@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.ui.timeText
 import io.github.moudjib16.sahl.feature.todo.R
 import io.github.moudjib16.sahl.feature.todo.data.DateOnlyTime
@@ -36,7 +37,7 @@ internal fun dateLabel(date: LocalDate): String {
         today -> stringResource(R.string.todo_due_today)
         today.plusDays(1) -> stringResource(R.string.todo_due_tomorrow)
         today.minusDays(1) -> stringResource(R.string.todo_due_yesterday)
-        else -> date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+        else -> date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).localized())
     }
 }
 

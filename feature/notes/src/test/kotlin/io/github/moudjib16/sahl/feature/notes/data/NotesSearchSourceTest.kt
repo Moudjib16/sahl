@@ -28,7 +28,7 @@ class NotesSearchSourceTest {
             .allowMainThreadQueries()
             .build()
         repository = NotesRepository(database.noteDao(), Clock.fixed(Instant.parse("2026-12-10T09:00:00Z"), ZoneOffset.UTC))
-        source = NotesSearchSource(repository, untitledLabel = "Untitled")
+        source = NotesSearchSource(repository, untitledLabel = { "Untitled" })
     }
 
     @After

@@ -1,0 +1,29 @@
+<resources>
+    <string name="notes_title">Notes</string>
+
+    <string name="notes_empty_title">Aucune note</string>
+    <string name="notes_empty_message">Écrivez tout ce que vous voulez garder.</string>
+    <string name="notes_no_match_title">Aucune note ne correspond</string>
+    <string name="notes_no_match_message">Essayez d\'autres mots.</string>
+    <string name="notes_search">Rechercher</string>
+    <string name="notes_search_hint">Rechercher des notes</string>
+    <string name="notes_close_search">Fermer la recherche</string>
+    <string name="notes_pinned">Épinglées</string>
+    <string name="notes_others">Autres</string>
+    <string name="notes_untitled">Sans titre</string>
+
+    <string name="notes_new">Nouvelle note</string>
+    <string name="notes_more_options">Plus d\'options pour %1$s</string>
+    <string name="notes_pin">Épingler</string>
+    <string name="notes_unpin">Détacher</string>
+    <string name="notes_share">Partager</string>
+    <string name="notes_delete">Supprimer</string>
+    <string name="notes_deleted">Note supprimée</string>
+    <string name="notes_undo">Annuler</string>
+
+    <string name="notes_back">Retour</string>
+    <string name="notes_title_hint">Titre</string>
+    <string name="notes_body_hint">Note</string>
+    <string name="notes_delete_title">Supprimer cette note ?</string>
+    <string name="notes_delete_message">Elle ne pourra pas être récupérée.</string>
+</resources>

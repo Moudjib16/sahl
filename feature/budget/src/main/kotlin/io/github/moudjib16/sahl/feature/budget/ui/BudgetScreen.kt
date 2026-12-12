@@ -42,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
@@ -219,7 +220,7 @@ private fun MonthPicker(month: YearMonth, onMonthChange: (YearMonth) -> Unit) {
             },
             label = "month",
         ) { shown ->
-            Text(shown.format(MonthFormat), style = MaterialTheme.typography.titleLarge)
+            Text(shown.format(MonthFormat.localized()), style = MaterialTheme.typography.titleLarge)
         }
         IconButton(onClick = { onMonthChange(month.plusMonths(1)) }) {
             Icon(SahlIcons.ChevronRight, contentDescription = stringResource(R.string.budget_next_month))

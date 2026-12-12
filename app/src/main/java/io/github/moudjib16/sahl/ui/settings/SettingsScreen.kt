@@ -1,15 +1,19 @@
 package io.github.moudjib16.sahl.ui.settings
 
 import android.Manifest
+import android.icu.text.ListFormatter
 import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -43,17 +47,25 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.R
 import io.github.moudjib16.sahl.backup.PreparedRestore
+import io.github.moudjib16.sahl.core.common.AppLanguage
+import io.github.moudjib16.sahl.core.common.AppLocale
+import io.github.moudjib16.sahl.core.common.DigitStyle
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.datastore.MAX_PINNED_FEATURES
 import io.github.moudjib16.sahl.core.datastore.SUPPORTED_CURRENCIES
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
@@ -100,6 +112,10 @@ internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewM
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message -> snackbarHostState.showSnackbar(context.getString(message.text)) }
     }
+    LaunchedEffect(viewModel) {
+        // The language and the digits are part of the Activity's configuration; a new one shows them.
+        viewModel.relocalized.collect { activity.recreate() }
+    }
 
     SettingsContent(
         uiState = uiState,
@@ -108,6 +124,9 @@ internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewM
         features = viewModel.features,
         onThemeModeChange = viewModel::setThemeMode,
         onDynamicColorChange = viewModel::setDynamicColor,
+        onSplashAnimationChange = viewModel::setSplashAnimation,
+        onAppLanguageChange = viewModel::setAppLanguage,
+        onDigitStyleChange = viewModel::setDigitStyle,
         onCurrencyChange = viewModel::setCurrencyCode,
         onFirstDayOfWeekChange = viewModel::setFirstDayOfWeek,
         onStreakFreezeChange = viewModel::setStreakFreeze,
@@ -144,6 +163,9 @@ internal fun SettingsContent(
     features: List<AppFeature>,
     onThemeModeChange: (ThemeMode) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
+    onSplashAnimationChange: (Boolean) -> Unit,
+    onAppLanguageChange: (AppLanguage) -> Unit,
+    onDigitStyleChange: (DigitStyle) -> Unit,
     onCurrencyChange: (String) -> Unit,
     onFirstDayOfWeekChange: (DayOfWeek?) -> Unit,
     onStreakFreezeChange: (Boolean) -> Unit,
@@ -162,6 +184,8 @@ internal fun SettingsContent(
     var choosingCurrency by rememberSaveable { mutableStateOf(false) }
     var choosingWeekStart by rememberSaveable { mutableStateOf(false) }
     var choosingReminderTime by rememberSaveable { mutableStateOf(false) }
+    var choosingLanguage by rememberSaveable { mutableStateOf(false) }
+    var choosingNumbers by rememberSaveable { mutableStateOf(false) }
     var readingWhatsNew by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) },
@@ -202,75 +226,103 @@ internal fun SettingsContent(
                     onCheckedChange = onDynamicColorChange,
                 )
             }
+            SwitchRow(
+                title = stringResource(R.string.settings_splash_animation),
+                summary = stringResource(R.string.settings_splash_animation_summary),
+                checked = uiState.splashAnimation,
+                onCheckedChange = onSplashAnimationChange,
+            )
+
+            SectionTitle(stringResource(R.string.settings_language_section))
+            ListItem(
+                modifier = Modifier
+                    .clickable { choosingLanguage = true }
+                    .padding(horizontal = 4.dp),
+                headlineContent = { Text(stringResource(R.string.settings_language)) },
+                supportingContent = { Text(languageName(uiState.appLanguage)) },
+            )
+            ListItem(
+                modifier = Modifier
+                    .clickable { choosingNumbers = true }
+                    .padding(horizontal = 4.dp),
+                headlineContent = { Text(stringResource(R.string.settings_numbers)) },
+                supportingContent = { Text(digitsName(uiState.digitStyle)) },
+            )
 
             SectionTitle(stringResource(R.string.settings_features))
-            Text(
-                text = stringResource(R.string.settings_features_summary),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
             // Moved here as soon as a drag settles, so the row does not jump back while the order is saved.
             var ordered by remember(features, uiState.featureOrder) { mutableStateOf(features.inUserOrder(uiState.featureOrder)) }
             val move = { from: Int, to: Int ->
                 ordered = ordered.moved(from, to)
                 onFeatureOrderChange(ordered.map { it.id })
             }
-            ReorderableColumn(list = ordered, onSettle = move) { index, feature, _ ->
-                key(feature.id) {
-                    ReorderableItem {
-                        val visible = feature.id !in uiState.hiddenFeatures
-                        val title = stringResource(feature.title)
-                        ListItem(
-                            modifier = Modifier
-                                .toggleable(value = visible, role = Role.Switch, onValueChange = { onFeatureVisibleChange(feature.id, it) })
-                                .padding(horizontal = 4.dp),
-                            leadingContent = { Icon(feature.icon, contentDescription = null) },
-                            headlineContent = { Text(title) },
-                            supportingContent = { Text(stringResource(R.string.settings_feature_summary)) },
-                            trailingContent = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Switch(checked = visible, onCheckedChange = null)
-                                    Box(
-                                        modifier = Modifier
-                                            .draggableHandle()
-                                            .reorderSemantics(title, index, ordered.size, move)
-                                            .size(48.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Icon(SahlIcons.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            val visibleFeatures = ordered.filterNot { it.id in uiState.hiddenFeatures }
+            val pinnedFeatures = visibleFeatures.filter { it.id in uiState.pinnedFeatures }
+            val barFull = pinnedFeatures.size >= MAX_PINNED_FEATURES
+
+            ExpandableSection(
+                title = stringResource(R.string.settings_home_features),
+                summary = stringResource(R.string.settings_home_features_count, visibleFeatures.size, ordered.size),
+            ) {
+                SectionHint(stringResource(R.string.settings_features_summary))
+                ReorderableColumn(list = ordered, onSettle = move) { index, feature, _ ->
+                    key(feature.id) {
+                        ReorderableItem {
+                            val visible = feature.id !in uiState.hiddenFeatures
+                            val title = stringResource(feature.title)
+                            ListItem(
+                                modifier = Modifier
+                                    .toggleable(value = visible, role = Role.Switch, onValueChange = { onFeatureVisibleChange(feature.id, it) })
+                                    .padding(horizontal = 4.dp),
+                                leadingContent = { Icon(feature.icon, contentDescription = null) },
+                                headlineContent = { Text(title) },
+                                trailingContent = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Switch(checked = visible, onCheckedChange = null)
+                                        Box(
+                                            modifier = Modifier
+                                                .draggableHandle()
+                                                .reorderSemantics(title, index, ordered.size, move)
+                                                .size(48.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(SahlIcons.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
                                     }
-                                }
-                            },
-                        )
+                                },
+                            )
+                        }
                     }
                 }
             }
 
-            SectionTitle(stringResource(R.string.settings_navigation_bar))
-            Text(
-                text = stringResource(R.string.settings_navigation_bar_summary, MAX_PINNED_FEATURES),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
-            val visibleFeatures = ordered.filterNot { it.id in uiState.hiddenFeatures }
-            val barFull = visibleFeatures.count { it.id in uiState.pinnedFeatures } >= MAX_PINNED_FEATURES
-            visibleFeatures.forEach { feature ->
-                val pinned = feature.id in uiState.pinnedFeatures
-                ListItem(
-                    modifier = Modifier
-                        .toggleable(
-                            value = pinned,
-                            enabled = pinned || !barFull,
-                            role = Role.Checkbox,
-                            onValueChange = { onFeaturePinnedChange(feature.id, it) },
-                        )
-                        .padding(horizontal = 4.dp),
-                    leadingContent = { Icon(feature.icon, contentDescription = null) },
-                    headlineContent = { Text(stringResource(feature.title)) },
-                    trailingContent = { Checkbox(checked = pinned, onCheckedChange = null, enabled = pinned || !barFull) },
-                )
+            val pinnedNames = pinnedFeatures.map { stringResource(it.title) }
+            val locale = LocalConfiguration.current.locales[0]
+            ExpandableSection(
+                title = stringResource(R.string.settings_navigation_bar),
+                summary = if (pinnedNames.isEmpty()) {
+                    stringResource(R.string.settings_navigation_bar_none)
+                } else {
+                    ListFormatter.getInstance(locale).format(pinnedNames)
+                },
+            ) {
+                SectionHint(stringResource(R.string.settings_navigation_bar_summary, MAX_PINNED_FEATURES))
+                visibleFeatures.forEach { feature ->
+                    val pinned = feature.id in uiState.pinnedFeatures
+                    ListItem(
+                        modifier = Modifier
+                            .toggleable(
+                                value = pinned,
+                                enabled = pinned || !barFull,
+                                role = Role.Checkbox,
+                                onValueChange = { onFeaturePinnedChange(feature.id, it) },
+                            )
+                            .padding(horizontal = 4.dp),
+                        leadingContent = { Icon(feature.icon, contentDescription = null) },
+                        headlineContent = { Text(stringResource(feature.title)) },
+                        trailingContent = { Checkbox(checked = pinned, onCheckedChange = null, enabled = pinned || !barFull) },
+                    )
+                }
             }
 
             SectionTitle(stringResource(R.string.settings_privacy))
@@ -364,6 +416,88 @@ internal fun SettingsContent(
             onSelect = { onCurrencyChange(it); choosingCurrency = false },
             onDismiss = { choosingCurrency = false },
         )
+    }
+    if (choosingLanguage) {
+        LanguageDialog(
+            selected = uiState.appLanguage,
+            onSelect = { onAppLanguageChange(it); choosingLanguage = false },
+            onDismiss = { choosingLanguage = false },
+        )
+    }
+    if (choosingNumbers) {
+        NumbersDialog(
+            selected = uiState.digitStyle,
+            onSelect = { onDigitStyleChange(it); choosingNumbers = false },
+            onDismiss = { choosingNumbers = false },
+        )
+    }
+}
+
+@Composable
+private fun languageName(language: AppLanguage): String {
+    val shown = LocalConfiguration.current.locales[0]
+    return when (language) {
+        AppLanguage.SYSTEM -> stringResource(
+            R.string.settings_language_phone,
+            AppLocale.deviceLocale.getDisplayLanguage(shown).replaceFirstChar { it.titlecase(shown) },
+        )
+        AppLanguage.ENGLISH -> stringResource(R.string.settings_language_english)
+        AppLanguage.FRENCH -> stringResource(R.string.settings_language_french)
+        AppLanguage.ARABIC -> stringResource(R.string.settings_language_arabic)
+    }
+}
+
+@Composable
+private fun digitsName(digits: DigitStyle): String = stringResource(
+    when (digits) {
+        DigitStyle.LATIN -> R.string.settings_numbers_latin
+        DigitStyle.ARABIC_INDIC -> R.string.settings_numbers_arabic
+    },
+)
+
+@Composable
+private fun LanguageDialog(selected: AppLanguage, onSelect: (AppLanguage) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_language)) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                AppLanguage.entries.forEach { language ->
+                    ChoiceRow(selected = language == selected, label = languageName(language), onClick = { onSelect(language) })
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_close)) } },
+    )
+}
+
+@Composable
+private fun NumbersDialog(selected: DigitStyle, onSelect: (DigitStyle) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_numbers)) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                DigitStyle.entries.forEach { digits ->
+                    ChoiceRow(selected = digits == selected, label = digitsName(digits), onClick = { onSelect(digits) })
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_close)) } },
+    )
+}
+
+@Composable
+private fun ChoiceRow(selected: Boolean, label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(label, modifier = Modifier.padding(start = 12.dp))
     }
 }
 
@@ -469,6 +603,40 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
+private fun SectionHint(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 20.dp),
+    )
+}
+
+/** A row that opens [content] below it, so long lists do not stand between the user and the rest of Settings. */
+@Composable
+private fun ColumnScope.ExpandableSection(title: String, summary: String, content: @Composable () -> Unit) {
+    var expanded by rememberSaveable(title) { mutableStateOf(false) }
+    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
+    ListItem(
+        modifier = Modifier
+            .clickable { expanded = !expanded }
+            // TalkBack reads the expand and collapse actions as "collapsed" or "expanded".
+            .semantics {
+                if (expanded) collapse { expanded = false; true } else expand { expanded = true; true }
+            }
+            .padding(horizontal = 4.dp),
+        headlineContent = { Text(title) },
+        supportingContent = { Text(summary) },
+        trailingContent = {
+            Icon(SahlIcons.ExpandMore, contentDescription = null, modifier = Modifier.rotate(rotation))
+        },
+    )
+    AnimatedVisibility(expanded) {
+        Column { content() }
+    }
+}
+
+@Composable
 private fun ActionRow(@StringRes title: Int, @StringRes summary: Int, enabled: Boolean, onClick: () -> Unit) {
     ListItem(
         modifier = Modifier
@@ -497,7 +665,8 @@ private fun LinkRow(@StringRes title: Int, url: String) {
 
 @Composable
 private fun RestoreDialog(restore: PreparedRestore, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    val exportedOn = restore.exportedAt.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))
+    val exportedOn = restore.exportedAt.atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).localized())
     ConfirmDialog(
         title = stringResource(R.string.settings_restore_confirm_title),
         text = stringResource(R.string.settings_restore_confirm_message, exportedOn),

@@ -1,5 +1,6 @@
 package io.github.moudjib16.sahl.core.ui
 
+import io.github.moudjib16.sahl.core.common.Digits
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 
@@ -31,9 +32,13 @@ object AmountInput {
 
     /** The typed text for display: whole part grouped ("1,500"), separator and decimals as typed so far. */
     fun display(text: String): String {
-        if (text.isEmpty()) return "0"
+        if (text.isEmpty()) return Digits.localize("0")
         val whole = text.substringBefore('.')
         val grouped = NumberFormat.getIntegerInstance().format(whole.toLong())
-        return if ('.' in text) grouped + DecimalFormatSymbols.getInstance().decimalSeparator + text.substringAfter('.') else grouped
+        return if ('.' in text) {
+            grouped + DecimalFormatSymbols.getInstance().decimalSeparator + Digits.localize(text.substringAfter('.'))
+        } else {
+            grouped
+        }
     }
 }

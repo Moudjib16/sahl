@@ -1,0 +1,72 @@
+<resources>
+    <string name="countdown_title">العدّ التنازلي</string>
+
+    <string name="countdown_empty_title">لا عدّادات تنازلية بعد</string>
+    <string name="countdown_empty_message">أضف امتحانًا أو رحلة أو عيد ميلاد لترى كم يومًا بقي.</string>
+    <string name="countdown_nothing_ahead">لا شيء قادم</string>
+    <string name="countdown_none_upcoming">لا مواعيد قادمة</string>
+
+    <string name="countdown_today">اليوم</string>
+    <string name="countdown_tomorrow">غدًا</string>
+    <string name="countdown_yesterday">أمس</string>
+    <string name="countdown_earlier_today">في وقت سابق اليوم</string>
+    <plurals name="countdown_hours_left">
+        <item quantity="zero">لا ساعات</item>
+        <item quantity="one">%d ساعة</item>
+        <item quantity="two">ساعتان</item>
+        <item quantity="few">%d ساعات</item>
+        <item quantity="many">%d ساعة</item>
+        <item quantity="other">%d ساعة</item>
+    </plurals>
+    <plurals name="countdown_minutes_left">
+        <item quantity="zero">لا دقائق</item>
+        <item quantity="one">%d دقيقة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%d دقائق</item>
+        <item quantity="many">%d دقيقة</item>
+        <item quantity="other">%d دقيقة</item>
+    </plurals>
+    <string name="countdown_date_and_time">%1$s، %2$s</string>
+    <plurals name="countdown_days_left">
+        <item quantity="zero">%d يوم</item>
+        <item quantity="one">%d يوم</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%d أيام</item>
+        <item quantity="many">%d يومًا</item>
+        <item quantity="other">%d يوم</item>
+    </plurals>
+    <plurals name="countdown_days_ago">
+        <item quantity="zero">منذ %d يوم</item>
+        <item quantity="one">منذ %d يوم</item>
+        <item quantity="two">منذ يومين</item>
+        <item quantity="few">منذ %d أيام</item>
+        <item quantity="many">منذ %d يومًا</item>
+        <item quantity="other">منذ %d يوم</item>
+    </plurals>
+
+    <string name="countdown_past">مضى</string>
+    <string name="countdown_archived">المؤرشفة (%1$d)</string>
+    <string name="countdown_show_archived">إظهار العدّادات المؤرشفة</string>
+    <string name="countdown_hide_archived">إخفاء العدّادات المؤرشفة</string>
+
+    <string name="countdown_new">عدّ تنازلي جديد</string>
+    <string name="countdown_edit">تعديل العدّ التنازلي</string>
+    <string name="countdown_name">العنوان</string>
+    <string name="countdown_date">التاريخ</string>
+    <string name="countdown_time">الوقت</string>
+    <string name="countdown_add_time">إضافة وقت</string>
+    <string name="countdown_remove_time">إزالة الوقت</string>
+    <string name="countdown_count_in">العدّ بـ</string>
+    <string name="countdown_count_days">أيام</string>
+    <string name="countdown_count_hours">ساعات</string>
+    <string name="countdown_save">حفظ</string>
+    <string name="countdown_cancel">إلغاء</string>
+
+    <string name="countdown_more_options">خيارات إضافية لـ %1$s</string>
+    <string name="countdown_archive">أرشفة</string>
+    <string name="countdown_unarchive">إلغاء الأرشفة</string>
+    <string name="countdown_delete">حذف</string>
+    <string name="countdown_archived_message">أُرشف العدّ التنازلي</string>
+    <string name="countdown_deleted">حُذف العدّ التنازلي</string>
+    <string name="countdown_undo">تراجع</string>
+</resources>

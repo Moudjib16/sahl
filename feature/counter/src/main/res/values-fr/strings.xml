@@ -1,0 +1,38 @@
+<resources>
+    <string name="counter_title">Compteurs</string>
+
+    <string name="counter_empty_title">Aucun compteur</string>
+    <string name="counter_empty_message">Comptez des tours, des dhikr ou autre chose, un toucher à la fois.</string>
+    <string name="counter_new">Nouveau compteur</string>
+    <string name="counter_edit">Modifier le compteur</string>
+    <string name="counter_name">Nom</string>
+    <string name="counter_step">Ajout par toucher</string>
+    <string name="counter_target_label">Objectif</string>
+    <string name="counter_no_target">Aucun</string>
+    <string name="counter_save">Enregistrer</string>
+    <string name="counter_cancel">Annuler</string>
+
+    <string name="counter_target">Objectif %1$s</string>
+    <string name="counter_step_summary">Ajoute %1$d par toucher</string>
+    <string name="counter_target_and_step">Objectif %1$s, ajoute %2$d par toucher</string>
+    <string name="counter_of_target">sur %1$s</string>
+
+    <string name="counter_more_options">Plus d\'options pour %1$s</string>
+    <string name="counter_move_up">Monter</string>
+    <string name="counter_move_down">Descendre</string>
+    <string name="counter_delete">Supprimer</string>
+    <string name="counter_deleted">Compteur supprimé</string>
+    <string name="counter_undo">Annuler</string>
+
+    <string name="counter_back">Retour</string>
+    <string name="counter_more">Plus d\'options</string>
+    <string name="counter_reset">Réinitialiser</string>
+    <string name="counter_reset_title">Réinitialiser %1$s ?</string>
+    <string name="counter_reset_message">Le compte revient à 0.</string>
+    <string name="counter_add_step">Ajouter %1$d</string>
+    <string name="counter_subtract_step">Soustraire %1$d</string>
+    <string name="counter_tap_hint">Touchez n\'importe où pour ajouter %1$d</string>
+    <string name="counter_add_step_to">Ajouter %1$d à %2$s</string>
+    <string name="counter_plus_step">+%1$d</string>
+    <string name="counter_name_and_target">%1$s, objectif %2$s</string>
+</resources>

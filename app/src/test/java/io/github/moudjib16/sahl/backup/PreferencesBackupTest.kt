@@ -48,6 +48,7 @@ class PreferencesBackupTest {
         source.setDefaultReminderTime(LocalTime.of(18, 30))
         source.setBackupReminderEnabled(true, Instant.parse("2026-01-01T00:00:00Z"))
         source.setUpdateCheckEnabled(false)
+        source.setSplashAnimation(false)
         val exported = PreferencesBackup(source, clock) { true }.export()
 
         val target = preferences(backgroundScope, "target")
@@ -68,6 +69,7 @@ class PreferencesBackupTest {
         // The reminder's month starts at the restore, not at a moment from the other phone.
         assertEquals(clock.instant(), target.backupReminderFrom.first())
         assertEquals(false, target.updateCheckEnabled.first())
+        assertEquals(false, target.splashAnimation.first())
     }
 
     @Test

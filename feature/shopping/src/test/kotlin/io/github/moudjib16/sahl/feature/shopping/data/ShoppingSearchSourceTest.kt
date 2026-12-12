@@ -29,7 +29,7 @@ class ShoppingSearchSourceTest {
             .allowMainThreadQueries()
             .build()
         repository = ShoppingRepository(database.shoppingDao(), Clock.fixed(Instant.parse("2026-12-10T09:00:00Z"), ZoneOffset.UTC))
-        source = ShoppingSearchSource(repository, inCartLabel = "In the cart")
+        source = ShoppingSearchSource(repository, inCartLabel = { "In the cart" })
     }
 
     @After

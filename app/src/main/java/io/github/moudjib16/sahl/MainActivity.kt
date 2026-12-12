@@ -1,5 +1,6 @@
 package io.github.moudjib16.sahl
 
+import android.content.Context
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -31,11 +32,13 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.moudjib16.sahl.core.common.AppLocale
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.featureapi.SearchSource
 import io.github.moudjib16.sahl.core.ui.LocalWeekStart
 import io.github.moudjib16.sahl.core.ui.SahlTheme
+import io.github.moudjib16.sahl.core.ui.SPLASH_ANIMATION_MILLIS
 import io.github.moudjib16.sahl.core.ui.ZelligeSplash
 import io.github.moudjib16.sahl.security.authenticate
 import io.github.moudjib16.sahl.ui.LockScreen
@@ -58,6 +61,12 @@ class MainActivity : FragmentActivity() {
     lateinit var searchSources: Set<@JvmSuppressWildcards SearchSource>
 
     private val viewModel: MainActivityViewModel by viewModels()
+
+    // Activities are created from the package's configuration, not the Application's, so the app's
+    // language has to be applied here too.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,8 +100,10 @@ class MainActivity : FragmentActivity() {
 
             // Saveable, so rotating the phone doesn't replay the splash.
             var splashVisible by rememberSaveable { mutableStateOf(true) }
-            LaunchedEffect(Unit) {
-                delay(SPLASH_MILLIS)
+            val splashAnimation by viewModel.splashAnimation.collectAsStateWithLifecycle()
+            LaunchedEffect(splashAnimation) {
+                val animated = splashAnimation ?: return@LaunchedEffect
+                delay(if (animated) SPLASH_ANIMATION_MILLIS + SPLASH_HOLD_MILLIS else STILL_SPLASH_MILLIS)
                 splashVisible = false
             }
 
@@ -134,9 +145,9 @@ class MainActivity : FragmentActivity() {
                     AnimatedVisibility(
                         visible = splashVisible,
                         enter = EnterTransition.None,
-                        exit = fadeOut(tween(durationMillis = 350)),
+                        exit = fadeOut(tween(durationMillis = if (splashAnimation == false) 150 else 350)),
                     ) {
-                        ZelligeSplash()
+                        ZelligeSplash(animated = splashAnimation)
                     }
                 }
             }
@@ -156,4 +167,6 @@ class MainActivity : FragmentActivity() {
     }
 }
 
-private const val SPLASH_MILLIS = 1200L
+// The finished word stays a moment before the fade, so it can be read.
+private const val SPLASH_HOLD_MILLIS = 300L
+private const val STILL_SPLASH_MILLIS = 150L

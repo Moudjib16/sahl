@@ -50,6 +50,7 @@ import com.patrykandpatrick.vico.compose.pie.PieSize
 import com.patrykandpatrick.vico.compose.pie.data.PieChartModel
 import com.patrykandpatrick.vico.compose.pie.rememberPieChart
 import io.github.moudjib16.sahl.core.common.MoneyFormatter
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.MoneyText
 import io.github.moudjib16.sahl.feature.budget.R
@@ -149,7 +150,7 @@ private val MonthLabel = DateTimeFormatter.ofPattern("LLL")
 private fun MonthsChart(state: StatsUiState) {
     val income = MaterialTheme.colorScheme.primary
     val expense = MaterialTheme.colorScheme.tertiary
-    val labels = state.months.map { it.month.format(MonthLabel) }
+    val labels = state.months.map { it.month.format(MonthLabel.localized()) }
     val chart = rememberCartesianChart(
         rememberColumnCartesianLayer(
             columnProvider = ColumnCartesianLayer.ColumnProvider.series(
@@ -177,7 +178,7 @@ private fun MonthsChart(state: StatsUiState) {
     val description = state.months.joinToString("; ") {
         resources.getString(
             R.string.budget_stats_month_description,
-            it.month.format(MonthLabel),
+            it.month.format(MonthLabel.localized()),
             MoneyFormatter.format(it.incomeMinor, state.currencyCode),
             MoneyFormatter.format(it.expenseMinor, state.currencyCode),
         )
@@ -220,16 +221,16 @@ private fun BalanceChart(state: StatsUiState) {
     val description = stringResource(
         R.string.budget_stats_balance_description,
         MoneyFormatter.format(first.balanceMinor, state.currencyCode),
-        first.date.format(DayLabel),
+        first.date.format(DayLabel.localized()),
         MoneyFormatter.format(last.balanceMinor, state.currencyCode),
-        last.date.format(DayLabel),
+        last.date.format(DayLabel.localized()),
     )
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         CartesianChartHost(chart, model, Modifier.fillMaxWidth().height(180.dp).clearAndSetSemantics { contentDescription = description })
         // Day labels under 31 points would collide, so only the ends are named.
         Row(Modifier.fillMaxWidth()) {
-            Text(first.date.format(DayLabel), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-            Text(last.date.format(DayLabel), style = MaterialTheme.typography.bodySmall)
+            Text(first.date.format(DayLabel.localized()), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+            Text(last.date.format(DayLabel.localized()), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

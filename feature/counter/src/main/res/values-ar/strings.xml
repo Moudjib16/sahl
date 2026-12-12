@@ -1,0 +1,38 @@
+<resources>
+    <string name="counter_title">العدّادات</string>
+
+    <string name="counter_empty_title">لا عدّادات بعد</string>
+    <string name="counter_empty_message">عُدّ الأشواط أو الأذكار أو أي شيء آخر، بنقرة واحدة في كل مرة.</string>
+    <string name="counter_new">عدّاد جديد</string>
+    <string name="counter_edit">تعديل العدّاد</string>
+    <string name="counter_name">الاسم</string>
+    <string name="counter_step">الإضافة لكل نقرة</string>
+    <string name="counter_target_label">الهدف</string>
+    <string name="counter_no_target">بدون</string>
+    <string name="counter_save">حفظ</string>
+    <string name="counter_cancel">إلغاء</string>
+
+    <string name="counter_target">الهدف %1$s</string>
+    <string name="counter_step_summary">يضيف %1$d لكل نقرة</string>
+    <string name="counter_target_and_step">الهدف %1$s، يضيف %2$d لكل نقرة</string>
+    <string name="counter_of_target">من %1$s</string>
+
+    <string name="counter_more_options">خيارات إضافية لـ %1$s</string>
+    <string name="counter_move_up">أعلى</string>
+    <string name="counter_move_down">أسفل</string>
+    <string name="counter_delete">حذف</string>
+    <string name="counter_deleted">حُذف العدّاد</string>
+    <string name="counter_undo">تراجع</string>
+
+    <string name="counter_back">رجوع</string>
+    <string name="counter_more">خيارات إضافية</string>
+    <string name="counter_reset">إعادة ضبط</string>
+    <string name="counter_reset_title">إعادة ضبط %1$s؟</string>
+    <string name="counter_reset_message">يعود العدّ إلى 0.</string>
+    <string name="counter_add_step">إضافة %1$d</string>
+    <string name="counter_subtract_step">طرح %1$d</string>
+    <string name="counter_tap_hint">اضغط في أي مكان لإضافة %1$d</string>
+    <string name="counter_add_step_to">إضافة %1$d إلى %2$s</string>
+    <string name="counter_plus_step">+%1$d</string>
+    <string name="counter_name_and_target">%1$s، الهدف %2$s</string>
+</resources>

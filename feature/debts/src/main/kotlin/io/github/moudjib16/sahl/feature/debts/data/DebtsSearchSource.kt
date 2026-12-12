@@ -17,9 +17,9 @@ import javax.inject.Inject
 class DebtsSearchSource internal constructor(
     private val repository: DebtsRepository,
     private val preferences: UserPreferencesRepository,
-    private val owedToMeLabel: String,
-    private val iOweLabel: String,
-    private val paidOffLabel: String,
+    private val owedToMeLabel: () -> String,
+    private val iOweLabel: () -> String,
+    private val paidOffLabel: () -> String,
 ) : SearchSource {
     @Inject
     constructor(
@@ -29,9 +29,9 @@ class DebtsSearchSource internal constructor(
     ) : this(
         repository = repository,
         preferences = preferences,
-        owedToMeLabel = context.getString(R.string.debts_owed_to_me),
-        iOweLabel = context.getString(R.string.debts_i_owe),
-        paidOffLabel = context.getString(R.string.debts_paid_off),
+        owedToMeLabel = { context.getString(R.string.debts_owed_to_me) },
+        iOweLabel = { context.getString(R.string.debts_i_owe) },
+        paidOffLabel = { context.getString(R.string.debts_paid_off) },
     )
 
     override val featureId: String = "debts"
@@ -39,11 +39,14 @@ class DebtsSearchSource internal constructor(
     override fun search(query: String): Flow<List<SearchResult>> {
         if (query.isBlank()) return flowOf(emptyList())
         return combine(repository.search(query), preferences.currencyCode) { summaries, currency ->
+            val paidOff = paidOffLabel()
+            val owedToMe = owedToMeLabel()
+            val iOwe = iOweLabel()
             summaries.map { summary ->
                 val status = if (summary.isSettled) {
-                    paidOffLabel
+                    paidOff
                 } else {
-                    val direction = if (summary.debt.direction == DebtDirection.OWED_TO_ME) owedToMeLabel else iOweLabel
+                    val direction = if (summary.debt.direction == DebtDirection.OWED_TO_ME) owedToMe else iOwe
                     "$direction · ${MoneyFormatter.format(summary.remainingMinor, currency)}"
                 }
                 val noteSnippet = matchingSnippet(summary.debt.note, query)
