@@ -40,6 +40,7 @@ import javax.inject.Inject
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = false,
+    val splashAnimation: Boolean = true,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val digitStyle: DigitStyle = DigitStyle.LATIN,
     val currencyCode: String = "DZD",
@@ -98,6 +99,7 @@ class SettingsViewModel @Inject constructor(
     }.combine(preferences.streakFreeze) { state, streakFreeze -> state.copy(streakFreeze = streakFreeze) }
         .combine(preferences.appLanguage) { state, language -> state.copy(appLanguage = language) }
         .combine(preferences.digitStyle) { state, digits -> state.copy(digitStyle = digits) }
+        .combine(preferences.splashAnimation) { state, animated -> state.copy(splashAnimation = animated) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     private val _relocalized = Channel<Unit>(Channel.BUFFERED)
@@ -155,6 +157,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setBackupReminderEnabled(enabled: Boolean) {
         viewModelScope.launch { preferences.setBackupReminderEnabled(enabled, clock.instant()) }
+    }
+
+    fun setSplashAnimation(enabled: Boolean) {
+        viewModelScope.launch { preferences.setSplashAnimation(enabled) }
     }
 
     fun setUpdateCheckEnabled(enabled: Boolean) {

@@ -37,6 +37,8 @@
 
     <string name="settings_dynamic_color">Couleurs du fond d\'écran</string>
     <string name="settings_dynamic_color_summary">Utiliser les couleurs de votre fond d\'écran au lieu de celles de Sahl.</string>
+    <string name="settings_splash_animation">Animation d\'ouverture</string>
+    <string name="settings_splash_animation_summary">Les étoiles et سهل qui s\'écrit à l\'ouverture de Sahl. Désactivée, l\'écran d\'ouverture ne fait que passer.</string>
     <string name="settings_features">Fonctionnalités</string>
     <string name="settings_features_summary">Faites glisser les poignées pour changer l\'ordre sur l\'accueil et dans la barre de navigation.</string>
     <string name="settings_home_features">Écran d\'accueil</string>

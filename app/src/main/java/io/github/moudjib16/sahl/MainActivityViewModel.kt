@@ -68,6 +68,10 @@ class MainActivityViewModel @Inject constructor(
     val dynamicColor: StateFlow<Boolean> = preferences.dynamicColor
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    /** Null until DataStore answers, so the splash neither plays nor skips on a guess. */
+    val splashAnimation: StateFlow<Boolean?> = preferences.splashAnimation
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     val hiddenFeatures: StateFlow<Set<String>> = preferences.hiddenFeatures
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 

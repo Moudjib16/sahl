@@ -124,6 +124,7 @@ internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewM
         features = viewModel.features,
         onThemeModeChange = viewModel::setThemeMode,
         onDynamicColorChange = viewModel::setDynamicColor,
+        onSplashAnimationChange = viewModel::setSplashAnimation,
         onAppLanguageChange = viewModel::setAppLanguage,
         onDigitStyleChange = viewModel::setDigitStyle,
         onCurrencyChange = viewModel::setCurrencyCode,
@@ -162,6 +163,7 @@ internal fun SettingsContent(
     features: List<AppFeature>,
     onThemeModeChange: (ThemeMode) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
+    onSplashAnimationChange: (Boolean) -> Unit,
     onAppLanguageChange: (AppLanguage) -> Unit,
     onDigitStyleChange: (DigitStyle) -> Unit,
     onCurrencyChange: (String) -> Unit,
@@ -224,6 +226,12 @@ internal fun SettingsContent(
                     onCheckedChange = onDynamicColorChange,
                 )
             }
+            SwitchRow(
+                title = stringResource(R.string.settings_splash_animation),
+                summary = stringResource(R.string.settings_splash_animation_summary),
+                checked = uiState.splashAnimation,
+                onCheckedChange = onSplashAnimationChange,
+            )
 
             SectionTitle(stringResource(R.string.settings_language_section))
             ListItem(

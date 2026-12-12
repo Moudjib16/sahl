@@ -156,6 +156,13 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[UPDATE_CHECK] = enabled }
     }
 
+    /** The animated opening screen; off, it shows as one still frame. On by default. */
+    val splashAnimation: Flow<Boolean> = preferences.map { it[SPLASH_ANIMATION] ?: true }
+
+    suspend fun setSplashAnimation(enabled: Boolean) {
+        dataStore.edit { it[SPLASH_ANIMATION] = enabled }
+    }
+
     /** When GitHub last answered the update check. */
     val lastUpdateCheck: Flow<Instant?> = preferences.map { prefs -> prefs[LAST_UPDATE_CHECK]?.let(Instant::ofEpochMilli) }
 
@@ -238,6 +245,7 @@ class UserPreferencesRepository @Inject constructor(
         val BACKUP_REMINDER_FROM = longPreferencesKey("backup_reminder_from")
         val LAST_OPENED_VERSION = intPreferencesKey("last_opened_version")
         val UPDATE_CHECK = booleanPreferencesKey("update_check")
+        val SPLASH_ANIMATION = booleanPreferencesKey("splash_animation")
         val LAST_UPDATE_CHECK = longPreferencesKey("last_update_check")
         val DISMISSED_UPDATE = stringPreferencesKey("dismissed_update")
         const val DEFAULT_CURRENCY = "DZD"

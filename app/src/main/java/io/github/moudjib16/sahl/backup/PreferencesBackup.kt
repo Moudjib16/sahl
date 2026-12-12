@@ -39,6 +39,7 @@ internal data class PreferencesBackupData(
     val defaultReminderMinutes: Int? = null,
     val backupReminder: Boolean? = null,
     val updateCheck: Boolean? = null,
+    val splashAnimation: Boolean? = null,
 )
 
 /**
@@ -74,6 +75,7 @@ class PreferencesBackup internal constructor(
             defaultReminderMinutes = preferences.defaultReminderTime.first().let { it.hour * 60 + it.minute },
             backupReminder = preferences.backupReminderEnabled.first(),
             updateCheck = preferences.updateCheckEnabled.first(),
+            splashAnimation = preferences.splashAnimation.first(),
         ),
     )
 
@@ -102,6 +104,7 @@ class PreferencesBackup internal constructor(
             backup.defaultReminderMinutes?.takeIf { it in 0 until 24 * 60 }?.let { preferences.setDefaultReminderTime(LocalTime.of(it / 60, it % 60)) }
             backup.backupReminder?.let { preferences.setBackupReminderEnabled(it, clock.instant()) }
             backup.updateCheck?.let { preferences.setUpdateCheckEnabled(it) }
+            backup.splashAnimation?.let { preferences.setSplashAnimation(it) }
         }
     }
 }

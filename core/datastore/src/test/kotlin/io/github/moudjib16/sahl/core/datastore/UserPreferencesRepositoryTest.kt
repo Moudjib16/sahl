@@ -129,4 +129,12 @@ class UserPreferencesRepositoryTest {
         repository.setDigitStyle(DigitStyle.ARABIC_INDIC)
         assertEquals(DigitStyle.ARABIC_INDIC, repository.digitStyle.first())
     }
+
+    @Test
+    fun splashAnimationIsOnUntilTurnedOff() = runTest {
+        val repository = repository(backgroundScope)
+        assertEquals(true, repository.splashAnimation.first())
+        repository.setSplashAnimation(false)
+        assertEquals(false, repository.splashAnimation.first())
+    }
 }

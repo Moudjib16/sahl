@@ -100,8 +100,10 @@ class MainActivity : FragmentActivity() {
 
             // Saveable, so rotating the phone doesn't replay the splash.
             var splashVisible by rememberSaveable { mutableStateOf(true) }
-            LaunchedEffect(Unit) {
-                delay(SPLASH_ANIMATION_MILLIS + SPLASH_HOLD_MILLIS)
+            val splashAnimation by viewModel.splashAnimation.collectAsStateWithLifecycle()
+            LaunchedEffect(splashAnimation) {
+                val animated = splashAnimation ?: return@LaunchedEffect
+                delay(if (animated) SPLASH_ANIMATION_MILLIS + SPLASH_HOLD_MILLIS else STILL_SPLASH_MILLIS)
                 splashVisible = false
             }
 
@@ -143,9 +145,9 @@ class MainActivity : FragmentActivity() {
                     AnimatedVisibility(
                         visible = splashVisible,
                         enter = EnterTransition.None,
-                        exit = fadeOut(tween(durationMillis = 350)),
+                        exit = fadeOut(tween(durationMillis = if (splashAnimation == false) 150 else 350)),
                     ) {
-                        ZelligeSplash(animated = true)
+                        ZelligeSplash(animated = splashAnimation)
                     }
                 }
             }
@@ -167,3 +169,4 @@ class MainActivity : FragmentActivity() {
 
 // The finished word stays a moment before the fade, so it can be read.
 private const val SPLASH_HOLD_MILLIS = 300L
+private const val STILL_SPLASH_MILLIS = 150L
