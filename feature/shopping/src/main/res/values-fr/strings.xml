@@ -1,0 +1,45 @@
+<resources>
+    <string name="shopping_title">Courses</string>
+    <string name="shopping_default_list">Alimentation</string>
+
+    <string name="shopping_choose_list">Choisir une liste</string>
+    <string name="shopping_new_list">Nouvelle liste</string>
+    <string name="shopping_share_list">Partager la liste</string>
+    <string name="shopping_rename_list">Renommer la liste</string>
+    <string name="shopping_delete_list">Supprimer la liste</string>
+    <string name="shopping_delete_list_title">Supprimer %1$s ?</string>
+    <string name="shopping_delete_list_message">Ses articles sont aussi supprimés.</string>
+    <string name="shopping_list_name">Nom de la liste</string>
+    <string name="shopping_more">Plus d\'options</string>
+    <string name="shopping_save">Enregistrer</string>
+    <string name="shopping_cancel">Annuler</string>
+    <string name="shopping_delete">Supprimer</string>
+
+    <string name="shopping_add_hint">Ajouter un article</string>
+    <string name="shopping_quantity_hint">Qté</string>
+    <string name="shopping_add">Ajouter</string>
+    <string name="shopping_empty_title">Rien à acheter</string>
+    <string name="shopping_empty_message">Saisissez ce qu\'il vous faut ci-dessus ; le clavier reste ouvert pour l\'article suivant.</string>
+    <string name="shopping_in_cart">Dans le panier (%1$d)</string>
+    <string name="shopping_search_in_cart">Dans le panier</string>
+    <string name="shopping_show_cart">Afficher les articles du panier</string>
+    <string name="shopping_hide_cart">Masquer les articles du panier</string>
+    <string name="shopping_clear">Vider</string>
+    <string name="shopping_edit_item">Modifier l\'article</string>
+    <string name="shopping_item_name">Article</string>
+    <string name="shopping_quantity">Quantité</string>
+    <string name="shopping_item_deleted">Article supprimé</string>
+    <plurals name="shopping_items_cleared">
+        <item quantity="one">%d article retiré</item>
+        <item quantity="many">%d articles retirés</item>
+        <item quantity="other">%d articles retirés</item>
+    </plurals>
+    <string name="shopping_undo">Annuler</string>
+
+    <plurals name="shopping_to_buy">
+        <item quantity="one">%d à acheter</item>
+        <item quantity="many">%d à acheter</item>
+        <item quantity="other">%d à acheter</item>
+    </plurals>
+    <string name="shopping_names_and_more">%1$s et %2$d de plus</string>
+</resources>

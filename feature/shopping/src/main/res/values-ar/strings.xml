@@ -1,0 +1,51 @@
+<resources>
+    <string name="shopping_title">التسوق</string>
+    <string name="shopping_default_list">بقالة</string>
+
+    <string name="shopping_choose_list">اختر قائمة</string>
+    <string name="shopping_new_list">قائمة جديدة</string>
+    <string name="shopping_share_list">مشاركة القائمة</string>
+    <string name="shopping_rename_list">إعادة تسمية القائمة</string>
+    <string name="shopping_delete_list">حذف القائمة</string>
+    <string name="shopping_delete_list_title">حذف %1$s؟</string>
+    <string name="shopping_delete_list_message">تُحذف عناصرها أيضًا.</string>
+    <string name="shopping_list_name">اسم القائمة</string>
+    <string name="shopping_more">خيارات إضافية</string>
+    <string name="shopping_save">حفظ</string>
+    <string name="shopping_cancel">إلغاء</string>
+    <string name="shopping_delete">حذف</string>
+
+    <string name="shopping_add_hint">أضف عنصرًا</string>
+    <string name="shopping_quantity_hint">الكمية</string>
+    <string name="shopping_add">إضافة</string>
+    <string name="shopping_empty_title">لا شيء للشراء</string>
+    <string name="shopping_empty_message">اكتب ما تحتاجه أعلاه؛ تبقى لوحة المفاتيح مفتوحة للعنصر التالي.</string>
+    <string name="shopping_in_cart">في السلة (%1$d)</string>
+    <string name="shopping_search_in_cart">في السلة</string>
+    <string name="shopping_show_cart">إظهار عناصر السلة</string>
+    <string name="shopping_hide_cart">إخفاء عناصر السلة</string>
+    <string name="shopping_clear">تفريغ</string>
+    <string name="shopping_edit_item">تعديل العنصر</string>
+    <string name="shopping_item_name">العنصر</string>
+    <string name="shopping_quantity">الكمية</string>
+    <string name="shopping_item_deleted">حُذف العنصر</string>
+    <plurals name="shopping_items_cleared">
+        <item quantity="zero">لم يُفرّغ أي عنصر</item>
+        <item quantity="one">فُرّغ %d عنصر</item>
+        <item quantity="two">فُرّغ عنصران</item>
+        <item quantity="few">فُرّغت %d عناصر</item>
+        <item quantity="many">فُرّغ %d عنصرًا</item>
+        <item quantity="other">فُرّغ %d عنصر</item>
+    </plurals>
+    <string name="shopping_undo">تراجع</string>
+
+    <plurals name="shopping_to_buy">
+        <item quantity="zero">لا شيء للشراء</item>
+        <item quantity="one">%d للشراء</item>
+        <item quantity="two">عنصران للشراء</item>
+        <item quantity="few">%d عناصر للشراء</item>
+        <item quantity="many">%d عنصرًا للشراء</item>
+        <item quantity="other">%d عنصر للشراء</item>
+    </plurals>
+    <string name="shopping_names_and_more">%1$s و%2$d أخرى</string>
+</resources>
