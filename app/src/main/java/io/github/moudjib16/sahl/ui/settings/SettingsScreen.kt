@@ -54,6 +54,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.R
 import io.github.moudjib16.sahl.backup.PreparedRestore
+import io.github.moudjib16.sahl.core.common.AppLanguage
+import io.github.moudjib16.sahl.core.common.AppLocale
+import io.github.moudjib16.sahl.core.common.DigitStyle
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.datastore.MAX_PINNED_FEATURES
 import io.github.moudjib16.sahl.core.datastore.SUPPORTED_CURRENCIES
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
@@ -100,6 +104,10 @@ internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewM
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message -> snackbarHostState.showSnackbar(context.getString(message.text)) }
     }
+    LaunchedEffect(viewModel) {
+        // The language and the digits are part of the Activity's configuration; a new one shows them.
+        viewModel.relocalized.collect { activity.recreate() }
+    }
 
     SettingsContent(
         uiState = uiState,
@@ -108,6 +116,8 @@ internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewM
         features = viewModel.features,
         onThemeModeChange = viewModel::setThemeMode,
         onDynamicColorChange = viewModel::setDynamicColor,
+        onAppLanguageChange = viewModel::setAppLanguage,
+        onDigitStyleChange = viewModel::setDigitStyle,
         onCurrencyChange = viewModel::setCurrencyCode,
         onFirstDayOfWeekChange = viewModel::setFirstDayOfWeek,
         onStreakFreezeChange = viewModel::setStreakFreeze,
@@ -144,6 +154,8 @@ internal fun SettingsContent(
     features: List<AppFeature>,
     onThemeModeChange: (ThemeMode) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
+    onAppLanguageChange: (AppLanguage) -> Unit,
+    onDigitStyleChange: (DigitStyle) -> Unit,
     onCurrencyChange: (String) -> Unit,
     onFirstDayOfWeekChange: (DayOfWeek?) -> Unit,
     onStreakFreezeChange: (Boolean) -> Unit,
@@ -162,6 +174,8 @@ internal fun SettingsContent(
     var choosingCurrency by rememberSaveable { mutableStateOf(false) }
     var choosingWeekStart by rememberSaveable { mutableStateOf(false) }
     var choosingReminderTime by rememberSaveable { mutableStateOf(false) }
+    var choosingLanguage by rememberSaveable { mutableStateOf(false) }
+    var choosingNumbers by rememberSaveable { mutableStateOf(false) }
     var readingWhatsNew by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) },
@@ -202,6 +216,22 @@ internal fun SettingsContent(
                     onCheckedChange = onDynamicColorChange,
                 )
             }
+
+            SectionTitle(stringResource(R.string.settings_language_section))
+            ListItem(
+                modifier = Modifier
+                    .clickable { choosingLanguage = true }
+                    .padding(horizontal = 4.dp),
+                headlineContent = { Text(stringResource(R.string.settings_language)) },
+                supportingContent = { Text(languageName(uiState.appLanguage)) },
+            )
+            ListItem(
+                modifier = Modifier
+                    .clickable { choosingNumbers = true }
+                    .padding(horizontal = 4.dp),
+                headlineContent = { Text(stringResource(R.string.settings_numbers)) },
+                supportingContent = { Text(digitsName(uiState.digitStyle)) },
+            )
 
             SectionTitle(stringResource(R.string.settings_features))
             Text(
@@ -365,6 +395,88 @@ internal fun SettingsContent(
             onDismiss = { choosingCurrency = false },
         )
     }
+    if (choosingLanguage) {
+        LanguageDialog(
+            selected = uiState.appLanguage,
+            onSelect = { onAppLanguageChange(it); choosingLanguage = false },
+            onDismiss = { choosingLanguage = false },
+        )
+    }
+    if (choosingNumbers) {
+        NumbersDialog(
+            selected = uiState.digitStyle,
+            onSelect = { onDigitStyleChange(it); choosingNumbers = false },
+            onDismiss = { choosingNumbers = false },
+        )
+    }
+}
+
+@Composable
+private fun languageName(language: AppLanguage): String {
+    val shown = LocalConfiguration.current.locales[0]
+    return when (language) {
+        AppLanguage.SYSTEM -> stringResource(
+            R.string.settings_language_phone,
+            AppLocale.deviceLocale.getDisplayLanguage(shown).replaceFirstChar { it.titlecase(shown) },
+        )
+        AppLanguage.ENGLISH -> stringResource(R.string.settings_language_english)
+        AppLanguage.FRENCH -> stringResource(R.string.settings_language_french)
+        AppLanguage.ARABIC -> stringResource(R.string.settings_language_arabic)
+    }
+}
+
+@Composable
+private fun digitsName(digits: DigitStyle): String = stringResource(
+    when (digits) {
+        DigitStyle.LATIN -> R.string.settings_numbers_latin
+        DigitStyle.ARABIC_INDIC -> R.string.settings_numbers_arabic
+    },
+)
+
+@Composable
+private fun LanguageDialog(selected: AppLanguage, onSelect: (AppLanguage) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_language)) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                AppLanguage.entries.forEach { language ->
+                    ChoiceRow(selected = language == selected, label = languageName(language), onClick = { onSelect(language) })
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_close)) } },
+    )
+}
+
+@Composable
+private fun NumbersDialog(selected: DigitStyle, onSelect: (DigitStyle) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_numbers)) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                DigitStyle.entries.forEach { digits ->
+                    ChoiceRow(selected = digits == selected, label = digitsName(digits), onClick = { onSelect(digits) })
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_close)) } },
+    )
+}
+
+@Composable
+private fun ChoiceRow(selected: Boolean, label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(label, modifier = Modifier.padding(start = 12.dp))
+    }
 }
 
 @Composable
@@ -497,7 +609,8 @@ private fun LinkRow(@StringRes title: Int, url: String) {
 
 @Composable
 private fun RestoreDialog(restore: PreparedRestore, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    val exportedOn = restore.exportedAt.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))
+    val exportedOn = restore.exportedAt.atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).localized())
     ConfirmDialog(
         title = stringResource(R.string.settings_restore_confirm_title),
         text = stringResource(R.string.settings_restore_confirm_message, exportedOn),

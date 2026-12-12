@@ -13,6 +13,16 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_amoled">AMOLED dark</string>
 
+    <string name="settings_language_section">Language and numbers</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_phone">Follow the phone (%1$s)</string>
+    <string name="settings_language_english" translatable="false">English</string>
+    <string name="settings_language_french" translatable="false">Français</string>
+    <string name="settings_language_arabic" translatable="false">العربية</string>
+    <string name="settings_numbers">Numbers</string>
+    <string name="settings_numbers_latin">Western (1, 2, 3)</string>
+    <string name="settings_numbers_arabic">Eastern Arabic (١, ٢, ٣)</string>
+
     <string name="settings_backup">Backup</string>
     <string name="settings_export">Export backup</string>
     <string name="settings_export_summary">Save all your data to a file you choose.</string>
