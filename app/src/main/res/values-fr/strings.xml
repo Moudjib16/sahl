@@ -39,8 +39,10 @@
     <string name="settings_dynamic_color_summary">Utiliser les couleurs de votre fond d\'écran au lieu de celles de Sahl.</string>
     <string name="settings_features">Fonctionnalités</string>
     <string name="settings_features_summary">Faites glisser les poignées pour changer l\'ordre sur l\'accueil et dans la barre de navigation.</string>
-    <string name="settings_feature_summary">Afficher sur l\'accueil</string>
+    <string name="settings_home_features">Écran d\'accueil</string>
+    <string name="settings_home_features_count">%1$d sur %2$d affichées</string>
     <string name="settings_navigation_bar">Barre de navigation</string>
+    <string name="settings_navigation_bar_none">Accueil et Paramètres seulement</string>
     <string name="settings_navigation_bar_summary">Épinglez jusqu\'à %1$d fonctionnalités à côté d\'Accueil et Paramètres. Les autres s\'ouvrent depuis l\'accueil.</string>
     <string name="settings_money">Argent</string>
     <string name="settings_currency">Devise</string>

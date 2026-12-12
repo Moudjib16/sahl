@@ -1,15 +1,19 @@
 package io.github.moudjib16.sahl.ui.settings
 
 import android.Manifest
+import android.icu.text.ListFormatter
 import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -43,11 +47,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -234,73 +242,79 @@ internal fun SettingsContent(
             )
 
             SectionTitle(stringResource(R.string.settings_features))
-            Text(
-                text = stringResource(R.string.settings_features_summary),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
             // Moved here as soon as a drag settles, so the row does not jump back while the order is saved.
             var ordered by remember(features, uiState.featureOrder) { mutableStateOf(features.inUserOrder(uiState.featureOrder)) }
             val move = { from: Int, to: Int ->
                 ordered = ordered.moved(from, to)
                 onFeatureOrderChange(ordered.map { it.id })
             }
-            ReorderableColumn(list = ordered, onSettle = move) { index, feature, _ ->
-                key(feature.id) {
-                    ReorderableItem {
-                        val visible = feature.id !in uiState.hiddenFeatures
-                        val title = stringResource(feature.title)
-                        ListItem(
-                            modifier = Modifier
-                                .toggleable(value = visible, role = Role.Switch, onValueChange = { onFeatureVisibleChange(feature.id, it) })
-                                .padding(horizontal = 4.dp),
-                            leadingContent = { Icon(feature.icon, contentDescription = null) },
-                            headlineContent = { Text(title) },
-                            supportingContent = { Text(stringResource(R.string.settings_feature_summary)) },
-                            trailingContent = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Switch(checked = visible, onCheckedChange = null)
-                                    Box(
-                                        modifier = Modifier
-                                            .draggableHandle()
-                                            .reorderSemantics(title, index, ordered.size, move)
-                                            .size(48.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Icon(SahlIcons.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            val visibleFeatures = ordered.filterNot { it.id in uiState.hiddenFeatures }
+            val pinnedFeatures = visibleFeatures.filter { it.id in uiState.pinnedFeatures }
+            val barFull = pinnedFeatures.size >= MAX_PINNED_FEATURES
+
+            ExpandableSection(
+                title = stringResource(R.string.settings_home_features),
+                summary = stringResource(R.string.settings_home_features_count, visibleFeatures.size, ordered.size),
+            ) {
+                SectionHint(stringResource(R.string.settings_features_summary))
+                ReorderableColumn(list = ordered, onSettle = move) { index, feature, _ ->
+                    key(feature.id) {
+                        ReorderableItem {
+                            val visible = feature.id !in uiState.hiddenFeatures
+                            val title = stringResource(feature.title)
+                            ListItem(
+                                modifier = Modifier
+                                    .toggleable(value = visible, role = Role.Switch, onValueChange = { onFeatureVisibleChange(feature.id, it) })
+                                    .padding(horizontal = 4.dp),
+                                leadingContent = { Icon(feature.icon, contentDescription = null) },
+                                headlineContent = { Text(title) },
+                                trailingContent = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Switch(checked = visible, onCheckedChange = null)
+                                        Box(
+                                            modifier = Modifier
+                                                .draggableHandle()
+                                                .reorderSemantics(title, index, ordered.size, move)
+                                                .size(48.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(SahlIcons.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
                                     }
-                                }
-                            },
-                        )
+                                },
+                            )
+                        }
                     }
                 }
             }
 
-            SectionTitle(stringResource(R.string.settings_navigation_bar))
-            Text(
-                text = stringResource(R.string.settings_navigation_bar_summary, MAX_PINNED_FEATURES),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
-            val visibleFeatures = ordered.filterNot { it.id in uiState.hiddenFeatures }
-            val barFull = visibleFeatures.count { it.id in uiState.pinnedFeatures } >= MAX_PINNED_FEATURES
-            visibleFeatures.forEach { feature ->
-                val pinned = feature.id in uiState.pinnedFeatures
-                ListItem(
-                    modifier = Modifier
-                        .toggleable(
-                            value = pinned,
-                            enabled = pinned || !barFull,
-                            role = Role.Checkbox,
-                            onValueChange = { onFeaturePinnedChange(feature.id, it) },
-                        )
-                        .padding(horizontal = 4.dp),
-                    leadingContent = { Icon(feature.icon, contentDescription = null) },
-                    headlineContent = { Text(stringResource(feature.title)) },
-                    trailingContent = { Checkbox(checked = pinned, onCheckedChange = null, enabled = pinned || !barFull) },
-                )
+            val pinnedNames = pinnedFeatures.map { stringResource(it.title) }
+            val locale = LocalConfiguration.current.locales[0]
+            ExpandableSection(
+                title = stringResource(R.string.settings_navigation_bar),
+                summary = if (pinnedNames.isEmpty()) {
+                    stringResource(R.string.settings_navigation_bar_none)
+                } else {
+                    ListFormatter.getInstance(locale).format(pinnedNames)
+                },
+            ) {
+                SectionHint(stringResource(R.string.settings_navigation_bar_summary, MAX_PINNED_FEATURES))
+                visibleFeatures.forEach { feature ->
+                    val pinned = feature.id in uiState.pinnedFeatures
+                    ListItem(
+                        modifier = Modifier
+                            .toggleable(
+                                value = pinned,
+                                enabled = pinned || !barFull,
+                                role = Role.Checkbox,
+                                onValueChange = { onFeaturePinnedChange(feature.id, it) },
+                            )
+                            .padding(horizontal = 4.dp),
+                        leadingContent = { Icon(feature.icon, contentDescription = null) },
+                        headlineContent = { Text(stringResource(feature.title)) },
+                        trailingContent = { Checkbox(checked = pinned, onCheckedChange = null, enabled = pinned || !barFull) },
+                    )
+                }
             }
 
             SectionTitle(stringResource(R.string.settings_privacy))
@@ -578,6 +592,40 @@ private fun SectionTitle(text: String) {
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp),
     )
+}
+
+@Composable
+private fun SectionHint(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 20.dp),
+    )
+}
+
+/** A row that opens [content] below it, so long lists do not stand between the user and the rest of Settings. */
+@Composable
+private fun ColumnScope.ExpandableSection(title: String, summary: String, content: @Composable () -> Unit) {
+    var expanded by rememberSaveable(title) { mutableStateOf(false) }
+    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
+    ListItem(
+        modifier = Modifier
+            .clickable { expanded = !expanded }
+            // TalkBack reads the expand and collapse actions as "collapsed" or "expanded".
+            .semantics {
+                if (expanded) collapse { expanded = false; true } else expand { expanded = true; true }
+            }
+            .padding(horizontal = 4.dp),
+        headlineContent = { Text(title) },
+        supportingContent = { Text(summary) },
+        trailingContent = {
+            Icon(SahlIcons.ExpandMore, contentDescription = null, modifier = Modifier.rotate(rotation))
+        },
+    )
+    AnimatedVisibility(expanded) {
+        Column { content() }
+    }
 }
 
 @Composable
