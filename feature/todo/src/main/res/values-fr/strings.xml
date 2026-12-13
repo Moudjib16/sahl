@@ -18,6 +18,7 @@
     <string name="todo_task_completed">Tâche terminée</string>
     <string name="todo_task_deleted">Tâche supprimée</string>
     <string name="todo_undo">Annuler</string>
+    <string name="todo_log_expense">Noter la dépense</string>
     <string name="todo_delete">Supprimer</string>
     <string name="todo_complete">Terminer</string>
 

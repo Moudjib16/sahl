@@ -6,6 +6,9 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
+import io.github.moudjib16.sahl.core.featureapi.FeatureIntent
+import io.github.moudjib16.sahl.core.featureapi.FeatureLinks
+import io.github.moudjib16.sahl.core.featureapi.TransactionKind
 import io.github.moudjib16.sahl.feature.todo.data.FakeReminderScheduler
 import io.github.moudjib16.sahl.feature.todo.data.SeedDefaultList
 import io.github.moudjib16.sahl.feature.todo.data.Task
@@ -55,7 +58,8 @@ class TaskListViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel(vararg saved: Pair<String, Any?>) = TaskListViewModel(repository, SavedStateHandle(mapOf(*saved)))
+    private fun viewModel(vararg saved: Pair<String, Any?>, links: FeatureLinks = FeatureLinks { null }) =
+        TaskListViewModel(repository, links, SavedStateHandle(mapOf(*saved)))
 
     private suspend fun add(title: String, dueAt: String?, notes: String? = null, listId: Long? = null): Long =
         repository.saveTask(
@@ -171,5 +175,30 @@ class TaskListViewModelTest {
             viewModel.undo(event)
             awaitTitles("late")
         }
+    }
+
+    @Test
+    fun completingABillTaskOffersLoggingAnExpenseWhenBudgetIsVisible() = runTest {
+        val bill = repository.getTask(add("Pay electricity bill", "2026-12-07T09:00:00Z"))!!
+        val chore = repository.getTask(add("Water the plants", "2026-12-07T09:00:00Z"))!!
+        var captured: FeatureIntent? = null
+        val viewModel = viewModel(
+            links = FeatureLinks { intent ->
+                captured = intent
+                "budget-bills"
+            },
+        )
+
+        viewModel.setDone(bill, true)
+        assertEquals(TaskListEvent.Completed(bill, nextId = null, budgetRoute = "budget-bills"), viewModel.events.first())
+        assertEquals(
+            FeatureIntent.RecordTransaction(TransactionKind.EXPENSE, note = "Pay electricity bill", categoryHint = "bills"),
+            captured,
+        )
+
+        captured = null
+        viewModel.setDone(chore, true)
+        assertEquals(TaskListEvent.Completed(chore, nextId = null, budgetRoute = null), viewModel.events.first())
+        assertNull(captured)
     }
 }
