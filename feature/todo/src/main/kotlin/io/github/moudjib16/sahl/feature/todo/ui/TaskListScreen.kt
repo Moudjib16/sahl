@@ -87,6 +87,7 @@ internal fun TaskListScreen(
     onAddTask: (listId: Long?) -> Unit,
     onOpenTask: (taskId: Long) -> Unit,
     onManageLists: () -> Unit,
+    onNavigate: (Any) -> Unit,
     viewModel: TaskListViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -94,6 +95,7 @@ internal fun TaskListScreen(
     val completedMessage = stringResource(R.string.todo_task_completed)
     val deletedMessage = stringResource(R.string.todo_task_deleted)
     val undoLabel = stringResource(R.string.todo_undo)
+    val logExpenseLabel = stringResource(R.string.todo_log_expense)
     val resources = LocalResources.current
 
     LaunchedEffect(viewModel) {
@@ -103,11 +105,13 @@ internal fun TaskListScreen(
                 is TaskListEvent.Deleted -> deletedMessage
                 is TaskListEvent.MovedToToday -> resources.getQuantityString(R.plurals.todo_moved_to_today, event.tasks.size, event.tasks.size)
             }
+            val budgetRoute = (event as? TaskListEvent.Completed)?.budgetRoute
+            val actionLabel = if (budgetRoute != null) logExpenseLabel else undoLabel
             // A newer event replaces the snackbar still showing, like most list apps do.
             snackbarHostState.currentSnackbarData?.dismiss()
             launch {
-                if (snackbarHostState.showSnackbar(message, undoLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
-                    viewModel.undo(event)
+                if (snackbarHostState.showSnackbar(message, actionLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
+                    if (budgetRoute != null) onNavigate(budgetRoute) else viewModel.undo(event)
                 }
             }
         }

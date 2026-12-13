@@ -44,6 +44,7 @@ class TodoFeature @Inject constructor() : AppFeature {
                 onAddTask = { listId -> navController.navigate(TaskEditRoute(listId = listId)) },
                 onOpenTask = { taskId -> navController.navigate(TaskEditRoute(taskId = taskId)) },
                 onManageLists = { navController.navigate(ManageListsRoute) },
+                onNavigate = { route -> navController.navigate(route) },
             )
         }
         composable<TaskEditRoute>(deepLinks = listOf(navDeepLink { uriPattern = "$TaskDeepLinkBase/{taskId}" })) {

@@ -7,7 +7,11 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.moudjib16.sahl.core.common.currentDate
 import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
+import io.github.moudjib16.sahl.core.featureapi.FeatureIntent
+import io.github.moudjib16.sahl.core.featureapi.FeatureLinks
+import io.github.moudjib16.sahl.core.featureapi.TransactionKind
 import io.github.moudjib16.sahl.feature.debts.DebtDetailRoute
+import io.github.moudjib16.sahl.feature.debts.data.DebtDirection
 import io.github.moudjib16.sahl.feature.debts.data.DebtSummary
 import io.github.moudjib16.sahl.feature.debts.data.DebtsRepository
 import io.github.moudjib16.sahl.feature.debts.data.Repayment
@@ -37,12 +41,14 @@ data class DebtDetailUiState(
 }
 
 sealed interface DebtDetailEvent {
+    data class RepaymentRecorded(val budgetRoute: Any) : DebtDetailEvent
     data class RepaymentDeleted(val repayment: Repayment) : DebtDetailEvent
 }
 
 @HiltViewModel
 class DebtDetailViewModel @Inject constructor(
     private val repository: DebtsRepository,
+    private val links: FeatureLinks,
     preferences: UserPreferencesRepository,
     clock: Clock,
     savedStateHandle: SavedStateHandle,
@@ -64,7 +70,27 @@ class DebtDetailViewModel @Inject constructor(
 
     /** The repository refuses an amount that is not positive or is more than what is left. */
     fun addRepayment(amountMinor: Long, date: LocalDate, note: String) {
-        viewModelScope.launch { repository.addRepayment(debtId, amountMinor, date, note) }
+        val currentDebt = uiState.value.summary?.debt
+        viewModelScope.launch {
+            if (!repository.addRepayment(debtId, amountMinor, date, note)) return@launch
+            val debt = currentDebt ?: repository.debt(debtId) ?: return@launch
+            val trimmedNote = note.trim()
+            val budgetNote = if (trimmedNote.isNotEmpty()) "${debt.person} — $trimmedNote" else debt.person
+            val kind = when (debt.direction) {
+                DebtDirection.OWED_TO_ME -> TransactionKind.INCOME
+                DebtDirection.I_OWE -> TransactionKind.EXPENSE
+            }
+            val route = links.routeFor(
+                FeatureIntent.RecordTransaction(
+                    kind = kind,
+                    amountMinor = amountMinor,
+                    date = date,
+                    note = budgetNote,
+                    categoryHint = "other",
+                ),
+            )
+            if (route != null) _events.send(DebtDetailEvent.RepaymentRecorded(route))
+        }
     }
 
     fun deleteRepayment(repayment: Repayment) {

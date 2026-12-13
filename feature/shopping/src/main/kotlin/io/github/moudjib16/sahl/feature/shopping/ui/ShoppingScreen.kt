@@ -82,22 +82,27 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 
 @Composable
-internal fun ShoppingScreen(viewModel: ShoppingViewModel = hiltViewModel()) {
+internal fun ShoppingScreen(onNavigate: (Any) -> Unit, viewModel: ShoppingViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val undoLabel = stringResource(R.string.shopping_undo)
+    val logExpenseLabel = stringResource(R.string.shopping_log_expense)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
-            val message = when (event) {
-                is ShoppingEvent.Deleted -> context.getString(R.string.shopping_item_deleted)
-                is ShoppingEvent.Cleared -> context.resources.getQuantityString(R.plurals.shopping_items_cleared, event.items.size, event.items.size)
+            val (message, actionLabel) = when (event) {
+                is ShoppingEvent.Checked -> context.getString(R.string.shopping_item_checked, event.item.name) to logExpenseLabel
+                is ShoppingEvent.Deleted -> context.getString(R.string.shopping_item_deleted) to undoLabel
+                is ShoppingEvent.Cleared -> context.resources.getQuantityString(R.plurals.shopping_items_cleared, event.items.size, event.items.size) to undoLabel
             }
             snackbarHostState.currentSnackbarData?.dismiss()
             launch {
-                if (snackbarHostState.showSnackbar(message, undoLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
-                    viewModel.undo(event)
+                if (snackbarHostState.showSnackbar(message, actionLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
+                    when (event) {
+                        is ShoppingEvent.Checked -> onNavigate(event.budgetRoute)
+                        is ShoppingEvent.Deleted, is ShoppingEvent.Cleared -> viewModel.undo(event)
+                    }
                 }
             }
         }

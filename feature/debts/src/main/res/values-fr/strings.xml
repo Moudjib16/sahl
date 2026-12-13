@@ -65,6 +65,8 @@
     <string name="debts_add_repayment">Ajouter un remboursement</string>
     <string name="debts_repayments">Remboursements</string>
     <string name="debts_repayments_empty">Rien de remboursé pour l\'instant.</string>
+    <string name="debts_repayment_recorded">Remboursement enregistré</string>
+    <string name="debts_log_in_budget">Noter au budget</string>
     <string name="debts_repayment_deleted">Remboursement supprimé</string>
     <string name="debts_undo">Annuler</string>
     <string name="debts_delete_repayment">Supprimer le remboursement</string>

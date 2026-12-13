@@ -28,6 +28,8 @@
     <string name="shopping_edit_item">Modifier l\'article</string>
     <string name="shopping_item_name">Article</string>
     <string name="shopping_quantity">Quantité</string>
+    <string name="shopping_item_checked">%1$s dans le panier</string>
+    <string name="shopping_log_expense">Noter la dépense</string>
     <string name="shopping_item_deleted">Article supprimé</string>
     <plurals name="shopping_items_cleared">
         <item quantity="one">%d article retiré</item>

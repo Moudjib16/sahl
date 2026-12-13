@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.SahlIcons
+import io.github.moudjib16.sahl.feature.budget.data.TransactionType
 import io.github.moudjib16.sahl.feature.budget.ui.AccountsScreen
 import io.github.moudjib16.sahl.feature.budget.ui.BudgetDashboardCard
 import io.github.moudjib16.sahl.feature.budget.ui.BudgetScreen
@@ -20,9 +21,20 @@ import javax.inject.Inject
 @Serializable
 data object BudgetRoute
 
-/** Both ids 0 records something new; otherwise one of them names the transaction or transfer to edit. */
+/**
+ * Both ids 0 records something new (optionally prefilled by a cross-feature link);
+ * otherwise one of them names the transaction or transfer to edit.
+ */
 @Serializable
-data class TransactionEditRoute(val transactionId: Long = 0, val transferId: Long = 0)
+data class TransactionEditRoute(
+    val transactionId: Long = 0,
+    val transferId: Long = 0,
+    val initialType: TransactionType = TransactionType.EXPENSE,
+    val initialAmountMinor: Long? = null,
+    val initialDateEpochDay: Long? = null,
+    val initialNote: String? = null,
+    val initialCategoryHint: String? = null,
+)
 
 @Serializable
 data object AccountsRoute

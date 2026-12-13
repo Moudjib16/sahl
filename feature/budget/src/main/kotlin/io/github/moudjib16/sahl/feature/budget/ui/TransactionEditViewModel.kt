@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
@@ -65,10 +66,22 @@ class TransactionEditViewModel @Inject constructor(
             // After process death the saved form wins over the stored transaction.
             if (form == null) {
                 val defaultAccount = repository.accounts.first().firstOrNull { !it.account.archived }?.account?.id ?: 0
+                val initialCategory = route.initialCategoryHint?.let { hint ->
+                    repository.categories.first()
+                        .firstOrNull { !it.archived && it.type == route.initialType && it.icon == hint }
+                        ?.id
+                } ?: 0
                 update(
                     original?.toForm(currency)
                         ?: originalTransfer?.toForm(currency)
-                        ?: TransactionForm(accountId = defaultAccount, date = repository.today()),
+                        ?: TransactionForm(
+                            amountText = route.initialAmountMinor?.takeIf { it > 0 }?.let { amountText(it, currency) }.orEmpty(),
+                            type = route.initialType,
+                            categoryId = initialCategory,
+                            accountId = defaultAccount,
+                            date = route.initialDateEpochDay?.let(LocalDate::ofEpochDay) ?: repository.today(),
+                            note = route.initialNote.orEmpty(),
+                        ),
                 )
             }
             currencyCode = currency

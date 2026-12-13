@@ -8,12 +8,16 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.moudjib16.sahl.core.featureapi.FeatureIntent
+import io.github.moudjib16.sahl.core.featureapi.FeatureLinks
+import io.github.moudjib16.sahl.core.featureapi.TransactionKind
 import io.github.moudjib16.sahl.feature.todo.data.Subtask
 import io.github.moudjib16.sahl.feature.todo.data.SubtaskProgress
 import io.github.moudjib16.sahl.feature.todo.data.Task
 import io.github.moudjib16.sahl.feature.todo.data.TaskFilter
 import io.github.moudjib16.sahl.feature.todo.data.TaskList
 import io.github.moudjib16.sahl.feature.todo.data.TodoRepository
+import io.github.moudjib16.sahl.feature.todo.data.isBillTask
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -37,8 +41,8 @@ data class TaskListUiState(
 )
 
 sealed interface TaskListEvent {
-    /** [nextId] is the occurrence created by completing a repeating task. */
-    data class Completed(val task: Task, val nextId: Long?) : TaskListEvent
+    /** [nextId] is the occurrence created by completing a repeating task; [budgetRoute] is set for bill tasks when Budget is visible. */
+    data class Completed(val task: Task, val nextId: Long?, val budgetRoute: Any? = null) : TaskListEvent
     data class Deleted(val task: Task, val subtasks: List<Subtask>) : TaskListEvent
     data class MovedToToday(val tasks: List<Task>) : TaskListEvent
 }
@@ -47,6 +51,7 @@ sealed interface TaskListEvent {
 @HiltViewModel
 class TaskListViewModel @Inject constructor(
     private val repository: TodoRepository,
+    private val links: FeatureLinks,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -88,7 +93,20 @@ class TaskListViewModel @Inject constructor(
     fun setDone(task: Task, isDone: Boolean) {
         viewModelScope.launch {
             val nextId = repository.setDone(task, isDone)
-            if (isDone) _events.send(TaskListEvent.Completed(task, nextId))
+            if (isDone) {
+                val route = if (isBillTask(task.title)) {
+                    links.routeFor(
+                        FeatureIntent.RecordTransaction(
+                            kind = TransactionKind.EXPENSE,
+                            note = task.title,
+                            categoryHint = "bills",
+                        ),
+                    )
+                } else {
+                    null
+                }
+                _events.send(TaskListEvent.Completed(task, nextId, budgetRoute = route))
+            }
         }
     }
 

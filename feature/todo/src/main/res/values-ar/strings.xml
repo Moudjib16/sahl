@@ -18,6 +18,7 @@
     <string name="todo_task_completed">أُنجزت المهمة</string>
     <string name="todo_task_deleted">حُذفت المهمة</string>
     <string name="todo_undo">تراجع</string>
+    <string name="todo_log_expense">تسجيل مصروف</string>
     <string name="todo_delete">حذف</string>
     <string name="todo_complete">إنجاز</string>
 

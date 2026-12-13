@@ -7,6 +7,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.moudjib16.sahl.core.featureapi.FeatureIntent
+import io.github.moudjib16.sahl.core.featureapi.FeatureLinks
+import io.github.moudjib16.sahl.core.featureapi.TransactionKind
 import io.github.moudjib16.sahl.feature.shopping.data.ShoppingItem
 import io.github.moudjib16.sahl.feature.shopping.data.ShoppingList
 import io.github.moudjib16.sahl.feature.shopping.data.ShoppingRepository
@@ -36,6 +39,7 @@ data class ShoppingUiState(
 }
 
 sealed interface ShoppingEvent {
+    data class Checked(val item: ShoppingItem, val budgetRoute: Any) : ShoppingEvent
     data class Deleted(val item: ShoppingItem) : ShoppingEvent
     data class Cleared(val items: List<ShoppingItem>) : ShoppingEvent
 }
@@ -44,6 +48,7 @@ sealed interface ShoppingEvent {
 @HiltViewModel
 class ShoppingViewModel @Inject constructor(
     private val repository: ShoppingRepository,
+    private val links: FeatureLinks,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -92,7 +97,21 @@ class ShoppingViewModel @Inject constructor(
     }
 
     fun toggle(item: ShoppingItem) {
-        viewModelScope.launch { repository.setChecked(item, !item.isChecked) }
+        viewModelScope.launch {
+            val checked = !item.isChecked
+            repository.setChecked(item, checked)
+            if (checked) {
+                val note = if (item.quantity != null) "${item.name} (${item.quantity})" else item.name
+                val route = links.routeFor(
+                    FeatureIntent.RecordTransaction(
+                        kind = TransactionKind.EXPENSE,
+                        note = note,
+                        categoryHint = "shopping",
+                    ),
+                )
+                if (route != null) _events.send(ShoppingEvent.Checked(item, route))
+            }
+        }
     }
 
     fun updateItem(item: ShoppingItem, name: String, quantity: String) {
@@ -117,6 +136,7 @@ class ShoppingViewModel @Inject constructor(
     fun undo(event: ShoppingEvent) {
         viewModelScope.launch {
             when (event) {
+                is ShoppingEvent.Checked -> Unit
                 is ShoppingEvent.Deleted -> repository.restore(listOf(event.item))
                 is ShoppingEvent.Cleared -> repository.restore(event.items)
             }
