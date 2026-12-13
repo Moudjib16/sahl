@@ -7,4 +7,6 @@
     <string name="channel_timer_finished_description">صوت واهتزاز عند انتهاء التركيز أو الاستراحة</string>
     <string name="channel_backup_reminders">تذكيرات النسخ الاحتياطي</string>
     <string name="channel_backup_reminders_description">تذكير شهري بتصدير بياناتك</string>
+    <string name="channel_subscription_reminders">تجديد الاشتراكات</string>
+    <string name="channel_subscription_reminders_description">تذكيرات قبل موعد تجديد الاشتراك النشط</string>
 </resources>

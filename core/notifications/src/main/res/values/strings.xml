@@ -7,4 +7,6 @@
     <string name="channel_timer_finished_description">Sound and vibration when a focus or break ends</string>
     <string name="channel_backup_reminders">Backup reminders</string>
     <string name="channel_backup_reminders_description">A monthly nudge to export your data</string>
+    <string name="channel_subscription_reminders">Subscription renewals</string>
+    <string name="channel_subscription_reminders_description">Reminders before an active subscription renews</string>
 </resources>
