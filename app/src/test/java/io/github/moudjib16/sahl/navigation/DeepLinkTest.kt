@@ -27,6 +27,9 @@ import io.github.moudjib16.sahl.feature.counter.CountersRoute
 import io.github.moudjib16.sahl.feature.habits.HabitsDeepLink
 import io.github.moudjib16.sahl.feature.habits.HabitsFeature
 import io.github.moudjib16.sahl.feature.habits.HabitsRoute
+import io.github.moudjib16.sahl.feature.subscriptions.SubscriptionsDeepLink
+import io.github.moudjib16.sahl.feature.subscriptions.SubscriptionsFeature
+import io.github.moudjib16.sahl.feature.subscriptions.SubscriptionsRoute
 import io.github.moudjib16.sahl.feature.todo.NewTaskDeepLink
 import io.github.moudjib16.sahl.feature.todo.TaskEditRoute
 import io.github.moudjib16.sahl.feature.todo.TodoDeepLink
@@ -55,6 +58,7 @@ class DeepLinkTest {
             with(CounterFeature()) { registerGraph(this@apply) }
             with(HabitsFeature()) { registerGraph(this@apply) }
             with(CountdownFeature()) { registerGraph(this@apply) }
+            with(SubscriptionsFeature()) { registerGraph(this@apply) }
         }
     }
 
@@ -130,6 +134,15 @@ class DeepLinkTest {
         val nav = navController()
         assertTrue(nav.handleDeepLink(deepLinkIntent(CountdownDeepLink)))
         assertTrue(nav.currentDestination!!.hasRoute<CountdownsRoute>())
+        assertTrue(nav.popBackStack())
+        assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
+    }
+
+    @Test
+    fun subscriptionsDeepLinkOpensSubscriptionsListWithHomeUnderneath() {
+        val nav = navController()
+        assertTrue(nav.handleDeepLink(deepLinkIntent(SubscriptionsDeepLink)))
+        assertTrue(nav.currentDestination!!.hasRoute<SubscriptionsRoute>())
         assertTrue(nav.popBackStack())
         assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
     }

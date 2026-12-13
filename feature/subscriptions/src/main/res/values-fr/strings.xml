@@ -1,0 +1,101 @@
+<resources>
+    <string name="subscriptions_title">Abonnements</string>
+    <string name="subscriptions_add">Ajouter un abonnement</string>
+    <string name="subscriptions_new">Nouvel abonnement</string>
+    <string name="subscriptions_edit">Modifier l\'abonnement</string>
+    <string name="subscriptions_close">Fermer</string>
+    <string name="subscriptions_save">Enregistrer</string>
+    <string name="subscriptions_more">Plus d\'options</string>
+
+    <string name="subscriptions_monthly_equivalent">Total mensuel</string>
+    <string name="subscriptions_yearly_total">Annuel</string>
+    <string name="subscriptions_per_month">par mois</string>
+    <plurals name="subscriptions_active_count">
+        <item quantity="one">%d actif</item>
+        <item quantity="many">%d actifs</item>
+        <item quantity="other">%d actifs</item>
+    </plurals>
+    <string name="subscriptions_none_yet">Aucun abonnement</string>
+    <string name="subscriptions_none_active">Aucun abonnement actif</string>
+    <string name="subscriptions_dashboard_next">Prochain : %1$s (%2$s)</string>
+    <plurals name="subscriptions_days_count">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+
+    <string name="subscriptions_filter_active">Actifs</string>
+    <string name="subscriptions_filter_paused">En pause</string>
+    <string name="subscriptions_filter_cancelled">Résiliés</string>
+    <string name="subscriptions_filter_all">Tous</string>
+
+    <string name="subscriptions_empty_title">Aucun abonnement</string>
+    <string name="subscriptions_empty_message">Gardez vos services et paiements récurrents au même endroit pour ne manquer aucun renouvellement.</string>
+    <string name="subscriptions_empty_active_title">Aucun abonnement actif</string>
+    <string name="subscriptions_empty_active_message">Les abonnements actifs apparaissent ici avec leurs totaux mensuel et annuel.</string>
+    <string name="subscriptions_empty_paused_title">Aucun en pause</string>
+    <string name="subscriptions_empty_paused_message">Les abonnements en pause attendent ici jusqu\'à leur reprise.</string>
+    <string name="subscriptions_empty_cancelled_title">Aucun résilié</string>
+    <string name="subscriptions_empty_cancelled_message">Les abonnements que vous résiliez restent ici pour référence.</string>
+
+    <string name="subscriptions_name">Service</string>
+    <string name="subscriptions_cycle">Périodicité</string>
+    <string name="subscriptions_cycle_weekly">Hebdomadaire</string>
+    <string name="subscriptions_cycle_monthly">Mensuel</string>
+    <string name="subscriptions_cycle_quarterly">Trimestriel</string>
+    <string name="subscriptions_cycle_yearly">Annuel</string>
+    <string name="subscriptions_cycle_weekly_short">sem.</string>
+    <string name="subscriptions_cycle_monthly_short">mois</string>
+    <string name="subscriptions_cycle_quarterly_short">3 mois</string>
+    <string name="subscriptions_cycle_yearly_short">an</string>
+
+    <string name="subscriptions_next_renewal">Prochain renouvellement</string>
+    <string name="subscriptions_status">Statut</string>
+    <string name="subscriptions_status_active">Actif</string>
+    <string name="subscriptions_status_paused">En pause</string>
+    <string name="subscriptions_status_cancelled">Résilié</string>
+
+    <string name="subscriptions_reminder">Rappel</string>
+    <string name="subscriptions_reminder_off">Désactivé</string>
+    <string name="subscriptions_reminder_same_day">Le jour même</string>
+    <string name="subscriptions_reminder_1_day">1 jour avant</string>
+    <string name="subscriptions_reminder_3_days">3 jours avant</string>
+    <string name="subscriptions_has_reminder">Rappel défini</string>
+    <string name="subscriptions_notifications_off">Les notifications sont désactivées pour Sahl, ce rappel n\'apparaîtra donc pas. Vous pouvez les activer dans les réglages système.</string>
+    <string name="subscriptions_color">Couleur</string>
+    <string name="subscriptions_note">Note</string>
+
+    <string name="subscriptions_due_today">Dû aujourd\'hui</string>
+    <string name="subscriptions_renews_tomorrow">Renouvellement demain</string>
+    <plurals name="subscriptions_overdue_days">
+        <item quantity="one">Dû il y a %d jour</item>
+        <item quantity="many">Dû il y a %d jours</item>
+        <item quantity="other">Dû il y a %d jours</item>
+    </plurals>
+    <plurals name="subscriptions_renews_in_days">
+        <item quantity="one">Renouvellement dans %d jour</item>
+        <item quantity="many">Renouvellement dans %d jours</item>
+        <item quantity="other">Renouvellement dans %d jours</item>
+    </plurals>
+    <string name="subscriptions_renews_on">Renouvellement le %1$s</string>
+
+    <string name="subscriptions_mark_paid">Marquer payé</string>
+    <string name="subscriptions_pause">Mettre en pause</string>
+    <string name="subscriptions_resume">Reprendre</string>
+    <string name="subscriptions_cancel_subscription">Résilier l\'abonnement</string>
+    <string name="subscriptions_delete">Supprimer</string>
+
+    <string name="subscriptions_marked_paid">Renouvellement enregistré</string>
+    <string name="subscriptions_log_expense">Noter la dépense</string>
+    <string name="subscriptions_deleted">Abonnement supprimé</string>
+    <string name="subscriptions_undo">Annuler</string>
+
+    <string name="subscriptions_reminder_overdue">Renouvellement en retard (%1$s)</string>
+    <string name="subscriptions_reminder_today">Renouvellement aujourd\'hui (%1$s)</string>
+    <string name="subscriptions_reminder_tomorrow">Renouvellement demain (%1$s)</string>
+    <plurals name="subscriptions_reminder_in_days">
+        <item quantity="one">%1$s, renouvellement dans %2$d jour</item>
+        <item quantity="many">%1$s, renouvellement dans %2$d jours</item>
+        <item quantity="other">%1$s, renouvellement dans %2$d jours</item>
+    </plurals>
+</resources>
