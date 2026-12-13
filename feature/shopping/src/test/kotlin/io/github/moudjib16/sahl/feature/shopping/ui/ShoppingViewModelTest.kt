@@ -4,6 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
+import io.github.moudjib16.sahl.core.featureapi.FeatureIntent
+import io.github.moudjib16.sahl.core.featureapi.FeatureLinks
+import io.github.moudjib16.sahl.core.featureapi.TransactionKind
 import io.github.moudjib16.sahl.feature.shopping.data.SeedDefaultList
 import io.github.moudjib16.sahl.feature.shopping.data.ShoppingDatabase
 import io.github.moudjib16.sahl.feature.shopping.data.ShoppingRepository
@@ -54,10 +57,11 @@ class ShoppingViewModelTest {
     }
 
     /** A view model whose state is being watched, as the screen would. */
-    private fun TestScope.shopping() = ShoppingViewModel(repository, SavedStateHandle()).also { viewModel ->
-        backgroundScope.launch { viewModel.uiState.collect {} }
-        runCurrent()
-    }
+    private fun TestScope.shopping(links: FeatureLinks = FeatureLinks { null }) =
+        ShoppingViewModel(repository, links, SavedStateHandle()).also { viewModel ->
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            runCurrent()
+        }
 
     private fun TestScope.add(viewModel: ShoppingViewModel, name: String, quantity: String = "") {
         viewModel.updateNewName(name)
@@ -109,5 +113,46 @@ class ShoppingViewModelTest {
         runCurrent()
 
         assertEquals(listOf("Groceries"), repository.lists.first().map { it.name })
+    }
+
+    @Test
+    fun checkingAnItemOffersLoggingAnExpenseWithItsNameAndQuantity() = runTest {
+        var captured: FeatureIntent? = null
+        val viewModel = shopping(
+            FeatureLinks { intent ->
+                captured = intent
+                "budget-route"
+            },
+        )
+        add(viewModel, "Milk", "2 L")
+        val item = viewModel.uiState.value.toBuy.single()
+
+        viewModel.events.test {
+            viewModel.toggle(item)
+            runCurrent()
+            assertEquals(ShoppingEvent.Checked(item, "budget-route"), awaitItem())
+            assertEquals(
+                FeatureIntent.RecordTransaction(TransactionKind.EXPENSE, note = "Milk (2 L)", categoryHint = "shopping"),
+                captured,
+            )
+
+            // Unchecking an item already in the cart never prompts to log an expense.
+            viewModel.toggle(viewModel.uiState.value.inCart.single())
+            runCurrent()
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun checkingAnItemStaysSilentWhenBudgetLinkIsUnavailable() = runTest {
+        val viewModel = shopping(FeatureLinks { null })
+        add(viewModel, "Bread")
+        val item = viewModel.uiState.value.toBuy.single()
+
+        viewModel.events.test {
+            viewModel.toggle(item)
+            runCurrent()
+            expectNoEvents()
+        }
     }
 }

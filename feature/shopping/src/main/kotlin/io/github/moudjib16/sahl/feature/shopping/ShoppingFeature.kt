@@ -23,7 +23,7 @@ class ShoppingFeature @Inject constructor() : AppFeature {
     override val order = 5
 
     override fun NavGraphBuilder.registerGraph(navController: NavController) {
-        composable<ShoppingRoute> { ShoppingScreen() }
+        composable<ShoppingRoute> { ShoppingScreen(onNavigate = { route -> navController.navigate(route) }) }
     }
 
     @Composable

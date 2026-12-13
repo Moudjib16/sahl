@@ -28,6 +28,8 @@
     <string name="shopping_edit_item">تعديل العنصر</string>
     <string name="shopping_item_name">العنصر</string>
     <string name="shopping_quantity">الكمية</string>
+    <string name="shopping_item_checked">%1$s في السلة</string>
+    <string name="shopping_log_expense">تسجيل مصروف</string>
     <string name="shopping_item_deleted">حُذف العنصر</string>
     <plurals name="shopping_items_cleared">
         <item quantity="zero">لم يُفرّغ أي عنصر</item>
