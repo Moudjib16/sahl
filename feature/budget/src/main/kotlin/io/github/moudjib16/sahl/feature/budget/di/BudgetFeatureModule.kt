@@ -7,7 +7,9 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.featureapi.BackupContributor
+import io.github.moudjib16.sahl.core.featureapi.FeatureIntentHandler
 import io.github.moudjib16.sahl.feature.budget.BudgetFeature
+import io.github.moudjib16.sahl.feature.budget.BudgetIntentHandler
 import io.github.moudjib16.sahl.feature.budget.data.BudgetBackup
 
 @Module
@@ -20,4 +22,8 @@ internal abstract class BudgetFeatureModule {
     @Binds
     @IntoSet
     abstract fun bindBackup(backup: BudgetBackup): BackupContributor
+
+    @Binds
+    @IntoSet
+    abstract fun bindIntentHandler(handler: BudgetIntentHandler): FeatureIntentHandler
 }
