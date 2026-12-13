@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.common.localized
+import io.github.moudjib16.sahl.core.ui.BackToHomeButton
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
@@ -160,6 +161,7 @@ internal fun BudgetContent(
         topBar = {
             Column {
                 CenterAlignedTopAppBar(
+                    navigationIcon = { BackToHomeButton() },
                     title = { MonthPicker(month, onMonthChange) },
                     actions = { BudgetMenu(onOpenAccounts, onOpenCategories, onOpenRecurring, onExportCsv) },
                 )

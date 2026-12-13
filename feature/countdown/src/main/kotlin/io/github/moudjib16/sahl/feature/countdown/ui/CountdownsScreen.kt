@@ -44,6 +44,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.moudjib16.sahl.core.ui.BackToHomeButton
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
@@ -108,7 +109,7 @@ internal fun CountdownsContent(
     var showArchived by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.countdown_title)) }) },
+        topBar = { TopAppBar(navigationIcon = { BackToHomeButton() }, title = { Text(stringResource(R.string.countdown_title)) }) },
         floatingActionButton = {
             FloatingActionButton(onClick = { editingId = 0L }) {
                 Icon(SahlIcons.Add, contentDescription = stringResource(R.string.countdown_new))

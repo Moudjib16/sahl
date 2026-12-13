@@ -69,6 +69,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.moudjib16.sahl.core.ui.BackToHomeButton
 import io.github.moudjib16.sahl.core.ui.ConfirmDialog
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.SahlIcons
@@ -157,6 +158,7 @@ internal fun ShoppingContent(
     Scaffold(
         topBar = {
             TopAppBar(
+                navigationIcon = { BackToHomeButton() },
                 title = {
                     if (list != null) ListPicker(uiState.lists, list, onSelectList, onNewList = { listDialog = ListDialog.NEW })
                 },

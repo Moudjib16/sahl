@@ -16,4 +16,5 @@
     <string name="reorder">Réorganiser %1$s</string>
     <string name="move_up">Monter</string>
     <string name="move_down">Descendre</string>
+    <string name="back_to_home">Retour à l\'accueil</string>
 </resources>

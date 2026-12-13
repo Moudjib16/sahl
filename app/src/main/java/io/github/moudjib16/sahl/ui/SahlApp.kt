@@ -16,6 +16,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -35,6 +36,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.github.moudjib16.sahl.R
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
+import io.github.moudjib16.sahl.core.ui.LocalBackToHome
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.ui.home.HomeScreen
 import io.github.moudjib16.sahl.ui.search.SearchScreen
@@ -102,39 +104,46 @@ fun SahlApp(
         // Each screen has its own Scaffold for the top insets; this one only reserves room for the bottom bar.
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = HomeRoute,
-            modifier = Modifier
-                .padding(padding)
-                .consumeWindowInsets(padding),
-        ) {
-            composable<HomeRoute> {
-                HomeScreen(
-                    features = visibleFeatures,
-                    showSearch = visibleFeatures.any { it.id in searchableFeatureIds },
-                    onSearch = { navController.navigate(SearchRoute) },
-                    onOpenFeature = { navController.navigateToTopLevel(it.startRoute) },
-                    onNavigate = { navController.navigate(it) },
-                )
-            }
-            composable<SearchRoute> {
-                SearchScreen(
-                    onBack = { navController.popBackStack() },
-                    onOpenRoute = { route -> navController.navigate(route) },
-                )
-            }
-            features.forEach { feature -> with(feature) { registerGraph(navController) } }
-            composable<SettingsRoute> { SettingsScreen(onOpenLicenses = { navController.navigate(LicensesRoute) }) }
-            composable<LicensesRoute> {
-                LicensesScreen(
-                    onBack = { navController.popBackStack() },
-                    onOpen = { navController.navigate(LicenseTextRoute(it.name, it.file)) },
-                )
-            }
-            composable<LicenseTextRoute> { entry ->
-                val route = entry.toRoute<LicenseTextRoute>()
-                LicenseTextScreen(title = route.title, file = route.file, onBack = { navController.popBackStack() })
+        val backToHome: (() -> Unit)? = if (features.any { it !in pinnedFeatures && destination.isOn(it.startRoute) }) {
+            { navController.navigateToTopLevel(HomeRoute) }
+        } else {
+            null
+        }
+        CompositionLocalProvider(LocalBackToHome provides backToHome) {
+            NavHost(
+                navController = navController,
+                startDestination = HomeRoute,
+                modifier = Modifier
+                    .padding(padding)
+                    .consumeWindowInsets(padding),
+            ) {
+                composable<HomeRoute> {
+                    HomeScreen(
+                        features = visibleFeatures,
+                        showSearch = visibleFeatures.any { it.id in searchableFeatureIds },
+                        onSearch = { navController.navigate(SearchRoute) },
+                        onOpenFeature = { navController.navigateToTopLevel(it.startRoute) },
+                        onNavigate = { navController.navigate(it) },
+                    )
+                }
+                composable<SearchRoute> {
+                    SearchScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenRoute = { route -> navController.navigate(route) },
+                    )
+                }
+                features.forEach { feature -> with(feature) { registerGraph(navController) } }
+                composable<SettingsRoute> { SettingsScreen(onOpenLicenses = { navController.navigate(LicensesRoute) }) }
+                composable<LicensesRoute> {
+                    LicensesScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpen = { navController.navigate(LicenseTextRoute(it.name, it.file)) },
+                    )
+                }
+                composable<LicenseTextRoute> { entry ->
+                    val route = entry.toRoute<LicenseTextRoute>()
+                    LicenseTextScreen(title = route.title, file = route.file, onBack = { navController.popBackStack() })
+                }
             }
         }
     }

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.common.MoneyFormatter
+import io.github.moudjib16.sahl.core.ui.BackToHomeButton
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.MoneyText
 import io.github.moudjib16.sahl.core.ui.SahlIcons
@@ -67,7 +68,7 @@ internal fun DebtsContent(
     onOpen: (Long) -> Unit,
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.debts_title)) }) },
+        topBar = { TopAppBar(navigationIcon = { BackToHomeButton() }, title = { Text(stringResource(R.string.debts_title)) }) },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { onAdd(if (uiState.view == DebtsView.I_OWE) DebtDirection.I_OWE else DebtDirection.OWED_TO_ME) },

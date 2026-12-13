@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.common.Digits
 import io.github.moudjib16.sahl.core.notifications.canPostNotifications
+import io.github.moudjib16.sahl.core.ui.BackToHomeButton
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.StarDial
 import io.github.moudjib16.sahl.feature.timer.R
@@ -110,7 +111,7 @@ internal fun TimerContent(
     onSaveSettings: (TimerSettings, keepScreenOn: Boolean) -> Unit,
 ) {
     var editingSettings by rememberSaveable { mutableStateOf(false) }
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.timer_title)) }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(navigationIcon = { BackToHomeButton() }, title = { Text(stringResource(R.string.timer_title)) }) }) { padding ->
         if (state.isLoading) return@Scaffold
         // Only while a phase counts down: a paused or finished timer lets the phone sleep as usual.
         val awake = state.keepScreenOn && state.timer?.status == TimerStatus.RUNNING
