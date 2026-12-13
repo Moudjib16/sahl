@@ -68,6 +68,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import io.github.moudjib16.sahl.core.ui.BackToHomeButton
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
@@ -154,6 +155,7 @@ internal fun TaskListContent(
     Scaffold(
         topBar = {
             TopAppBar(
+                navigationIcon = { BackToHomeButton() },
                 title = {
                     if (searching) {
                         SearchField(query, onQueryChange)

@@ -7,4 +7,6 @@
     <string name="channel_timer_finished_description">Son et vibration à la fin d\'une séance ou d\'une pause</string>
     <string name="channel_backup_reminders">Rappels de sauvegarde</string>
     <string name="channel_backup_reminders_description">Un rappel mensuel pour exporter vos données</string>
+    <string name="channel_subscription_reminders">Renouvellements d\'abonnements</string>
+    <string name="channel_subscription_reminders_description">Rappels avant le renouvellement d\'un abonnement actif</string>
 </resources>

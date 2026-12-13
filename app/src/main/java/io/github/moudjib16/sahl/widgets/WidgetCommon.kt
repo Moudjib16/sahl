@@ -46,7 +46,7 @@ internal fun widgetTap(context: Context, deepLink: String): Action =
         Intent(context, MainActivity::class.java)
             .setAction(Intent.ACTION_VIEW)
             .setData(Uri.parse(deepLink))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
     )
 
 /** The frame shared by every widget: Sahl surface, cut corners and the feature's deep link. */

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.compose.composable
@@ -27,12 +28,16 @@ import io.github.moudjib16.sahl.feature.counter.CountersRoute
 import io.github.moudjib16.sahl.feature.habits.HabitsDeepLink
 import io.github.moudjib16.sahl.feature.habits.HabitsFeature
 import io.github.moudjib16.sahl.feature.habits.HabitsRoute
+import io.github.moudjib16.sahl.feature.subscriptions.SubscriptionsDeepLink
+import io.github.moudjib16.sahl.feature.subscriptions.SubscriptionsFeature
+import io.github.moudjib16.sahl.feature.subscriptions.SubscriptionsRoute
 import io.github.moudjib16.sahl.feature.todo.NewTaskDeepLink
 import io.github.moudjib16.sahl.feature.todo.TaskEditRoute
 import io.github.moudjib16.sahl.feature.todo.TodoDeepLink
 import io.github.moudjib16.sahl.feature.todo.TodoFeature
 import io.github.moudjib16.sahl.feature.todo.TodoRoute
 import io.github.moudjib16.sahl.ui.HomeRoute
+import io.github.moudjib16.sahl.ui.SettingsRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,12 +54,14 @@ class DeepLinkTest {
         navigatorProvider.addNavigator(ComposeNavigator())
         graph = createGraph(startDestination = HomeRoute) {
             composable<HomeRoute> {}
+            composable<SettingsRoute> {}
             with(TodoFeature()) { registerGraph(this@apply) }
             with(BudgetFeature()) { registerGraph(this@apply) }
             with(NotesFeature()) { registerGraph(this@apply) }
             with(CounterFeature()) { registerGraph(this@apply) }
             with(HabitsFeature()) { registerGraph(this@apply) }
             with(CountdownFeature()) { registerGraph(this@apply) }
+            with(SubscriptionsFeature()) { registerGraph(this@apply) }
         }
     }
 
@@ -131,6 +138,36 @@ class DeepLinkTest {
         assertTrue(nav.handleDeepLink(deepLinkIntent(CountdownDeepLink)))
         assertTrue(nav.currentDestination!!.hasRoute<CountdownsRoute>())
         assertTrue(nav.popBackStack())
+        assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
+    }
+
+    @Test
+    fun subscriptionsDeepLinkOpensSubscriptionsListWithHomeUnderneath() {
+        val nav = navController()
+        assertTrue(nav.handleDeepLink(deepLinkIntent(SubscriptionsDeepLink)))
+        assertTrue(nav.currentDestination!!.hasRoute<SubscriptionsRoute>())
+        assertTrue(nav.popBackStack())
+        assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
+    }
+
+    @Test
+    fun homeNavigationAfterDeepLinkReturnsToHome() {
+        val nav = navController()
+        assertTrue(nav.handleDeepLink(deepLinkIntent(CounterDeepLink)))
+        assertTrue(nav.currentDestination!!.hasRoute<CountersRoute>())
+
+        assertTrue(nav.popBackStack<HomeRoute>(inclusive = false))
+        assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
+
+        // Switching to another tab after a deep link and then popping back to Home still lands on Home.
+        assertTrue(nav.handleDeepLink(deepLinkIntent(CounterDeepLink)))
+        nav.navigate(SettingsRoute) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+        assertTrue(nav.currentDestination!!.hasRoute<SettingsRoute>())
+        assertTrue(nav.popBackStack<HomeRoute>(inclusive = false))
         assertTrue(nav.currentDestination!!.hasRoute<HomeRoute>())
     }
 }
