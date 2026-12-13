@@ -168,8 +168,20 @@ private fun RowScope.TopLevelItem(
 private fun NavDestination?.isOn(route: Any) = this?.hierarchy?.any { it.hasRoute(route::class) } == true
 
 // Standard top-level navigation: one copy of each tab on the back stack, with its state kept.
-private fun NavController.navigateToTopLevel(route: Any) = navigate(route) {
-    popUpTo(graph.findStartDestination().id) { saveState = true }
-    launchSingleTop = true
-    restoreState = true
+private fun NavController.navigateToTopLevel(route: Any) {
+    if (route == HomeRoute) {
+        // Returning to Home pops straight back to the start destination without restoring a deep-linked sub-stack.
+        if (!popBackStack<HomeRoute>(inclusive = false)) {
+            navigate(HomeRoute) {
+                popUpTo(graph.id) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+        return
+    }
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
 }
