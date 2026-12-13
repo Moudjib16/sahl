@@ -63,6 +63,8 @@
     <string name="debts_add_repayment">Add repayment</string>
     <string name="debts_repayments">Repayments</string>
     <string name="debts_repayments_empty">Nothing paid back yet.</string>
+    <string name="debts_repayment_recorded">Repayment recorded</string>
+    <string name="debts_log_in_budget">Log in Budget</string>
     <string name="debts_repayment_deleted">Repayment deleted</string>
     <string name="debts_undo">Undo</string>
     <string name="debts_delete_repayment">Delete repayment</string>

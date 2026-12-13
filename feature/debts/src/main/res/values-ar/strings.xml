@@ -71,6 +71,8 @@
     <string name="debts_add_repayment">إضافة دفعة</string>
     <string name="debts_repayments">الدفعات</string>
     <string name="debts_repayments_empty">لا شيء مسدد بعد.</string>
+    <string name="debts_repayment_recorded">سُجّلت الدفعة</string>
+    <string name="debts_log_in_budget">تسجيل في الميزانية</string>
     <string name="debts_repayment_deleted">حُذفت الدفعة</string>
     <string name="debts_undo">تراجع</string>
     <string name="debts_delete_repayment">حذف الدفعة</string>

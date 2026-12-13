@@ -65,9 +65,16 @@ import java.time.format.FormatStyle
 import java.util.Currency
 
 @Composable
-internal fun DebtDetailScreen(onBack: () -> Unit, onEdit: (Long) -> Unit, viewModel: DebtDetailViewModel = hiltViewModel()) {
+internal fun DebtDetailScreen(
+    onBack: () -> Unit,
+    onEdit: (Long) -> Unit,
+    onNavigate: (Any) -> Unit,
+    viewModel: DebtDetailViewModel = hiltViewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val recordedMessage = stringResource(R.string.debts_repayment_recorded)
+    val logInBudgetLabel = stringResource(R.string.debts_log_in_budget)
     val deletedMessage = stringResource(R.string.debts_repayment_deleted)
     val undoLabel = stringResource(R.string.debts_undo)
 
@@ -76,10 +83,17 @@ internal fun DebtDetailScreen(onBack: () -> Unit, onEdit: (Long) -> Unit, viewMo
     }
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
+            val (message, actionLabel) = when (event) {
+                is DebtDetailEvent.RepaymentRecorded -> recordedMessage to logInBudgetLabel
+                is DebtDetailEvent.RepaymentDeleted -> deletedMessage to undoLabel
+            }
             snackbarHostState.currentSnackbarData?.dismiss()
             launch {
-                if (snackbarHostState.showSnackbar(deletedMessage, undoLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
-                    viewModel.undo(event)
+                if (snackbarHostState.showSnackbar(message, actionLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
+                    when (event) {
+                        is DebtDetailEvent.RepaymentRecorded -> onNavigate(event.budgetRoute)
+                        is DebtDetailEvent.RepaymentDeleted -> viewModel.undo(event)
+                    }
                 }
             }
         }

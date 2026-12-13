@@ -45,6 +45,7 @@ class DebtsFeature @Inject constructor() : AppFeature {
             DebtDetailScreen(
                 onBack = { navController.popBackStack() },
                 onEdit = { id -> navController.navigate(DebtEditRoute(id)) },
+                onNavigate = { route -> navController.navigate(route) },
             )
         }
     }
