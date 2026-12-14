@@ -26,7 +26,7 @@ jobs:
           SAHL_KEYSTORE_BASE64: ${{ secrets.SAHL_KEYSTORE_BASE64 }}
 
       - name: Test and build the signed APK
-        run: ./gradlew test assembleRelease
+        run: ./gradlew test assembleGithubRelease
         env:
           SAHL_KEYSTORE_FILE: ${{ runner.temp }}/sahl-release.jks
           SAHL_KEYSTORE_PASSWORD: ${{ secrets.SAHL_KEYSTORE_PASSWORD }}
@@ -38,7 +38,7 @@ jobs:
         run: |
           # The checkout can leave the tag without its message, which --notes-from-tag reads.
           git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
-          cp app/build/outputs/apk/release/app-release.apk "sahl-$GITHUB_REF_NAME.apk"
+          cp app/build/outputs/apk/github/release/app-github-release.apk "sahl-$GITHUB_REF_NAME.apk"
           gh release create "$GITHUB_REF_NAME" "sahl-$GITHUB_REF_NAME.apk" --title "Sahl ${GITHUB_REF_NAME#v}" --notes-from-tag
         env:
           GH_TOKEN: ${{ github.token }}

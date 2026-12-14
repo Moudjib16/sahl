@@ -17,6 +17,7 @@ import io.github.moudjib16.sahl.core.featureapi.CountdownWidgetSource
 import io.github.moudjib16.sahl.core.featureapi.HabitsWidgetSource
 import io.github.moudjib16.sahl.core.featureapi.TodoWidgetSource
 import io.github.moudjib16.sahl.release.AvailableUpdate
+import io.github.moudjib16.sahl.release.UPDATE_CHECK_SUPPORTED
 import io.github.moudjib16.sahl.release.availableUpdate
 import io.github.moudjib16.sahl.release.fetchLatestReleaseTag
 import io.github.moudjib16.sahl.release.isUpdateCheckDue
@@ -142,12 +143,14 @@ class MainActivityViewModel @Inject constructor(
             showWhatsNew = shouldShowWhatsNew(lastOpened, current, freshInstall)
             preferences.setLastOpenedVersion(current)
         }
-        viewModelScope.launch {
-            if (!preferences.updateCheckEnabled.first() || !isUpdateCheckDue(preferences.lastUpdateCheck.first(), clock.instant())) return@launch
-            // Only an answer counts as the day's check, so a launch without a network tries again next time.
-            val tag = fetchLatestReleaseTag() ?: return@launch
-            preferences.setLastUpdateCheck(clock.instant())
-            availableUpdate = availableUpdate(versionName, tag, preferences.dismissedUpdate.first())
+        if (UPDATE_CHECK_SUPPORTED) {
+            viewModelScope.launch {
+                if (!preferences.updateCheckEnabled.first() || !isUpdateCheckDue(preferences.lastUpdateCheck.first(), clock.instant())) return@launch
+                // Only an answer counts as the day's check, so a launch without a network tries again next time.
+                val tag = fetchLatestReleaseTag() ?: return@launch
+                preferences.setLastUpdateCheck(clock.instant())
+                availableUpdate = availableUpdate(versionName, tag, preferences.dismissedUpdate.first())
+            }
         }
     }
 

@@ -64,6 +64,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.R
+import io.github.moudjib16.sahl.release.UPDATE_CHECK_SUPPORTED
 import io.github.moudjib16.sahl.backup.PreparedRestore
 import io.github.moudjib16.sahl.core.common.AppLanguage
 import io.github.moudjib16.sahl.core.common.AppLocale
@@ -419,12 +420,14 @@ internal fun SettingsContent(
                 headlineContent = { Text(stringResource(R.string.app_name)) },
                 supportingContent = { Text(stringResource(R.string.settings_version, appVersion())) },
             )
-            SwitchRow(
-                title = stringResource(R.string.settings_update_check),
-                summary = stringResource(R.string.settings_update_check_summary),
-                checked = uiState.updateCheckEnabled,
-                onCheckedChange = onUpdateCheckChange,
-            )
+            if (UPDATE_CHECK_SUPPORTED) {
+                SwitchRow(
+                    title = stringResource(R.string.settings_update_check),
+                    summary = stringResource(R.string.settings_update_check_summary),
+                    checked = uiState.updateCheckEnabled,
+                    onCheckedChange = onUpdateCheckChange,
+                )
+            }
             ActionRow(R.string.settings_whats_new, R.string.settings_whats_new_summary, enabled = true, onClick = { readingWhatsNew = true })
             LinkRow(R.string.settings_made_by, AUTHOR_URL)
             LinkRow(R.string.settings_source_code, SOURCE_URL)
