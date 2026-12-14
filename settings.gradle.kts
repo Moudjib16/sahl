@@ -25,6 +25,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Sahl"
 include(":app")
+include(":baselineprofile")
 include(":core:common")
 include(":core:feature-api")
 include(":core:datastore")
