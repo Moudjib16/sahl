@@ -1,9 +1,6 @@
 package io.github.moudjib16.sahl.core.ui
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -33,11 +30,11 @@ fun StarDial(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val traced by animateFloatAsState(progress ?: 1f, tween(durationMillis = 250), label = "starDialProgress")
-    // A bouncy spring overshoots past 1, which reads as a small pop when the target is reached.
+    val reducedMotion = rememberReducedMotion()
+    val traced by animateFloatAsState(progress ?: 1f, SahlMotion.medium<Float>(reducedMotion), label = "starDialProgress")
     val fill by animateFloatAsState(
         targetValue = if (reached) 1f else 0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = if (reducedMotion) SahlMotion.short<Float>(reduced = true) else SahlMotion.popSpring,
         label = "starDialFill",
     )
     Box(modifier.aspectRatio(1f), contentAlignment = Alignment.Center) {

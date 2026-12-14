@@ -1,7 +1,6 @@
 package io.github.moudjib16.sahl.core.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -17,7 +16,7 @@ import androidx.compose.ui.unit.dp
 /** One star in a Home card's progress strip: an outline that fills when [filled]. */
 @Composable
 fun StarTile(filled: Boolean, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
-    val fill by animateFloatAsState(if (filled) 1f else 0f, tween(durationMillis = 400), label = "starTile")
+    val fill by animateFloatAsState(if (filled) 1f else 0f, SahlMotion.long<Float>(rememberReducedMotion()), label = "starTile")
     val outline = MaterialTheme.colorScheme.outline
     Canvas(modifier.size(18.dp)) {
         val strokeWidth = 1.dp.toPx()

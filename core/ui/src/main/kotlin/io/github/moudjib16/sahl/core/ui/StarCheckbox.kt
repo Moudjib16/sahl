@@ -1,8 +1,6 @@
 package io.github.moudjib16.sahl.core.ui
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -35,10 +33,11 @@ fun StarCheckbox(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
 ) {
-    // A bouncy spring overshoots past 1, which reads as a small pop when the star fills.
+    val reducedMotion = rememberReducedMotion()
+    val haptics = rememberSahlHaptics()
     val progress by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = if (reducedMotion) SahlMotion.short<Float>(reduced = true) else SahlMotion.popSpring,
         label = "starCheckbox",
     )
     val outlineColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -49,7 +48,10 @@ fun StarCheckbox(
             interactionSource = null,
             indication = ripple(bounded = false, radius = 20.dp),
             role = Role.Checkbox,
-            onValueChange = onCheckedChange,
+            onValueChange = { value ->
+                haptics.segmentTick()
+                onCheckedChange(value)
+            },
         )
     } else {
         Modifier
