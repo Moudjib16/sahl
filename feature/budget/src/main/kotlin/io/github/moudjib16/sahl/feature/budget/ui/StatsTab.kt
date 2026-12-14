@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.CartesianMeasuringContext
+import com.patrykandpatrick.vico.compose.cartesian.Zoom
 import com.patrykandpatrick.vico.compose.cartesian.axis.Axis
 import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
@@ -40,6 +41,8 @@ import com.patrykandpatrick.vico.compose.cartesian.layer.rememberColumnCartesian
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLine
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
+import com.patrykandpatrick.vico.compose.cartesian.rememberVicoScrollState
+import com.patrykandpatrick.vico.compose.cartesian.rememberVicoZoomState
 import com.patrykandpatrick.vico.compose.common.Fill
 import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.common.component.LineComponent
@@ -184,7 +187,13 @@ private fun MonthsChart(state: StatsUiState) {
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        CartesianChartHost(chart, model, Modifier.fillMaxWidth().height(200.dp).clearAndSetSemantics { contentDescription = description })
+        CartesianChartHost(
+            chart = chart,
+            model = model,
+            modifier = Modifier.fillMaxWidth().height(200.dp).clearAndSetSemantics { contentDescription = description },
+            scrollState = rememberVicoScrollState(scrollEnabled = false),
+            zoomState = rememberVicoZoomState(zoomEnabled = false, initialZoom = Zoom.Content),
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             LegendKey(income, stringResource(R.string.budget_income))
             LegendKey(expense, stringResource(R.string.budget_spent))
@@ -226,7 +235,14 @@ private fun BalanceChart(state: StatsUiState) {
         last.date.format(DayLabel.localized()),
     )
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        CartesianChartHost(chart, model, Modifier.fillMaxWidth().height(180.dp).clearAndSetSemantics { contentDescription = description })
+        // Fit all days across the viewport so the latest balance is never scrolled past the end label.
+        CartesianChartHost(
+            chart = chart,
+            model = model,
+            modifier = Modifier.fillMaxWidth().height(180.dp).clearAndSetSemantics { contentDescription = description },
+            scrollState = rememberVicoScrollState(scrollEnabled = false),
+            zoomState = rememberVicoZoomState(zoomEnabled = false, initialZoom = Zoom.Content),
+        )
         // Day labels under 31 points would collide, so only the ends are named.
         Row(Modifier.fillMaxWidth()) {
             Text(first.date.format(DayLabel.localized()), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
