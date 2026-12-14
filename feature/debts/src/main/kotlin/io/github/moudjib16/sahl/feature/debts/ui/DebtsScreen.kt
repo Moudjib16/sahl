@@ -111,7 +111,7 @@ private fun Header(uiState: DebtsUiState, currencyCode: String, onSelectView: (D
                 label = stringResource(R.string.debts_owed_to_me),
                 amountMinor = uiState.owedToMeMinor,
                 currencyCode = currencyCode,
-                selected = uiState.view == DebtsView.OWED_TO_ME,
+                selected = !uiState.showSettled && uiState.view == DebtsView.OWED_TO_ME,
                 onClick = { onSelectView(DebtsView.OWED_TO_ME) },
                 modifier = Modifier.weight(1f),
             )
@@ -119,7 +119,7 @@ private fun Header(uiState: DebtsUiState, currencyCode: String, onSelectView: (D
                 label = stringResource(R.string.debts_i_owe),
                 amountMinor = uiState.iOweMinor,
                 currencyCode = currencyCode,
-                selected = uiState.view == DebtsView.I_OWE,
+                selected = !uiState.showSettled && uiState.view == DebtsView.I_OWE,
                 onClick = { onSelectView(DebtsView.I_OWE) },
                 modifier = Modifier.weight(1f),
             )
