@@ -82,6 +82,15 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[DYNAMIC_COLOR] = enabled }
     }
 
+    /** Custom Zellige accent palette used when [dynamicColor] is off. */
+    val accentColor: Flow<AccentColor> = preferences.map { prefs ->
+        AccentColor.entries.find { it.name == prefs[ACCENT_COLOR] } ?: AccentColor.TEAL
+    }
+
+    suspend fun setAccentColor(accent: AccentColor) {
+        dataStore.edit { it[ACCENT_COLOR] = accent.name }
+    }
+
     /** Ask for the fingerprint, face or screen lock when the app opens or returns after a while. */
     val appLockEnabled: Flow<Boolean> = preferences.map { it[APP_LOCK] ?: false }
 
@@ -231,6 +240,7 @@ class UserPreferencesRepository @Inject constructor(
         private val DIGIT_STYLE = stringPreferencesKey("digit_style")
         val CURRENCY_CODE = stringPreferencesKey("currency_code")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val ACCENT_COLOR = stringPreferencesKey("accent_color")
         val APP_LOCK = booleanPreferencesKey("app_lock")
         val HIDDEN_FEATURES = stringSetPreferencesKey("hidden_features")
         val PINNED_FEATURES = stringSetPreferencesKey("pinned_features")

@@ -58,6 +58,33 @@ class ContrastAndMotionTest {
     }
 
     @Test
+    fun `all accent colors clear 4_5 in light, dark and amoled`() {
+        for (accent in SahlAccent.entries) {
+            val light = lightColors(accent)
+            val lightPairs = listOf(
+                light.primary to light.background,
+                light.primary to light.surfaceContainer,
+                light.onPrimary to light.primary,
+                light.onPrimaryContainer to light.primaryContainer,
+            )
+            lightPairs.forEach { (fg, bg) ->
+                assertTrue("$accent light $fg on $bg = ${contrastRatio(fg, bg)}", contrastRatio(fg, bg) >= 4.5)
+            }
+            for (dark in listOf(darkColors(accent), darkColors(accent).toAmoled())) {
+                val darkPairs = listOf(
+                    dark.primary to dark.background,
+                    dark.primary to dark.surfaceContainer,
+                    dark.onPrimary to dark.primary,
+                    dark.onPrimaryContainer to dark.primaryContainer,
+                )
+                darkPairs.forEach { (fg, bg) ->
+                    assertTrue("$accent dark $fg on $bg = ${contrastRatio(fg, bg)}", contrastRatio(fg, bg) >= 4.5)
+                }
+            }
+        }
+    }
+
+    @Test
     fun `contrast ratio is symmetric and black on white is 21`() {
         assertEquals(21.0, contrastRatio(Color.Black, Color.White), 0.1)
         assertEquals(

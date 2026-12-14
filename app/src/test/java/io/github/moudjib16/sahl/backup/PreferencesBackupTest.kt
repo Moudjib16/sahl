@@ -1,6 +1,7 @@
 package io.github.moudjib16.sahl.backup
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import io.github.moudjib16.sahl.core.datastore.AccentColor
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
 import io.github.moudjib16.sahl.core.featureapi.BackupJson
@@ -37,6 +38,7 @@ class PreferencesBackupTest {
         val source = preferences(backgroundScope, "source")
         source.setThemeMode(ThemeMode.AMOLED)
         source.setDynamicColor(true)
+        source.setAccentColor(AccentColor.INDIGO)
         source.setCurrencyCode("EUR")
         source.setAppLockEnabled(true)
         source.setFeatureHidden("notes", hidden = true)
@@ -56,6 +58,7 @@ class PreferencesBackupTest {
 
         assertEquals(ThemeMode.AMOLED, target.themeMode.first())
         assertEquals(true, target.dynamicColor.first())
+        assertEquals(AccentColor.INDIGO, target.accentColor.first())
         assertEquals("EUR", target.currencyCode.first())
         assertEquals(true, target.appLockEnabled.first())
         assertEquals(setOf("notes"), target.hiddenFeatures.first())

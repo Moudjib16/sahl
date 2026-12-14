@@ -76,6 +76,14 @@ class UserPreferencesRepositoryTest {
     }
 
     @Test
+    fun accentColorDefaultsToTealAndPersists() = runTest {
+        val repository = repository(backgroundScope)
+        assertEquals(AccentColor.TEAL, repository.accentColor.first())
+        repository.setAccentColor(AccentColor.PLUM)
+        assertEquals(AccentColor.PLUM, repository.accentColor.first())
+    }
+
+    @Test
     fun appLockIsOffUntilTurnedOn() = runTest {
         val repository = repository(backgroundScope)
         assertEquals(false, repository.appLockEnabled.first())

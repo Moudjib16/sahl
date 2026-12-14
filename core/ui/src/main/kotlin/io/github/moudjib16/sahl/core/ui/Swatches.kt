@@ -37,6 +37,14 @@ private val Swatches = listOf(
 /** The ARGB colors a user can give to things like task lists and budget categories. */
 val SwatchColors: List<Int> = Swatches.map { it.argb }
 
+fun SahlAccent.swatchArgb(): Int = Swatches[ordinal].argb
+
+@StringRes
+fun SahlAccent.labelRes(): Int = Swatches[ordinal].name
+
+fun accentFromSwatchArgb(argb: Int): SahlAccent =
+    SahlAccent.entries.getOrElse(Swatches.indexOfFirst { it.argb == argb }) { SahlAccent.TEAL }
+
 /** The swatches as diamond tiles; the selected one gets an outline in the text color. */
 @Composable
 fun SwatchPicker(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {

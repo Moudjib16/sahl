@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -47,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -66,19 +69,25 @@ import io.github.moudjib16.sahl.core.common.AppLanguage
 import io.github.moudjib16.sahl.core.common.AppLocale
 import io.github.moudjib16.sahl.core.common.DigitStyle
 import io.github.moudjib16.sahl.core.common.localized
+import io.github.moudjib16.sahl.core.datastore.AccentColor
 import io.github.moudjib16.sahl.core.datastore.MAX_PINNED_FEATURES
 import io.github.moudjib16.sahl.core.datastore.SUPPORTED_CURRENCIES
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.datastore.WEEK_START_CHOICES
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.ConfirmDialog
+import io.github.moudjib16.sahl.core.ui.SahlAccent
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlMotion
+import io.github.moudjib16.sahl.core.ui.SwatchPicker
 import io.github.moudjib16.sahl.core.ui.TimeDialog
+import io.github.moudjib16.sahl.core.ui.accentFromSwatchArgb
 import io.github.moudjib16.sahl.core.ui.animateChevron
+import io.github.moudjib16.sahl.core.ui.labelRes
 import io.github.moudjib16.sahl.core.ui.moved
 import io.github.moudjib16.sahl.core.ui.rememberReducedMotion
 import io.github.moudjib16.sahl.core.ui.reorderSemantics
+import io.github.moudjib16.sahl.core.ui.swatchArgb
 import io.github.moudjib16.sahl.core.ui.timeText
 import io.github.moudjib16.sahl.security.authenticate
 import io.github.moudjib16.sahl.security.canUseAppLock
@@ -127,6 +136,7 @@ internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewM
         features = viewModel.features,
         onThemeModeChange = viewModel::setThemeMode,
         onDynamicColorChange = viewModel::setDynamicColor,
+        onAccentColorChange = viewModel::setAccentColor,
         onSplashAnimationChange = viewModel::setSplashAnimation,
         onAppLanguageChange = viewModel::setAppLanguage,
         onDigitStyleChange = viewModel::setDigitStyle,
@@ -166,6 +176,7 @@ internal fun SettingsContent(
     features: List<AppFeature>,
     onThemeModeChange: (ThemeMode) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
+    onAccentColorChange: (AccentColor) -> Unit,
     onSplashAnimationChange: (Boolean) -> Unit,
     onAppLanguageChange: (AppLanguage) -> Unit,
     onDigitStyleChange: (DigitStyle) -> Unit,
@@ -185,6 +196,7 @@ internal fun SettingsContent(
     onUpdateCheckChange: (Boolean) -> Unit,
 ) {
     var choosingCurrency by rememberSaveable { mutableStateOf(false) }
+    var choosingAccent by rememberSaveable { mutableStateOf(false) }
     var choosingWeekStart by rememberSaveable { mutableStateOf(false) }
     var choosingReminderTime by rememberSaveable { mutableStateOf(false) }
     var choosingLanguage by rememberSaveable { mutableStateOf(false) }
@@ -229,6 +241,29 @@ internal fun SettingsContent(
                     onCheckedChange = onDynamicColorChange,
                 )
             }
+            val selectedAccent = SahlAccent.entries[uiState.accentColor.ordinal]
+            ListItem(
+                modifier = Modifier
+                    .clickable { choosingAccent = true }
+                    .padding(horizontal = 4.dp),
+                headlineContent = { Text(stringResource(R.string.settings_accent_color)) },
+                supportingContent = {
+                    Text(
+                        if (uiState.dynamicColor) {
+                            stringResource(R.string.settings_accent_color_wallpaper)
+                        } else {
+                            stringResource(selectedAccent.labelRes())
+                        },
+                    )
+                },
+                trailingContent = {
+                    Box(
+                        Modifier
+                            .size(24.dp)
+                            .background(Color(selectedAccent.swatchArgb()), CutCornerShape(50)),
+                    )
+                },
+            )
             SwitchRow(
                 title = stringResource(R.string.settings_splash_animation),
                 summary = stringResource(R.string.settings_splash_animation_summary),
@@ -420,6 +455,13 @@ internal fun SettingsContent(
             onDismiss = { choosingCurrency = false },
         )
     }
+    if (choosingAccent) {
+        AccentColorDialog(
+            selected = uiState.accentColor,
+            onSelect = { onAccentColorChange(it); choosingAccent = false },
+            onDismiss = { choosingAccent = false },
+        )
+    }
     if (choosingLanguage) {
         LanguageDialog(
             selected = uiState.appLanguage,
@@ -525,6 +567,26 @@ private fun SwitchRow(
 }
 
 private fun currencyName(code: String): String = "${Currency.getInstance(code).displayName} · $code"
+
+@Composable
+private fun AccentColorDialog(
+    selected: AccentColor,
+    onSelect: (AccentColor) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val accent = SahlAccent.entries[selected.ordinal]
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_accent_color)) },
+        text = {
+            SwatchPicker(
+                selected = accent.swatchArgb(),
+                onSelect = { argb -> onSelect(AccentColor.entries[accentFromSwatchArgb(argb).ordinal]) },
+            )
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.welcome_close)) } },
+    )
+}
 
 @Composable
 private fun appVersion(): String {

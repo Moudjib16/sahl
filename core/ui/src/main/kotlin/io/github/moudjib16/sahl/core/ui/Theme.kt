@@ -25,6 +25,7 @@ fun SahlTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     amoled: Boolean = false,
     dynamicColor: Boolean = false,
+    accent: SahlAccent = SahlAccent.TEAL,
     content: @Composable () -> Unit,
 ) {
     val baseScheme = when {
@@ -32,8 +33,8 @@ fun SahlTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> DarkColors
-        else -> LightColors
+        darkTheme -> darkColors(accent)
+        else -> lightColors(accent)
     }
     val colorScheme = if (darkTheme && amoled) baseScheme.toAmoled() else baseScheme
     MaterialTheme(

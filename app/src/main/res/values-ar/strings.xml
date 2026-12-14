@@ -37,6 +37,8 @@
 
     <string name="settings_dynamic_color">ألوان الخلفية</string>
     <string name="settings_dynamic_color_summary">استخدم ألوان خلفية شاشتك بدل ألوان سهل.</string>
+    <string name="settings_accent_color">لون السمة</string>
+    <string name="settings_accent_color_wallpaper">يستخدم ألوان الخلفية</string>
     <string name="settings_splash_animation">حركة الافتتاح</string>
     <string name="settings_splash_animation_summary">النجوم وكتابة «سهل» عند فتح التطبيق. عند إيقافها، تمرّ شاشة الافتتاح بسرعة.</string>
     <string name="settings_features">الميزات</string>

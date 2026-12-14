@@ -40,6 +40,8 @@
 
     <string name="settings_dynamic_color">Wallpaper colors</string>
     <string name="settings_dynamic_color_summary">Use colors from your wallpaper instead of Sahl\'s own.</string>
+    <string name="settings_accent_color">Accent color</string>
+    <string name="settings_accent_color_wallpaper">Using wallpaper colors</string>
     <string name="settings_splash_animation">Opening animation</string>
     <string name="settings_splash_animation_summary">Stars and the written سهل when Sahl opens. Off, the opening screen only flashes by.</string>
     <string name="settings_features">Features</string>

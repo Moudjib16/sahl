@@ -96,14 +96,146 @@ internal val DarkColors = darkColorScheme(
     surfaceContainerHighest = Color(0xFF2A335C),
 )
 
+/** User-selectable accent palettes drawn from the Zellige swatches. */
+enum class SahlAccent { TEAL, SAFFRON, BRICK, INDIGO, OLIVE, PLUM, SKY, SLATE }
+
+private data class AccentTokens(
+    val lightPrimary: Color,
+    val lightOnPrimary: Color,
+    val lightPrimaryContainer: Color,
+    val lightOnPrimaryContainer: Color,
+    val darkPrimary: Color,
+    val darkOnPrimary: Color,
+    val darkPrimaryContainer: Color,
+    val darkOnPrimaryContainer: Color,
+    val swatch: Color,
+)
+
+private fun accentTokens(accent: SahlAccent): AccentTokens = when (accent) {
+    SahlAccent.TEAL -> AccentTokens(
+        lightPrimary = ZelligeTealDeep,
+        lightOnPrimary = Color.White,
+        lightPrimaryContainer = Color(0xFFC9EBE7),
+        lightOnPrimaryContainer = Color(0xFF00302D),
+        darkPrimary = TealLight,
+        darkOnPrimary = Color(0xFF00332F),
+        darkPrimaryContainer = Color(0xFF0B5E59),
+        darkOnPrimaryContainer = Color(0xFFC9F2EE),
+        swatch = ZelligeTeal,
+    )
+    SahlAccent.SAFFRON -> AccentTokens(
+        lightPrimary = SaffronText,
+        lightOnPrimary = Color.White,
+        lightPrimaryContainer = Color(0xFFFBEBC4),
+        lightOnPrimaryContainer = Color(0xFF4A3500),
+        darkPrimary = SaffronLight,
+        darkOnPrimary = Color(0xFF3A2900),
+        darkPrimaryContainer = Color(0xFF5A4300),
+        darkOnPrimaryContainer = Color(0xFFFBE6B0),
+        swatch = Saffron,
+    )
+    SahlAccent.BRICK -> AccentTokens(
+        lightPrimary = Brick,
+        lightOnPrimary = Color.White,
+        lightPrimaryContainer = Color(0xFFF8DAD7),
+        lightOnPrimaryContainer = Color(0xFF5C1414),
+        darkPrimary = Color(0xFFF2938B),
+        darkOnPrimary = Color(0xFF5C1414),
+        darkPrimaryContainer = Color(0xFF8A2A2A),
+        darkOnPrimaryContainer = Color(0xFFF8DAD7),
+        swatch = Brick,
+    )
+    SahlAccent.INDIGO -> AccentTokens(
+        lightPrimary = Color(0xFF3B4A8F),
+        lightOnPrimary = Color.White,
+        lightPrimaryContainer = Color(0xFFDDE1F4),
+        lightOnPrimaryContainer = InkIndigo,
+        darkPrimary = Color(0xFFB8C2EC),
+        darkOnPrimary = InkIndigo,
+        darkPrimaryContainer = Color(0xFF2E3A6E),
+        darkOnPrimaryContainer = Color(0xFFDDE1F4),
+        swatch = Color(0xFF3B4A8F),
+    )
+    SahlAccent.OLIVE -> AccentTokens(
+        lightPrimary = Color(0xFF52611B),
+        lightOnPrimary = Color.White,
+        lightPrimaryContainer = Color(0xFFE3ECBA),
+        lightOnPrimaryContainer = Color(0xFF232C00),
+        darkPrimary = Color(0xFFC6D67E),
+        darkOnPrimary = Color(0xFF283200),
+        darkPrimaryContainer = Color(0xFF43510F),
+        darkOnPrimaryContainer = Color(0xFFE3ECBA),
+        swatch = Color(0xFF6E7F2E),
+    )
+    SahlAccent.PLUM -> AccentTokens(
+        lightPrimary = Color(0xFF7A3E6E),
+        lightOnPrimary = Color.White,
+        lightPrimaryContainer = Color(0xFFF4D9EE),
+        lightOnPrimaryContainer = Color(0xFF3B1134),
+        darkPrimary = Color(0xFFE5A4D8),
+        darkOnPrimary = Color(0xFF47183E),
+        darkPrimaryContainer = Color(0xFF632D58),
+        darkOnPrimaryContainer = Color(0xFFF4D9EE),
+        swatch = Color(0xFF7A3E6E),
+    )
+    SahlAccent.SKY -> AccentTokens(
+        lightPrimary = Color(0xFF1E6796),
+        lightOnPrimary = Color.White,
+        lightPrimaryContainer = Color(0xFFD0E9FA),
+        lightOnPrimaryContainer = Color(0xFF002E4A),
+        darkPrimary = Color(0xFF88C8F2),
+        darkOnPrimary = Color(0xFF003250),
+        darkPrimaryContainer = Color(0xFF124F75),
+        darkOnPrimaryContainer = Color(0xFFD0E9FA),
+        swatch = Color(0xFF2E7DB0),
+    )
+    SahlAccent.SLATE -> AccentTokens(
+        lightPrimary = Color(0xFF4C566A),
+        lightOnPrimary = Color.White,
+        lightPrimaryContainer = Color(0xFFDCE2EE),
+        lightOnPrimaryContainer = Color(0xFF1B2230),
+        darkPrimary = Color(0xFFB8C4D9),
+        darkOnPrimary = Color(0xFF222A3A),
+        darkPrimaryContainer = Color(0xFF3A4459),
+        darkOnPrimaryContainer = Color(0xFFDCE2EE),
+        swatch = Color(0xFF5A6478),
+    )
+}
+
+internal fun lightColors(accent: SahlAccent = SahlAccent.TEAL): ColorScheme {
+    if (accent == SahlAccent.TEAL) return LightColors
+    val t = accentTokens(accent)
+    return LightColors.copy(
+        primary = t.lightPrimary,
+        onPrimary = t.lightOnPrimary,
+        primaryContainer = t.lightPrimaryContainer,
+        onPrimaryContainer = t.lightOnPrimaryContainer,
+        surfaceTint = t.swatch,
+        inversePrimary = t.darkPrimary,
+    )
+}
+
+internal fun darkColors(accent: SahlAccent = SahlAccent.TEAL): ColorScheme {
+    if (accent == SahlAccent.TEAL) return DarkColors
+    val t = accentTokens(accent)
+    return DarkColors.copy(
+        primary = t.darkPrimary,
+        onPrimary = t.darkOnPrimary,
+        primaryContainer = t.darkPrimaryContainer,
+        onPrimaryContainer = t.darkOnPrimaryContainer,
+        surfaceTint = t.darkPrimary,
+        inversePrimary = t.lightPrimary,
+    )
+}
+
 /**
  * The palette a home-screen widget paints with. Glance has no MaterialTheme, so the app module
  * hands it these colors; wallpaper colors are never used on a widget.
  */
-fun sahlWidgetColors(dark: Boolean, amoled: Boolean): ColorScheme = when {
-    !dark -> LightColors
-    amoled -> DarkColors.toAmoled()
-    else -> DarkColors
+fun sahlWidgetColors(dark: Boolean, amoled: Boolean, accent: SahlAccent = SahlAccent.TEAL): ColorScheme = when {
+    !dark -> lightColors(accent)
+    amoled -> darkColors(accent).toAmoled()
+    else -> darkColors(accent)
 }
 
 internal fun contrastRatio(first: Color, second: Color): Double {

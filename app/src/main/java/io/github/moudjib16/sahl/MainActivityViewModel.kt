@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.moudjib16.sahl.core.datastore.AccentColor
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
 import io.github.moudjib16.sahl.core.featureapi.CounterWidgetSource
@@ -73,6 +74,9 @@ class MainActivityViewModel @Inject constructor(
     val dynamicColor: StateFlow<Boolean> = preferences.dynamicColor
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    val accentColor: StateFlow<AccentColor> = preferences.accentColor
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AccentColor.TEAL)
+
     /** Null until DataStore answers, so the splash neither plays nor skips on a guess. */
     val splashAnimation: StateFlow<Boolean?> = preferences.splashAnimation
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -126,7 +130,7 @@ class MainActivityViewModel @Inject constructor(
         }
         viewModelScope.launch {
             // Widgets paint with the app palette and their buttons follow app lock, so either redraws them.
-            combine(preferences.themeMode, preferences.appLockEnabled, ::Pair)
+            combine(preferences.themeMode, preferences.accentColor, preferences.appLockEnabled, ::Triple)
                 .distinctUntilChanged()
                 .collect { WidgetUpdater.updateAll(appContext) }
         }

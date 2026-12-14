@@ -37,6 +37,7 @@ import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.featureapi.SearchSource
 import io.github.moudjib16.sahl.core.ui.LocalWeekStart
+import io.github.moudjib16.sahl.core.ui.SahlAccent
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.SPLASH_ANIMATION_MILLIS
 import io.github.moudjib16.sahl.core.ui.ZelligeSplash
@@ -76,6 +77,7 @@ class MainActivity : FragmentActivity() {
         setContent {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
+            val accentColor by viewModel.accentColor.collectAsStateWithLifecycle()
             val hiddenFeatures by viewModel.hiddenFeatures.collectAsStateWithLifecycle()
             val pinnedFeatures by viewModel.pinnedFeatures.collectAsStateWithLifecycle()
             val featureOrder by viewModel.featureOrder.collectAsStateWithLifecycle()
@@ -113,7 +115,12 @@ class MainActivity : FragmentActivity() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(!appLockEnabled)
             }
 
-            SahlTheme(darkTheme = darkTheme, amoled = themeMode == ThemeMode.AMOLED, dynamicColor = dynamicColor) {
+            SahlTheme(
+                darkTheme = darkTheme,
+                amoled = themeMode == ThemeMode.AMOLED,
+                dynamicColor = dynamicColor,
+                accent = SahlAccent.entries[accentColor.ordinal],
+            ) {
                 val lockState = viewModel.lockState
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     // The app stays composed under the lock so its navigation and form state survive.

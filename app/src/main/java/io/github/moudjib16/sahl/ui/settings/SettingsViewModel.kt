@@ -15,6 +15,7 @@ import io.github.moudjib16.sahl.backup.PreparedRestore
 import io.github.moudjib16.sahl.core.common.AppLanguage
 import io.github.moudjib16.sahl.core.common.AppLocale
 import io.github.moudjib16.sahl.core.common.DigitStyle
+import io.github.moudjib16.sahl.core.datastore.AccentColor
 import io.github.moudjib16.sahl.core.datastore.ThemeMode
 import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
@@ -40,6 +41,7 @@ import javax.inject.Inject
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = false,
+    val accentColor: AccentColor = AccentColor.TEAL,
     val splashAnimation: Boolean = true,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val digitStyle: DigitStyle = DigitStyle.LATIN,
@@ -100,6 +102,7 @@ class SettingsViewModel @Inject constructor(
         .combine(preferences.appLanguage) { state, language -> state.copy(appLanguage = language) }
         .combine(preferences.digitStyle) { state, digits -> state.copy(digitStyle = digits) }
         .combine(preferences.splashAnimation) { state, animated -> state.copy(splashAnimation = animated) }
+        .combine(preferences.accentColor) { state, accent -> state.copy(accentColor = accent) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     private val _relocalized = Channel<Unit>(Channel.BUFFERED)
@@ -109,6 +112,14 @@ class SettingsViewModel @Inject constructor(
 
     fun setDynamicColor(enabled: Boolean) {
         viewModelScope.launch { preferences.setDynamicColor(enabled) }
+    }
+
+    fun setAccentColor(accent: AccentColor) {
+        viewModelScope.launch {
+            preferences.setAccentColor(accent)
+            // Picking a custom color turns wallpaper colors off so the choice applies at once.
+            preferences.setDynamicColor(false)
+        }
     }
 
     fun setCurrencyCode(code: String) {
