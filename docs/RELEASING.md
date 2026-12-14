@@ -13,7 +13,7 @@ keyAlias=sahl
 keyPassword=...
 ```
 
-Then `./gradlew assembleRelease` writes the signed APK to `app/build/outputs/apk/release/`. Without the file the build still works, but the APK is unsigned.
+Then `./gradlew assembleGithubRelease` writes the signed GitHub APK to `app/build/outputs/apk/github/release/` (with the optional daily GitHub update check), and `./gradlew assembleFdroidRelease` writes the zero-network-permission F-Droid APK to `app/build/outputs/apk/fdroid/release/`. Without `keystore.properties` both builds still work, producing unsigned APKs.
 
 ## In CI
 

@@ -1,0 +1,5 @@
+- Suivi des abonnements avec totaux mensuels/annuels, marquage payé et rappels
+- Raccourci « Noter la dépense » vers le Budget depuis Courses, Dettes, tâches de facture et Abonnements
+- Huit palettes de couleurs d'accent Zellige (synchronisées avec les widgets)
+- Flèche de retour à l'accueil sur les outils non épinglés et cartes de bienvenue
+- Démarrage accéléré (Baseline Profile) et finitions RTL / 200 %

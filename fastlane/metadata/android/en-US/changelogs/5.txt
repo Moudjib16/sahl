@@ -1,0 +1,5 @@
+- Subscriptions tracker with monthly/yearly totals, Mark paid, and renewal reminders
+- One-tap "Log expense" Budget shortcuts from Shopping, Debts, bill tasks, and Subscriptions
+- Eight custom Zellige accent color palettes (synced to widgets)
+- Back-to-Home button on unpinned tools and fresh-install Welcome cards
+- Faster cold starts with Baseline Profile and Arabic RTL / 200% font polish

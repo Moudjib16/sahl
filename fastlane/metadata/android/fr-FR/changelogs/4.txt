@@ -1,0 +1,4 @@
+- Quatre widgets d'accueil (Tâches, Compteur +1, Habitudes, Compte à rebours)
+- Raccourcis d'icône et recherche globale depuis l'accueil
+- Traductions complètes en français et en arabe (RTL) avec choix des chiffres
+- Réorganisation des cartes, partage des courses, gel de série et barres d'étude

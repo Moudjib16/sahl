@@ -1,0 +1,25 @@
+Sahl (سهل, « facile ») rassemble dix petits outils du quotidien dans une application Android sobre et hors ligne. Choisissez les outils affichés sur l'accueil et épinglez-en jusqu'à trois dans la barre de navigation.
+
+<b>Outils inclus</b>
+<ul>
+<li><b>Tâches :</b> Listes colorées, échéances, priorités, rappels, récurrences, sous-tâches réorganisables, report des retards à aujourd'hui et gestes avec annulation.</li>
+<li><b>Budget :</b> Comptes espèces, banque et CCP (soldes négatifs pris en charge), revenus, dépenses, virements, opérations récurrentes, plafonds mensuels par catégorie, graphiques et export CSV.</li>
+<li><b>Compteurs :</b> Compteurs tactiles pour le dhikr, les séries ou un inventaire, avec objectif visuel et retour haptique.</li>
+<li><b>Comptes à rebours :</b> Suivez examens, voyages ou événements en jours ou en heures.</li>
+<li><b>Notes :</b> Notes texte brut avec sauvegarde instantanée, épinglage, recherche et partage.</li>
+<li><b>Courses :</b> Plusieurs listes, ajout rapide avec quantités et partage en texte.</li>
+<li><b>Habitudes :</b> Jours de la semaine, calendrier mensuel, séries en cours/record et gel de série optionnel.</li>
+<li><b>Dettes :</b> Suivi de ce que l'on vous doit et de ce que vous devez par personne, remboursements partiels et solde net.</li>
+<li><b>Minuteur d'étude :</b> Cycles travail/pause personnalisables appuyés sur l'alarme système, suivi hebdomadaire par matière et historique des sessions.</li>
+<li><b>Abonnements :</b> Totaux mensuels et annuels, alertes d'échéance, marquage payé en un geste et rappels.</li>
+</ul>
+
+<b>Confidentialité et personnalisation</b>
+<ul>
+<li>Quatre widgets d'accueil, raccourcis d'icône et recherche globale.</li>
+<li>Disponible en anglais, français et arabe (RTL), chiffres occidentaux (123) ou arabes orientaux (١٢٣).</li>
+<li>Thèmes clair, sombre et AMOLED, huit couleurs d'accent, verrouillage biométrique et sauvegarde/restauration JSON locale.</li>
+</ul>
+
+<b>Confidentialité</b>
+Aucune création de compte, aucune publicité et aucun pistage. La version F-Droid ne demande aucune autorisation réseau. La version GitHub autonome utilise uniquement Internet pour une vérification quotidienne facultative des nouvelles versions sur GitHub Releases.

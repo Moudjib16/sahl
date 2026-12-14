@@ -1,0 +1,26 @@
+Sahl (سهل, "easy") keeps ten everyday personal tools in one lightweight, offline Android app. Choose which tools appear on your Home screen and pin up to three to the navigation bar.
+
+<b>Included tools</b>
+<ul>
+<li><b>Tasks:</b> Color-coded lists, due dates, priorities, reminders, repeating tasks, reorderable subtasks, overdue-to-today batch move, and swipe actions with undo.</li>
+<li><b>Budget:</b> Cash, bank, and CCP accounts (including negative starting balances), income, expenses, transfers, recurring entries, monthly category limits with 80%/100% alerts, charts, and CSV export.</li>
+<li><b>Counters:</b> Large-target tally counters for dhikr, laps, or stock with optional star-dial goals and haptic feedback.</li>
+<li><b>Countdowns:</b> Track exams, trips, or events in days or hours (DST-aware), with past and archived sections.</li>
+<li><b>Notes:</b> Plain-text notes with instant autosave, pinning, search, and text sharing.</li>
+<li><b>Shopping:</b> Multiple lists with one-handed quick add, quantities, cart clearing, and plain-text sharing.</li>
+<li><b>Habits:</b> Weekday schedules, calendar history, current and best streaks, and an optional weekly streak freeze.</li>
+<li><b>Debts:</b> Track what you owe and what is owed to you per person, with partial repayments and net balance.</li>
+<li><b>Study timer:</b> Editable focus/break cycles backed by the system alarm clock, ongoing countdown notification, per-label weekly focus bars, and session history.</li>
+<li><b>Subscriptions:</b> Weekly, monthly, quarterly, and yearly totals, due highlights, one-tap Mark paid, and renewal reminders.</li>
+</ul>
+
+<b>Widgets, privacy, and customization</b>
+<ul>
+<li>Four home-screen widgets (Tasks, Counter +1, Habits, Countdown), launcher shortcuts, and global search.</li>
+<li>English, French, and Arabic (full RTL) with Western (123) or Eastern Arabic (١٢٣) digits.</li>
+<li>Light, dark, and AMOLED themes with eight custom accent palettes or wallpaper colors.</li>
+<li>Biometric/screen-lock App Lock and full JSON backup and restore (plain unencrypted JSON stored where you choose).</li>
+</ul>
+
+<b>Privacy</b>
+All data stays on your device with no accounts, analytics, or ads. The F-Droid build requests no network permission at all. The standalone GitHub build only uses the internet for an optional once-a-day check against GitHub Releases to notify you when a newer version is published.
