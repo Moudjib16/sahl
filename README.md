@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/Moudjib16/sahl)](https://github.com/Moudjib16/sahl/releases/latest)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 
-Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools in one place: tasks, a budget, counters, countdowns, notes, shopping lists, habits, debts and a study timer. Each tool is its own module, and you choose which ones appear on Home and in the navigation bar.
+Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools in one place: tasks, a budget, counters, countdowns, notes, shopping lists, habits, debts, a study timer and subscriptions. Each tool is its own module, and you choose which ones appear on Home and in the navigation bar.
 
 Everything stays on the phone. There is no account and no server. The only use of the internet is a once-a-day request to GitHub for the latest release number, so the app can tell you when a new version is out; it sends nothing about you or your data, and you can turn it off in Settings.
 
@@ -26,6 +26,7 @@ Everything stays on the phone. There is no account and no server. The only use o
   <br>
   <img src="docs/screenshots/debts.png" width="30%" alt="Debts owed to you and by you, with a net balance, an overdue debt and a partly repaid one">
   <img src="docs/screenshots/timer.png" width="30%" alt="Study timer inside the eight-point star, with focus time today, this week and per label">
+  <img src="docs/screenshots/subscriptions.png" width="30%" alt="Subscriptions with monthly and yearly totals, due renewals and a prompt to log the expense in Budget">
 </p>
 
 ## What it does
@@ -47,6 +48,8 @@ Everything stays on the phone. There is no account and no server. The only use o
 **Debts.** Money you owe and money owed to you, per person. Record partial repayments, see what is left on each debt and which are overdue, and see your net balance. Amounts are typed on a keypad and kept in centimes, like the budget.
 
 **Study timer.** Focus and break cycles, 25 and 5 minutes by default with a longer break every fourth round; all four lengths are editable. The end of a phase rings through the system alarm clock, so it is on time with the screen off or the app closed, and the notification counts down and has Pause and Stop. The next phase starts when you tap it. Finished focus time adds up per day, week and label, with a bar per label showing its share of the week. The screen can stay on while the timer runs.
+
+**Subscriptions.** Weekly, monthly, quarterly and yearly subscriptions with monthly and yearly totals. Due and overdue renewals are highlighted with a one-tap "Mark paid" action that advances the next renewal date and offers to log the expense in Budget. Optional daily reminders notify you when a renewal is coming up. Checking off a shopping item, recording a debt repayment or completing a bill task also offers a one-tap shortcut to log it in Budget.
 
 **Home and navigation.** One card per tool: what's due today, with stars that fill as tasks get done, how much of the month's budget is left, the counter you used last with a quick +1, the next countdown, your latest notes, what's left to buy, today's habits, what you owe and are owed, and the running timer. The cards can be reordered, and a search field at the top finds tasks, notes, shopping items and debts. The navigation bar holds Home, Settings and up to three tools you pin; the others open from their card on Home.
 
@@ -103,6 +106,7 @@ feature/shopping     shopping lists
 feature/habits       habits, streaks and the month calendar
 feature/debts        debts, repayments and balances
 feature/timer        study timer, alarm and notifications
+feature/subscriptions subscriptions and renewal reminders
 ```
 
 Each tool is a separate feature module that registers itself with Hilt through `AppFeature` and `BackupContributor`. The shell builds navigation, the Home cards and backups from whatever features are installed, and features never depend on each other. Each feature also keeps its own database. Adding a tool means adding a `feature/<name>` module, including it in `settings.gradle.kts` and adding it as a dependency of `app`.
