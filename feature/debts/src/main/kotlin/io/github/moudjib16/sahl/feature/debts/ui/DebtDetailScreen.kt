@@ -54,15 +54,17 @@ import io.github.moudjib16.sahl.core.ui.ConfirmDialog
 import io.github.moudjib16.sahl.core.ui.DateDialog
 import io.github.moudjib16.sahl.core.ui.MoneyText
 import io.github.moudjib16.sahl.core.ui.SahlIcons
+import io.github.moudjib16.sahl.core.ui.SahlMotion
+import io.github.moudjib16.sahl.core.ui.rememberReducedMotion
 import io.github.moudjib16.sahl.feature.debts.R
 import io.github.moudjib16.sahl.feature.debts.data.DebtDirection
 import io.github.moudjib16.sahl.feature.debts.data.DebtSummary
 import io.github.moudjib16.sahl.feature.debts.data.Repayment
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Currency
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun DebtDetailScreen(
@@ -238,7 +240,7 @@ private fun SummaryBlock(summary: DebtSummary, today: LocalDate, currencyCode: S
             )
         }
         if (summary.paidMinor > 0) {
-            val progress by animateFloatAsState((summary.paidMinor.toFloat() / debt.amountMinor).coerceIn(0f, 1f), label = "repaid")
+            val progress by animateFloatAsState((summary.paidMinor.toFloat() / debt.amountMinor).coerceIn(0f, 1f), SahlMotion.medium<Float>(rememberReducedMotion()), label = "repaid")
             LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(

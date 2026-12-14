@@ -2,6 +2,7 @@ package io.github.moudjib16.sahl.feature.notes.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -24,10 +25,10 @@ import io.github.moudjib16.sahl.core.ui.SummaryCard
 import io.github.moudjib16.sahl.feature.notes.R
 import io.github.moudjib16.sahl.feature.notes.data.Note
 import io.github.moudjib16.sahl.feature.notes.data.NotesRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
 
 private const val CardNotes = 3
 
@@ -57,6 +58,7 @@ internal fun NotesDashboardCard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 48.dp)
                     .clickable(role = Role.Button) { onOpenNote(note.id) }
                     .padding(vertical = 6.dp),
             )

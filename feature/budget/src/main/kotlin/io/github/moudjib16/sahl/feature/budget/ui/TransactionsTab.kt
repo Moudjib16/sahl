@@ -46,6 +46,7 @@ import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.MoneyText
 import io.github.moudjib16.sahl.core.ui.SahlIcons
+import io.github.moudjib16.sahl.core.ui.SwipeDismissThresholdHaptics
 import io.github.moudjib16.sahl.feature.budget.R
 import io.github.moudjib16.sahl.feature.budget.data.TransactionType
 import java.time.LocalDate
@@ -190,6 +191,7 @@ private fun SwipeToDeleteRow(
     content: @Composable () -> Unit,
 ) {
     val state = rememberSwipeToDismissBoxState()
+    SwipeDismissThresholdHaptics(state)
     val deleteLabel = stringResource(R.string.budget_delete)
     SwipeToDismissBox(
         state = state,

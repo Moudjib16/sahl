@@ -1,7 +1,6 @@
 package io.github.moudjib16.sahl.feature.budget.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearProgressIndicator
@@ -21,20 +20,22 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.moudjib16.sahl.core.common.MoneyFormatter
 import io.github.moudjib16.sahl.core.datastore.UserPreferencesRepository
 import io.github.moudjib16.sahl.core.ui.MoneyText
+import io.github.moudjib16.sahl.core.ui.SahlMotion
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.SummaryCard
+import io.github.moudjib16.sahl.core.ui.rememberReducedMotion
 import io.github.moudjib16.sahl.feature.budget.R
 import io.github.moudjib16.sahl.feature.budget.data.BudgetLine
 import io.github.moudjib16.sahl.feature.budget.data.BudgetRepository
 import io.github.moudjib16.sahl.feature.budget.data.Category
 import io.github.moudjib16.sahl.feature.budget.data.TransactionType
+import java.time.YearMonth
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.YearMonth
-import javax.inject.Inject
 
 /** The Home card's view of the current month; it shares the Budgets tab's state so both always agree. */
 @HiltViewModel
@@ -78,7 +79,7 @@ private fun MonthContent(state: BudgetsUiState) {
     Caption(stringResource(if (over) R.string.budget_dashboard_over else R.string.budget_dashboard_left))
     // Display only: the bar's fill is the one fraction here, and it never feeds back into money.
     val target = (state.totalLimitMinor - state.leftMinor).toFloat() / state.totalLimitMinor
-    val progress by animateFloatAsState(target.coerceIn(0f, 1f), tween(durationMillis = 600), label = "monthProgress")
+    val progress by animateFloatAsState(target.coerceIn(0f, 1f), SahlMotion.progress<Float>(rememberReducedMotion()), label = "monthProgress")
     LinearProgressIndicator(
         progress = { progress },
         color = statusColor(state.totalStatus),

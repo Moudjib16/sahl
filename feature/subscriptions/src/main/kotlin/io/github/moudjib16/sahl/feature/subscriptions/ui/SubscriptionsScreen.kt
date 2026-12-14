@@ -1,6 +1,7 @@
 package io.github.moudjib16.sahl.feature.subscriptions.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -62,9 +63,14 @@ import io.github.moudjib16.sahl.core.ui.BackToHomeButton
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.MoneyText
 import io.github.moudjib16.sahl.core.ui.SahlIcons
+import io.github.moudjib16.sahl.core.ui.SahlMotion
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.StarMarker
 import io.github.moudjib16.sahl.core.ui.SwatchColors
+import io.github.moudjib16.sahl.core.ui.SwipeDismissThresholdHaptics
+import io.github.moudjib16.sahl.core.ui.confirm
+import io.github.moudjib16.sahl.core.ui.rememberReducedMotion
+import io.github.moudjib16.sahl.core.ui.rememberSahlHaptics
 import io.github.moudjib16.sahl.feature.subscriptions.R
 import io.github.moudjib16.sahl.feature.subscriptions.data.BillingCycle
 import io.github.moudjib16.sahl.feature.subscriptions.data.Subscription
@@ -72,11 +78,11 @@ import io.github.moudjib16.sahl.feature.subscriptions.data.SubscriptionStatus
 import io.github.moudjib16.sahl.feature.subscriptions.data.daysUntilRenewal
 import io.github.moudjib16.sahl.feature.subscriptions.data.labelRes
 import io.github.moudjib16.sahl.feature.subscriptions.data.shortLabelRes
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun SubscriptionsScreen(
@@ -197,6 +203,7 @@ private fun TotalsBanner(monthlyMinor: Long, yearlyMinor: Long, activeCount: Int
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .animateContentSize(SahlMotion.medium<androidx.compose.ui.unit.IntSize>(rememberReducedMotion()))
                 .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
@@ -278,6 +285,7 @@ private fun SwipeableSubscriptionRow(
     modifier: Modifier = Modifier,
 ) {
     val state = rememberSwipeToDismissBoxState()
+    SwipeDismissThresholdHaptics(state)
     val scope = rememberCoroutineScope()
     val deleteLabel = stringResource(R.string.subscriptions_delete)
     val markPaidLabel = stringResource(R.string.subscriptions_mark_paid)
@@ -331,6 +339,7 @@ private fun SubscriptionCard(
     val isActive = subscription.status == SubscriptionStatus.ACTIVE
     val isDueOrOverdue = isActive && days <= 0L
     var menuOpen by rememberSaveable { mutableStateOf(false) }
+    val haptics = rememberSahlHaptics()
 
     Card(
         onClick = onClick,
@@ -344,7 +353,7 @@ private fun SubscriptionCard(
                     Text(
                         text = subscription.name,
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
@@ -354,7 +363,7 @@ private fun SubscriptionCard(
                     )
                 }
                 if (isDueOrOverdue) {
-                    TextButton(onClick = onMarkPaid) {
+                    TextButton(onClick = { haptics.confirm(); onMarkPaid() }) {
                         Text(stringResource(R.string.subscriptions_mark_paid))
                     }
                 }

@@ -4,8 +4,6 @@ import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -38,6 +36,8 @@ import io.github.moudjib16.sahl.R
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.LocalBackToHome
 import io.github.moudjib16.sahl.core.ui.SahlIcons
+import io.github.moudjib16.sahl.core.ui.SahlMotion
+import io.github.moudjib16.sahl.core.ui.rememberReducedMotion
 import io.github.moudjib16.sahl.ui.home.HomeScreen
 import io.github.moudjib16.sahl.ui.search.SearchScreen
 import io.github.moudjib16.sahl.ui.settings.LicenseTextScreen
@@ -89,7 +89,7 @@ fun SahlApp(
     Scaffold(
         modifier = modifier,
         bottomBar = {
-            AnimatedVisibility(showBottomBar, enter = expandVertically(), exit = shrinkVertically()) {
+            AnimatedVisibility(showBottomBar, enter = SahlMotion.expandEnter(rememberReducedMotion()), exit = SahlMotion.expandExit(rememberReducedMotion())) {
                 NavigationBar {
                     // A feature that is not in the bar is opened from Home, so Home stays selected while it shows.
                     val onHome = destination.isOn(HomeRoute) || features.any { it !in pinnedFeatures && destination.isOn(it.startRoute) }

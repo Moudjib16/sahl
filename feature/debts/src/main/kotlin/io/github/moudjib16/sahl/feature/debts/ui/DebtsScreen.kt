@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -37,7 +38,9 @@ import io.github.moudjib16.sahl.core.ui.BackToHomeButton
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.MoneyText
 import io.github.moudjib16.sahl.core.ui.SahlIcons
+import io.github.moudjib16.sahl.core.ui.SahlMotion
 import io.github.moudjib16.sahl.core.ui.SahlTheme
+import io.github.moudjib16.sahl.core.ui.rememberReducedMotion
 import io.github.moudjib16.sahl.feature.debts.R
 import io.github.moudjib16.sahl.feature.debts.data.Debt
 import io.github.moudjib16.sahl.feature.debts.data.DebtDirection
@@ -192,7 +195,7 @@ private fun DebtRow(summary: DebtSummary, today: LocalDate, currencyCode: String
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(debt.person, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1)
+                Text(debt.person, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 MoneyText(
                     amountMinor = if (summary.isSettled) debt.amountMinor else summary.remainingMinor,
                     currencyCode = currencyCode,
@@ -220,7 +223,7 @@ private fun DebtRow(summary: DebtSummary, today: LocalDate, currencyCode: String
                 }
             }
             if (partlyPaid) {
-                val progress by animateFloatAsState(summary.paidMinor.toFloat() / debt.amountMinor, label = "repaid")
+                val progress by animateFloatAsState(summary.paidMinor.toFloat() / debt.amountMinor, SahlMotion.medium<Float>(rememberReducedMotion()), label = "repaid")
                 LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
             }
         }
@@ -237,7 +240,7 @@ private fun PersonRow(balance: PersonBalance, currencyCode: String, modifier: Mo
             .padding(horizontal = 16.dp),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(balance.person, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Text(balance.person, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val amount = MoneyFormatter.format(kotlin.math.abs(balance.netMinor), currencyCode)
             val summary = when {
                 balance.netMinor > 0 -> stringResource(R.string.debts_person_owes_you, amount)

@@ -5,11 +5,11 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -53,8 +53,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.common.Digits
 import io.github.moudjib16.sahl.core.notifications.canPostNotifications
 import io.github.moudjib16.sahl.core.ui.BackToHomeButton
+import io.github.moudjib16.sahl.core.ui.SahlMotion
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.StarDial
+import io.github.moudjib16.sahl.core.ui.rememberReducedMotion
 import io.github.moudjib16.sahl.feature.timer.R
 import io.github.moudjib16.sahl.feature.timer.data.ActiveTimer
 import io.github.moudjib16.sahl.feature.timer.data.FocusStats
@@ -267,7 +269,7 @@ private const val MaxLabels = 5
 /** The label's share of the week; the row above already says the time, so TalkBack skips the bar. */
 @Composable
 private fun ShareBar(fraction: Float) {
-    val progress by animateFloatAsState(fraction, tween(durationMillis = 600), label = "labelShare")
+    val progress by animateFloatAsState(fraction, SahlMotion.progress<Float>(rememberReducedMotion()), label = "labelShare")
     LinearProgressIndicator(
         progress = { progress },
         color = MaterialTheme.colorScheme.primary,
@@ -328,6 +330,7 @@ private fun SettingsDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .toggleable(value = keepScreenOn, role = Role.Switch, onValueChange = { keepScreenOn = it })
+                        .heightIn(min = 48.dp)
                         .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

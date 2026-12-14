@@ -1,6 +1,5 @@
 package io.github.moudjib16.sahl.feature.habits.ui
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,8 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -49,6 +46,7 @@ import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.StarCheckbox
 import io.github.moudjib16.sahl.core.ui.SwatchColors
+import io.github.moudjib16.sahl.core.ui.animateChevron
 import io.github.moudjib16.sahl.feature.habits.R
 import io.github.moudjib16.sahl.feature.habits.data.Habit
 import java.time.Instant
@@ -209,7 +207,6 @@ private fun HabitRowItem(
     actions: RowActions,
     modifier: Modifier = Modifier,
 ) {
-    val haptics = LocalHapticFeedback.current
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = modifier
@@ -221,10 +218,7 @@ private fun HabitRowItem(
         if (onToggle != null) {
             StarCheckbox(
                 checked = row.doneToday,
-                onCheckedChange = {
-                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                    onToggle()
-                },
+                onCheckedChange = { onToggle() },
                 color = Color(row.habit.color),
             )
         }
@@ -278,7 +272,7 @@ private fun RowMenu(name: String, archived: Boolean, actions: RowActions) {
 
 @Composable
 private fun SectionHeader(title: String, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "sectionChevron")
+    val rotation by animateChevron(expanded)
     val state = stringResource(if (expanded) R.string.habits_hide_section else R.string.habits_show_section)
     Row(
         modifier = modifier

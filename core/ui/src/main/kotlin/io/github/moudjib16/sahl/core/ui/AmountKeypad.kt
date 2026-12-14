@@ -40,7 +40,14 @@ fun AmountDisplay(amountText: String, currencyCode: String, color: Color = Mater
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(text = shown, style = MaterialTheme.typography.displayMedium, color = color, maxLines = 1)
+        Text(
+            text = shown,
+            style = MaterialTheme.typography.displayMedium,
+            color = color,
+            maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
         Text(
             text = currencyCode,
             style = MaterialTheme.typography.titleMedium,
@@ -88,10 +95,10 @@ private val Backspace = materialSymbol(
 
 @Composable
 private fun RowScope.Key(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberSahlHaptics()
     Surface(
         onClick = {
-            haptics.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+            SahlHaptics.keyboardTap(haptics)
             onClick()
         },
         shape = CutCornerShape(12.dp),

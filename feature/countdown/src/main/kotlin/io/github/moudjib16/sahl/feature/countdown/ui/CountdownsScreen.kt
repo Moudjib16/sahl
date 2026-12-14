@@ -1,6 +1,5 @@
 package io.github.moudjib16.sahl.feature.countdown.ui
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,14 +49,15 @@ import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.StarMarker
 import io.github.moudjib16.sahl.core.ui.SwatchColors
+import io.github.moudjib16.sahl.core.ui.animateChevron
 import io.github.moudjib16.sahl.feature.countdown.R
 import io.github.moudjib16.sahl.feature.countdown.data.Countdown
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun CountdownsScreen(viewModel: CountdownListViewModel = hiltViewModel()) {
@@ -266,7 +266,7 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun ArchivedHeader(count: Int, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "archivedChevron")
+    val rotation by animateChevron(expanded)
     val state = stringResource(if (expanded) R.string.countdown_hide_archived else R.string.countdown_show_archived)
     Row(
         modifier = modifier

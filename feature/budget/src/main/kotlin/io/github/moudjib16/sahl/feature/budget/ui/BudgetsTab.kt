@@ -1,7 +1,6 @@
 package io.github.moudjib16.sahl.feature.budget.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import io.github.moudjib16.sahl.core.common.MoneyFormatter
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.MoneyText
+import io.github.moudjib16.sahl.core.ui.SahlMotion
+import io.github.moudjib16.sahl.core.ui.rememberReducedMotion
 import io.github.moudjib16.sahl.feature.budget.R
 import io.github.moudjib16.sahl.feature.budget.data.BudgetLine
 
@@ -135,7 +136,7 @@ private fun BudgetRow(line: BudgetLine, currencyCode: String, onClick: () -> Uni
 private fun LimitProgress(line: BudgetLine, limit: Long) {
     // Display only: the bar's fill is the one place a fraction is needed, and it never feeds back into money.
     val target = (line.spentMinor.toFloat() / limit).coerceIn(0f, 1f)
-    val progress by animateFloatAsState(target, tween(durationMillis = 600), label = "budgetProgress")
+    val progress by animateFloatAsState(target, SahlMotion.progress<Float>(rememberReducedMotion()), label = "budgetProgress")
     LinearProgressIndicator(
         progress = { progress },
         color = statusColor(line.status),

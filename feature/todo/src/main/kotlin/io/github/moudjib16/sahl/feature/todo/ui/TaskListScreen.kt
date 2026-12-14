@@ -35,9 +35,9 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
@@ -66,13 +66,14 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.ui.BackToHomeButton
 import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.StarCheckbox
+import io.github.moudjib16.sahl.core.ui.SwipeDismissThresholdHaptics
 import io.github.moudjib16.sahl.feature.todo.R
 import io.github.moudjib16.sahl.feature.todo.data.Priority
 import io.github.moudjib16.sahl.feature.todo.data.Repeat
@@ -80,8 +81,8 @@ import io.github.moudjib16.sahl.feature.todo.data.SubtaskProgress
 import io.github.moudjib16.sahl.feature.todo.data.Task
 import io.github.moudjib16.sahl.feature.todo.data.TaskFilter
 import io.github.moudjib16.sahl.feature.todo.data.TaskList
-import kotlinx.coroutines.launch
 import java.time.Instant
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun TaskListScreen(
@@ -348,6 +349,7 @@ private fun SwipeableTaskRow(
     modifier: Modifier = Modifier,
 ) {
     val state = rememberSwipeToDismissBoxState()
+    SwipeDismissThresholdHaptics(state)
     val scope = rememberCoroutineScope()
     val completeLabel = stringResource(R.string.todo_complete)
     val deleteLabel = stringResource(R.string.todo_delete)
@@ -365,9 +367,13 @@ private fun SwipeableTaskRow(
         onDismiss = { direction ->
             when (direction) {
                 SwipeToDismissBoxValue.StartToEnd -> {
-                    onDoneChange(true)
-                    // Under "All" the completed task stays in the list, so the row has to slide back.
-                    scope.launch { state.reset() }
+                    // onDismiss refires on recomposition while the row is still off-screen; once the
+                    // task reads done, leave the running return animation alone instead of restarting it.
+                    if (!task.isDone) {
+                        onDoneChange(true)
+                        // Under "All" the completed task stays in the list, so the row has to slide back.
+                        scope.launch { state.reset() }
+                    }
                 }
                 SwipeToDismissBoxValue.EndToStart -> {
                     onDelete()

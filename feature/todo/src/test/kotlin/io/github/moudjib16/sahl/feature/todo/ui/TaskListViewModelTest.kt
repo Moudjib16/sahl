@@ -161,6 +161,21 @@ class TaskListViewModelTest {
     }
 
     @Test
+    fun completingAnAlreadyCompletedTaskSendsNoSecondEvent() = runTest {
+        val task = repository.getTask(add("pay rent", "2026-12-07T09:00:00Z"))!!
+        val viewModel = viewModel()
+
+        viewModel.setDone(task, true)
+        assertEquals(TaskListEvent.Completed(task, nextId = null), viewModel.events.first())
+
+        viewModel.setDone(repository.getTask(task.id)!!, true)
+
+        val other = repository.getTask(add("water plants", "2026-12-07T09:00:00Z"))!!
+        viewModel.setDone(other, true)
+        assertEquals(TaskListEvent.Completed(other, nextId = null), viewModel.events.first())
+    }
+
+    @Test
     fun movingOverdueTasksToTodayCanBeUndone() = runTest {
         add("late", "2026-12-06T09:00:00Z")
         val viewModel = viewModel("filter" to TaskFilter.OVERDUE)

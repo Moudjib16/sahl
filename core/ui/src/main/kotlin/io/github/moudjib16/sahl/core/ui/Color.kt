@@ -4,11 +4,15 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import kotlin.math.pow
 
 internal val Chalk = Color(0xFFF5F7FA)
 internal val InkIndigo = Color(0xFF1E2A5A)
 internal val ZelligeTeal = Color(0xFF12807A)
 internal val Saffron = Color(0xFFE0A526)
+// Saffron as text on chalk is only ~2.0:1; this deep ochre clears 4.5:1 while the bright saffron stays decorative.
+internal val SaffronText = Color(0xFF8C6000)
+private val ZelligeTealDeep = Color(0xFF0F766E)
 private val Brick = Color(0xFFB23A3A)
 
 private val Night = Color(0xFF0F1428)
@@ -17,7 +21,7 @@ private val TealLight = Color(0xFF5CC8C0)
 private val SaffronLight = Color(0xFFF0C14B)
 
 internal val LightColors = lightColorScheme(
-    primary = ZelligeTeal,
+    primary = ZelligeTealDeep,
     onPrimary = Color.White,
     primaryContainer = Color(0xFFC9EBE7),
     onPrimaryContainer = Color(0xFF00302D),
@@ -25,7 +29,7 @@ internal val LightColors = lightColorScheme(
     onSecondary = Color.White,
     secondaryContainer = Color(0xFFDDE1F4),
     onSecondaryContainer = InkIndigo,
-    tertiary = Saffron,
+    tertiary = SaffronText,
     onTertiary = Color(0xFF2A1E00),
     tertiaryContainer = Color(0xFFFBEBC4),
     onTertiaryContainer = Color(0xFF4A3500),
@@ -100,6 +104,21 @@ fun sahlWidgetColors(dark: Boolean, amoled: Boolean): ColorScheme = when {
     !dark -> LightColors
     amoled -> DarkColors.toAmoled()
     else -> DarkColors
+}
+
+internal fun contrastRatio(first: Color, second: Color): Double {
+    fun luminance(color: Color): Double {
+        fun channel(value: Float): Double {
+            val c = value.toDouble()
+            return if (c <= 0.04045) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
+        }
+        return 0.2126 * channel(color.red) +
+            0.7152 * channel(color.green) +
+            0.0722 * channel(color.blue)
+    }
+    val lighter = maxOf(luminance(first), luminance(second))
+    val darker = minOf(luminance(first), luminance(second))
+    return (lighter + 0.05) / (darker + 0.05)
 }
 
 // Pure black backgrounds switch pixels off on OLED screens; raised surfaces keep a hint of indigo.

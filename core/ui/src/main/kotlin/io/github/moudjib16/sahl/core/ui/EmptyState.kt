@@ -60,9 +60,14 @@ fun EmptyState(
 /** A line-drawn star that draws itself in once when it enters the screen. */
 @Composable
 private fun StarMotif(modifier: Modifier = Modifier) {
-    val progress = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        progress.animateTo(1f, tween(durationMillis = 1200, easing = FastOutSlowInEasing))
+    val reducedMotion = rememberReducedMotion()
+    val progress = remember { Animatable(if (reducedMotion) 1f else 0f) }
+    LaunchedEffect(reducedMotion) {
+        if (!reducedMotion) {
+            progress.animateTo(1f, SahlMotion.draw<Float>())
+        } else {
+            progress.snapTo(1f)
+        }
     }
     val outerColor = MaterialTheme.colorScheme.primary
     val innerColor = MaterialTheme.colorScheme.tertiary
