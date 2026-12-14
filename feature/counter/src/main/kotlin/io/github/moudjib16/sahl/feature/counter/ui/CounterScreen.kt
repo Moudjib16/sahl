@@ -2,7 +2,6 @@ package io.github.moudjib16.sahl.feature.counter.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -41,8 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -55,10 +52,16 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.ui.ConfirmDialog
+import io.github.moudjib16.sahl.core.ui.SahlHaptics
 import io.github.moudjib16.sahl.core.ui.SahlIcons
+import io.github.moudjib16.sahl.core.ui.SahlMotion
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.StarDial
 import io.github.moudjib16.sahl.core.ui.SwatchColors
+import io.github.moudjib16.sahl.core.ui.confirm
+import io.github.moudjib16.sahl.core.ui.rememberReducedMotion
+import io.github.moudjib16.sahl.core.ui.rememberSahlHaptics
+import io.github.moudjib16.sahl.core.ui.segmentTick
 import io.github.moudjib16.sahl.feature.counter.R
 import io.github.moudjib16.sahl.feature.counter.data.Counter
 import java.text.NumberFormat
@@ -67,21 +70,21 @@ import java.time.Instant
 @Composable
 internal fun CounterScreen(onBack: () -> Unit, viewModel: CounterViewModel = hiltViewModel()) {
     val counter by viewModel.counter.collectAsStateWithLifecycle()
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberSahlHaptics()
 
     LaunchedEffect(viewModel) {
-        viewModel.targetReached.collect { haptics.performHapticFeedback(HapticFeedbackType.Confirm) }
+        viewModel.targetReached.collect { haptics.confirm() }
     }
 
     CounterContent(
         counter = counter,
         onBack = onBack,
         onIncrement = {
-            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            haptics.segmentTick()
             viewModel.increment()
         },
         onDecrement = {
-            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            haptics.segmentTick()
             viewModel.decrement()
         },
         onReset = viewModel::reset,
@@ -196,12 +199,13 @@ internal fun CounterContent(
 /** The count rolls up as it grows and down as it shrinks, so each tap shows which way it went. */
 @Composable
 private fun CountText(count: Long, format: NumberFormat, modifier: Modifier = Modifier) {
+    val reducedMotion = rememberReducedMotion()
     AnimatedContent(
         targetState = count,
         transitionSpec = {
             val direction = if (targetState > initialState) 1 else -1
-            (slideInVertically(tween(150)) { it / 2 * direction } + fadeIn(tween(150)))
-                .togetherWith(slideOutVertically(tween(150)) { -it / 2 * direction } + fadeOut(tween(150)))
+            (slideInVertically(SahlMotion.short<androidx.compose.ui.unit.IntOffset>(reducedMotion)) { it / 2 * direction } + fadeIn(SahlMotion.short<Float>(reducedMotion)))
+                .togetherWith(slideOutVertically(SahlMotion.short<androidx.compose.ui.unit.IntOffset>(reducedMotion)) { -it / 2 * direction } + fadeOut(SahlMotion.short<Float>(reducedMotion)))
                 .using(SizeTransform(clip = false))
         },
         contentAlignment = Alignment.Center,

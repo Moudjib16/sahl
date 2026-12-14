@@ -13,8 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -29,9 +27,14 @@ import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.StarMarker
 import io.github.moudjib16.sahl.core.ui.SummaryCard
 import io.github.moudjib16.sahl.core.ui.SwatchColors
+import io.github.moudjib16.sahl.core.ui.confirm
+import io.github.moudjib16.sahl.core.ui.rememberSahlHaptics
+import io.github.moudjib16.sahl.core.ui.segmentTick
 import io.github.moudjib16.sahl.feature.counter.R
 import io.github.moudjib16.sahl.feature.counter.data.Counter
 import io.github.moudjib16.sahl.feature.counter.data.CounterRepository
+import java.time.Instant
+import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -39,8 +42,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.Instant
-import javax.inject.Inject
 
 @HiltViewModel
 class CounterDashboardViewModel @Inject constructor(private val repository: CounterRepository) : ViewModel() {
@@ -60,9 +61,9 @@ class CounterDashboardViewModel @Inject constructor(private val repository: Coun
 @Composable
 internal fun CounterDashboardCard(onOpen: () -> Unit, viewModel: CounterDashboardViewModel = hiltViewModel()) {
     val latest by viewModel.latest.collectAsStateWithLifecycle()
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberSahlHaptics()
     LaunchedEffect(viewModel) {
-        viewModel.targetReached.collect { haptics.performHapticFeedback(HapticFeedbackType.Confirm) }
+        viewModel.targetReached.collect { haptics.confirm() }
     }
     SummaryCard(title = stringResource(R.string.counter_title), onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
         latest?.let { counters ->
@@ -71,7 +72,7 @@ internal fun CounterDashboardCard(onOpen: () -> Unit, viewModel: CounterDashboar
                 Text(stringResource(R.string.counter_empty_title), style = MaterialTheme.typography.headlineSmall)
             } else {
                 LatestCounter(counter, onAdd = {
-                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    haptics.segmentTick()
                     viewModel.increment(counter)
                 })
             }

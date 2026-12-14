@@ -1,7 +1,6 @@
 package io.github.moudjib16.sahl.feature.shopping.ui
 
 import android.content.Intent
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,9 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -75,12 +72,16 @@ import io.github.moudjib16.sahl.core.ui.EmptyState
 import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.StarCheckbox
+import io.github.moudjib16.sahl.core.ui.SwipeDismissThresholdHaptics
+import io.github.moudjib16.sahl.core.ui.animateChevron
+import io.github.moudjib16.sahl.core.ui.rememberSahlHaptics
+import io.github.moudjib16.sahl.core.ui.segmentTick
 import io.github.moudjib16.sahl.feature.shopping.R
 import io.github.moudjib16.sahl.feature.shopping.data.ShoppingItem
 import io.github.moudjib16.sahl.feature.shopping.data.ShoppingList
 import io.github.moudjib16.sahl.feature.shopping.data.shareText
-import kotlinx.coroutines.launch
 import java.time.Instant
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun ShoppingScreen(onNavigate: (Any) -> Unit, viewModel: ShoppingViewModel = hiltViewModel()) {
@@ -320,6 +321,7 @@ private fun SwipeableItemRow(
     modifier: Modifier = Modifier,
 ) {
     val state = rememberSwipeToDismissBoxState()
+    SwipeDismissThresholdHaptics(state)
     val scope = rememberCoroutineScope()
     val deleteLabel = stringResource(R.string.shopping_delete)
     val editLabel = stringResource(R.string.shopping_edit_item)
@@ -367,7 +369,7 @@ private fun DeleteBackground(direction: SwipeToDismissBoxValue) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ItemRow(item: ShoppingItem, onToggle: () -> Unit, onEdit: () -> Unit) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberSahlHaptics()
     val colors = MaterialTheme.colorScheme
     val editLabel = stringResource(R.string.shopping_edit_item)
     Row(
@@ -380,7 +382,7 @@ private fun ItemRow(item: ShoppingItem, onToggle: () -> Unit, onEdit: () -> Unit
                 onLongClickLabel = editLabel,
                 onLongClick = onEdit,
                 onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    haptics.segmentTick()
                     onToggle()
                 },
             )
@@ -412,7 +414,7 @@ private fun ItemRow(item: ShoppingItem, onToggle: () -> Unit, onEdit: () -> Unit
 
 @Composable
 private fun CartHeader(count: Int, expanded: Boolean, onToggle: () -> Unit, onClear: () -> Unit, modifier: Modifier = Modifier) {
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "cartChevron")
+    val rotation by animateChevron(expanded)
     val state = stringResource(if (expanded) R.string.shopping_hide_cart else R.string.shopping_show_cart)
     Column(modifier) {
         HorizontalDivider()

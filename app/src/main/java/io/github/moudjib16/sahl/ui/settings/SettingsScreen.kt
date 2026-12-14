@@ -8,7 +8,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
@@ -73,15 +73,17 @@ import io.github.moudjib16.sahl.core.datastore.WEEK_START_CHOICES
 import io.github.moudjib16.sahl.core.featureapi.AppFeature
 import io.github.moudjib16.sahl.core.ui.ConfirmDialog
 import io.github.moudjib16.sahl.core.ui.SahlIcons
+import io.github.moudjib16.sahl.core.ui.SahlMotion
 import io.github.moudjib16.sahl.core.ui.TimeDialog
+import io.github.moudjib16.sahl.core.ui.animateChevron
 import io.github.moudjib16.sahl.core.ui.moved
+import io.github.moudjib16.sahl.core.ui.rememberReducedMotion
 import io.github.moudjib16.sahl.core.ui.reorderSemantics
 import io.github.moudjib16.sahl.core.ui.timeText
 import io.github.moudjib16.sahl.security.authenticate
 import io.github.moudjib16.sahl.security.canUseAppLock
 import io.github.moudjib16.sahl.ui.WhatsNewDialog
 import io.github.moudjib16.sahl.ui.inUserOrder
-import sh.calvin.reorderable.ReorderableColumn
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -91,6 +93,7 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Currency
+import sh.calvin.reorderable.ReorderableColumn
 
 @Composable
 internal fun SettingsScreen(onOpenLicenses: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
@@ -598,7 +601,7 @@ private fun SectionTitle(text: String) {
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp),
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp).semantics { heading() },
     )
 }
 
@@ -616,7 +619,7 @@ private fun SectionHint(text: String) {
 @Composable
 private fun ColumnScope.ExpandableSection(title: String, summary: String, content: @Composable () -> Unit) {
     var expanded by rememberSaveable(title) { mutableStateOf(false) }
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
+    val rotation by animateChevron(expanded)
     ListItem(
         modifier = Modifier
             .clickable { expanded = !expanded }
@@ -631,7 +634,7 @@ private fun ColumnScope.ExpandableSection(title: String, summary: String, conten
             Icon(SahlIcons.ExpandMore, contentDescription = null, modifier = Modifier.rotate(rotation))
         },
     )
-    AnimatedVisibility(expanded) {
+    AnimatedVisibility(expanded, enter = SahlMotion.expandEnter(rememberReducedMotion()), exit = SahlMotion.expandExit(rememberReducedMotion())) {
         Column { content() }
     }
 }
