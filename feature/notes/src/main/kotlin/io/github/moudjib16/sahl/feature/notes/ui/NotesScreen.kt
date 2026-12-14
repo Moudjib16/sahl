@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -69,7 +70,7 @@ internal fun NotesScreen(onOpenNote: (Long) -> Unit, viewModel: NotesListViewMod
         viewModel.deleted.collect { note ->
             snackbarHostState.currentSnackbarData?.dismiss()
             launch {
-                if (snackbarHostState.showSnackbar(deletedMessage, undoLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
+                if (snackbarHostState.showSnackbar(deletedMessage, undoLabel, withDismissAction = true, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
                     viewModel.undoDelete(note)
                 }
             }

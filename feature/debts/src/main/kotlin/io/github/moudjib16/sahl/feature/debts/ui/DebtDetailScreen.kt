@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -91,7 +92,7 @@ internal fun DebtDetailScreen(
             }
             snackbarHostState.currentSnackbarData?.dismiss()
             launch {
-                if (snackbarHostState.showSnackbar(message, actionLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
+                if (snackbarHostState.showSnackbar(message, actionLabel, withDismissAction = true, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
                     when (event) {
                         is DebtDetailEvent.RepaymentRecorded -> onNavigate(event.budgetRoute)
                         is DebtDetailEvent.RepaymentDeleted -> viewModel.undo(event)

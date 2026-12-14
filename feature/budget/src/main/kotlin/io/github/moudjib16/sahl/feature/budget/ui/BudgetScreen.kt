@@ -22,6 +22,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -98,7 +99,7 @@ internal fun BudgetScreen(
             snackbarHostState.currentSnackbarData?.dismiss()
             val message = if (row is TransferRow) transferDeletedMessage else deletedMessage
             launch {
-                if (snackbarHostState.showSnackbar(message, undoLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
+                if (snackbarHostState.showSnackbar(message, undoLabel, withDismissAction = true, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
                     viewModel.restore(row)
                 }
             }
