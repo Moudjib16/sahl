@@ -1,5 +1,6 @@
 package io.github.moudjib16.sahl.feature.budget.data
 
+import androidx.annotation.Keep
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -15,6 +16,8 @@ import java.time.YearMonth
 enum class AccountType { CASH, BANK, CCP, OTHER }
 
 /** Whether money comes in or goes out; categories and transactions both carry one. */
+// Navigation Compose resolves enum route arguments by FQCN at runtime.
+@Keep
 enum class TransactionType { INCOME, EXPENSE }
 
 @Entity(tableName = "accounts")
