@@ -69,6 +69,16 @@
     <string name="settings_whats_new_summary">تغييرات هذا الإصدار</string>
     <string name="whats_new_title">ما الجديد في %1$s</string>
     <string name="whats_new_done">فهمت</string>
+    <string name="welcome_done">لنبدأ</string>
+    <string name="welcome_next">التالي</string>
+    <string name="welcome_skip">تخطّي</string>
+    <string name="welcome_close">إغلاق</string>
+    <string name="welcome_card_1_title">بياناتك على هاتفك</string>
+    <string name="welcome_card_1_body">دون حساب أو سحابة أو إعلانات. كل شيء يبقى على جهازك — صدّر نسخة احتياطية من الإعدادات من حين لآخر.</string>
+    <string name="welcome_card_2_title">خصّص الرئيسية</string>
+    <string name="welcome_card_2_body">أخفِ الأدوات التي لا تستخدمها، وأعد ترتيب البطاقات وثبّت حتى ثلاث أدوات في الإعدادات › الميزات.</string>
+    <string name="welcome_card_3_title">وصول أسرع</string>
+    <string name="welcome_card_3_body">اسحب العناصر للتنفيذ، واضغط مطوّلًا على أيقونة التطبيق للاختصارات، وأضف ودجات للشاشة الرئيسية.</string>
     <string name="whats_new_notes">• ودجات: مهام اليوم، وعدّاد مع زر +1، وعادات اليوم، والعدّ التنازلي القادم.\n• اضغط مطوّلًا على أيقونة سهل لـ«مهمة جديدة» و«مصروف جديد» و«ملاحظة جديدة».\n• ابحث في المهام والملاحظات وقوائم التسوّق والديون من الرئيسية.\n• سهل بالفرنسية والعربية، مع إعداد «اللغة» والأرقام الهندية (١٢٣) كخيار.\n• أعد ترتيب الأدوات في الرئيسية، وشارك قائمة تسوّق، وتجميد السلسلة للعادات، وأشرطة لكل تسمية في المؤقّت.\n• حركة افتتاح جديدة، يمكن إيقافها من الإعدادات.</string>
     <string name="settings_update_check">التحقق من التحديثات</string>
     <string name="settings_update_check_summary">مرة يوميًا، اسأل GitHub إن كان هناك إصدار أحدث. لا يُرسل شيء عنك أو عن بياناتك.</string>

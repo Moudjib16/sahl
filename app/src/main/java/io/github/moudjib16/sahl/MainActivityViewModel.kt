@@ -19,6 +19,7 @@ import io.github.moudjib16.sahl.release.AvailableUpdate
 import io.github.moudjib16.sahl.release.availableUpdate
 import io.github.moudjib16.sahl.release.fetchLatestReleaseTag
 import io.github.moudjib16.sahl.release.isUpdateCheckDue
+import io.github.moudjib16.sahl.release.shouldShowWelcome
 import io.github.moudjib16.sahl.release.shouldShowWhatsNew
 import io.github.moudjib16.sahl.security.needsRelock
 import io.github.moudjib16.sahl.shortcuts.syncLauncherShortcuts
@@ -53,6 +54,10 @@ class MainActivityViewModel @Inject constructor(
     private val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
 
     val versionName: String = packageInfo.versionName.orEmpty()
+
+    /** True on the first launch of a fresh install, until dismissed. */
+    var showWelcome by mutableStateOf(false)
+        private set
 
     /** True on the first launch after an update, until the notes are dismissed. */
     var showWhatsNew by mutableStateOf(false)
@@ -128,7 +133,9 @@ class MainActivityViewModel @Inject constructor(
         viewModelScope.launch {
             val current = PackageInfoCompat.getLongVersionCode(packageInfo).toInt()
             val freshInstall = packageInfo.firstInstallTime == packageInfo.lastUpdateTime
-            showWhatsNew = shouldShowWhatsNew(preferences.lastOpenedVersion.first(), current, freshInstall)
+            val lastOpened = preferences.lastOpenedVersion.first()
+            showWelcome = shouldShowWelcome(lastOpened, freshInstall)
+            showWhatsNew = shouldShowWhatsNew(lastOpened, current, freshInstall)
             preferences.setLastOpenedVersion(current)
         }
         viewModelScope.launch {
@@ -147,6 +154,10 @@ class MainActivityViewModel @Inject constructor(
     fun onForeground(now: Long) {
         if (needsRelock(appLockEnabled.value, backgroundedAt, now)) lockState = LockState.LOCKED
         backgroundedAt = null
+    }
+
+    fun dismissWelcome() {
+        showWelcome = false
     }
 
     fun dismissWhatsNew() {

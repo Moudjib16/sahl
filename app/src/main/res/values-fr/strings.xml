@@ -69,6 +69,16 @@
     <string name="settings_whats_new_summary">Les changements de cette version</string>
     <string name="whats_new_title">Nouveautés de %1$s</string>
     <string name="whats_new_done">Compris</string>
+    <string name="welcome_done">C\'est parti</string>
+    <string name="welcome_next">Suivant</string>
+    <string name="welcome_skip">Passer</string>
+    <string name="welcome_close">Fermer</string>
+    <string name="welcome_card_1_title">À vous, hors ligne</string>
+    <string name="welcome_card_1_body">Sans compte, sans cloud, sans pub. Tout reste sur votre téléphone — exportez une sauvegarde depuis Paramètres de temps en temps.</string>
+    <string name="welcome_card_2_title">Un accueil à votre image</string>
+    <string name="welcome_card_2_body">Masquez les outils inutiles, réordonnez l\'accueil et épinglez jusqu\'à trois outils dans Paramètres › Fonctionnalités.</string>
+    <string name="welcome_card_3_title">Accès rapide</string>
+    <string name="welcome_card_3_body">Balayez les éléments pour agir, appuyez longuement sur l\'icône pour les raccourcis et ajoutez des widgets.</string>
     <string name="whats_new_notes">• Widgets : tâches du jour, un compteur avec +1, habitudes du jour et le prochain compte à rebours.\n• Appui long sur l\'icône de Sahl pour Nouvelle tâche, Nouvelle dépense et Nouvelle note.\n• Recherche dans les tâches, les notes, les courses et les dettes depuis l\'accueil.\n• Sahl en français et en arabe, avec un réglage Langue et les chiffres arabes orientaux (١٢٣) en option.\n• Réordonner les outils de l\'accueil, partager une liste de courses, un gel de série pour les habitudes, et des barres par étiquette dans le minuteur.\n• Une nouvelle animation d\'ouverture, que l\'on peut désactiver dans Paramètres.</string>
     <string name="settings_update_check">Rechercher les mises à jour</string>
     <string name="settings_update_check_summary">Une fois par jour, demander à GitHub si une version plus récente existe. Rien sur vous ni sur vos données n\'est envoyé.</string>

@@ -72,6 +72,16 @@
     <string name="settings_whats_new_summary">Changes in this version</string>
     <string name="whats_new_title">What\'s new in %1$s</string>
     <string name="whats_new_done">Got it</string>
+    <string name="welcome_done">Get started</string>
+    <string name="welcome_next">Next</string>
+    <string name="welcome_skip">Skip</string>
+    <string name="welcome_close">Close</string>
+    <string name="welcome_card_1_title">Yours, offline</string>
+    <string name="welcome_card_1_body">No account, no cloud, no ads. Everything stays on your phone—export a backup from Settings now and then.</string>
+    <string name="welcome_card_2_title">Make Home yours</string>
+    <string name="welcome_card_2_body">Hide tools you don\'t use, reorder Home cards and pin up to three to the bottom bar in Settings › Features.</string>
+    <string name="welcome_card_3_title">Faster ways in</string>
+    <string name="welcome_card_3_body">Swipe items to act on them, long-press the app icon for shortcuts, and add home-screen widgets.</string>
     <string name="whats_new_notes">• Widgets: today\'s tasks, a counter with +1, today\'s habits and the next countdown.\n• Long-press the Sahl icon for New task, New expense and New note.\n• Search tasks, notes, shopping items and debts from Home.\n• Sahl in French and Arabic, with a Language setting and Eastern Arabic digits (١٢٣) as an option.\n• Reorder the tools on Home, share a shopping list, a streak freeze for habits, and per-label bars in the timer.\n• A new opening animation, which can be turned off in Settings.</string>
     <string name="settings_update_check">Check for updates</string>
     <string name="settings_update_check_summary">Once a day, ask GitHub whether a newer version is out. Nothing about you or your data is sent.</string>

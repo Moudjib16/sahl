@@ -6,3 +6,6 @@ package io.github.moudjib16.sahl.release
  */
 internal fun shouldShowWhatsNew(lastOpened: Int?, current: Int, freshInstall: Boolean): Boolean =
     if (lastOpened == null) !freshInstall else lastOpened < current
+
+internal fun shouldShowWelcome(lastOpened: Int?, freshInstall: Boolean): Boolean =
+    lastOpened == null && freshInstall

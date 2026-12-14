@@ -44,6 +44,7 @@ import io.github.moudjib16.sahl.security.authenticate
 import io.github.moudjib16.sahl.ui.LockScreen
 import io.github.moudjib16.sahl.ui.SahlApp
 import io.github.moudjib16.sahl.ui.UpdateDialog
+import io.github.moudjib16.sahl.ui.WelcomeDialog
 import io.github.moudjib16.sahl.ui.WhatsNewDialog
 import io.github.moudjib16.sahl.ui.inUserOrder
 import io.github.moudjib16.sahl.widgets.WidgetUpdater
@@ -132,7 +133,9 @@ class MainActivity : FragmentActivity() {
                     // Waits for the splash and the lock, so the notes are not read through or behind them.
                     if (lockState == LockState.UNLOCKED && !splashVisible) {
                         val update = viewModel.availableUpdate
-                        if (viewModel.showWhatsNew) {
+                        if (viewModel.showWelcome) {
+                            WelcomeDialog(onDismiss = viewModel::dismissWelcome)
+                        } else if (viewModel.showWhatsNew) {
                             WhatsNewDialog(viewModel.versionName, onDismiss = viewModel::dismissWhatsNew)
                         } else if (update != null) {
                             UpdateDialog(update, onDone = viewModel::dismissUpdate)

@@ -20,4 +20,12 @@ class WhatsNewTest {
         assertTrue(shouldShowWhatsNew(lastOpened = 3, current = 4, freshInstall = false))
         assertFalse(shouldShowWhatsNew(lastOpened = 4, current = 4, freshInstall = false))
     }
+
+    @Test
+    fun welcomeShowsOnlyOnFreshInstallFirstLaunch() {
+        assertTrue(shouldShowWelcome(lastOpened = null, freshInstall = true))
+        assertFalse(shouldShowWelcome(lastOpened = null, freshInstall = false))
+        assertFalse(shouldShowWelcome(lastOpened = 4, freshInstall = true))
+        assertFalse(shouldShowWelcome(lastOpened = 4, freshInstall = false))
+    }
 }
