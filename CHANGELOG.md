@@ -2,7 +2,7 @@
 
 All notable changes to Sahl are documented here.
 
-## [Unreleased]
+## [1.4.0] - 2026-12-14
 
 ### Added
 - Subscriptions tracker with weekly, monthly, quarterly and yearly totals, due/overdue highlights, one-tap "Mark paid" and daily renewal reminders.
@@ -12,6 +12,7 @@ All notable changes to Sahl are documented here.
 - Swipeable welcome cards on fresh installs.
 - Baseline Profile for faster cold starts.
 - Ability to delete past Study Timer sessions from a collapsible "Recent sessions" list with Undo.
+- Dedicated `fdroid` flavor (zero `INTERNET` permission) and Fastlane upstream metadata for F-Droid inclusion.
 
 ### Fixed
 - Action snackbars (Undo and Budget shortcuts) now auto-dismiss instead of staying on screen indefinitely.
