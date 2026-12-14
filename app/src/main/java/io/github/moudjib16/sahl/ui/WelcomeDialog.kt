@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -119,9 +121,17 @@ internal fun WelcomeDialog(onDismiss: () -> Unit) {
 
                 Spacer(Modifier.height(16.dp))
 
+                val pageIndicatorDescription = stringResource(
+                    R.string.welcome_page_indicator,
+                    pagerState.currentPage + 1,
+                    WELCOME_PAGES.size,
+                )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.semantics(mergeDescendants = true) {
+                        contentDescription = pageIndicatorDescription
+                    },
                 ) {
                     repeat(WELCOME_PAGES.size) { index ->
                         val selected = index == pagerState.currentPage

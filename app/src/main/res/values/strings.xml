@@ -78,6 +78,7 @@
     <string name="welcome_next">Next</string>
     <string name="welcome_skip">Skip</string>
     <string name="welcome_close">Close</string>
+    <string name="welcome_page_indicator">Page %1$d of %2$d</string>
     <string name="welcome_card_1_title">Yours, offline</string>
     <string name="welcome_card_1_body">No account, no cloud, no ads. Everything stays on your phone—export a backup from Settings now and then.</string>
     <string name="welcome_card_2_title">Make Home yours</string>
@@ -109,10 +110,10 @@
     <string name="shortcut_new_note">New note</string>
 
     <string name="search_back">Back</string>
-    <string name="search_hint">Search tasks, notes, shopping, debts</string>
+    <string name="search_hint">Search tasks, notes, shopping, debts, subscriptions</string>
     <string name="search_clear">Clear search</string>
     <string name="search_prompt_title">Search Sahl</string>
-    <string name="search_prompt_message">Find tasks, notes, shopping items and debts.</string>
+    <string name="search_prompt_message">Find tasks, notes, shopping items, debts and subscriptions.</string>
     <string name="search_empty_title">No matches</string>
     <string name="search_empty_message">Nothing matches “%1$s”.</string>
     <string name="search_see_all">See all (%1$d)</string>

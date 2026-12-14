@@ -134,10 +134,18 @@ internal fun TransactionEditContent(
             ) {
                 TypeToggle(form, isNew) { type ->
                     if (type == null) {
-                        onFormChange(form.copy(isTransfer = true, repeat = null))
+                        val validTo = form.toAccountId.takeIf { id ->
+                            id != 0L && id != form.accountId && accounts.any { !it.archived && it.id == id }
+                        } ?: accounts.firstOrNull { !it.archived && it.id != form.accountId }?.id ?: 0L
+                        onFormChange(form.copy(isTransfer = true, toAccountId = validTo, repeat = null))
                     } else {
                         val categoryStillFits = categories.any { it.id == form.categoryId && it.type == type }
-                        onFormChange(form.copy(isTransfer = false, type = type, categoryId = if (categoryStillFits) form.categoryId else 0))
+                        val nextCategory = if (categoryStillFits) {
+                            form.categoryId
+                        } else {
+                            categories.firstOrNull { !it.archived && it.type == type }?.id ?: 0L
+                        }
+                        onFormChange(form.copy(isTransfer = false, type = type, categoryId = nextCategory))
                     }
                 }
                 AmountDisplay(
@@ -197,7 +205,14 @@ private fun Fields(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         if (form.isTransfer) {
-            AccountChips(stringResource(R.string.budget_from_account), accounts, form.accountId) { onFormChange(form.copy(accountId = it)) }
+            AccountChips(stringResource(R.string.budget_from_account), accounts, form.accountId) { fromId ->
+                val nextTo = if (form.toAccountId == 0L || form.toAccountId == fromId) {
+                    accounts.firstOrNull { !it.archived && it.id != fromId }?.id ?: 0L
+                } else {
+                    form.toAccountId
+                }
+                onFormChange(form.copy(accountId = fromId, toAccountId = nextTo))
+            }
             AccountChips(stringResource(R.string.budget_to_account), accounts.filter { it.id != form.accountId }, form.toAccountId) {
                 onFormChange(form.copy(toAccountId = it))
             }

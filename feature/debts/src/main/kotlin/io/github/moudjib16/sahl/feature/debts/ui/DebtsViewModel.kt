@@ -70,6 +70,7 @@ class DebtsViewModel @Inject constructor(
 
     fun selectView(view: DebtsView) {
         savedStateHandle[KEY_VIEW] = view.name
+        savedStateHandle[KEY_SETTLED] = false
     }
 
     fun setShowSettled(show: Boolean) {

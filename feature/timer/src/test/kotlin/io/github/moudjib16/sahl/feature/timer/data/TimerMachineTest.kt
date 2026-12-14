@@ -109,6 +109,8 @@ class TimerMachineTest {
         val shortBreak = TimerMachine.start(PhaseKind.SHORT_BREAK, null, settings, 1, t0)
         assertNull(TimerMachine.stop(shortBreak, t0.plusSeconds(100)).session)
         assertNull(TimerMachine.stop(focus(), t0.plusMillis(300)).session)
+        assertNull(TimerMachine.skip(focus(), t0.plusSeconds(59))!!.session)
+        assertEquals(60, TimerMachine.skip(focus(), t0.plusSeconds(60))!!.session!!.actualSeconds)
         val done = TimerMachine.finishIfElapsed(focus(), t0.plusSeconds(1500))!!.timer!!
         assertNull(TimerMachine.stop(done, t0.plusSeconds(1600)).session)
         assertNull(TimerMachine.stop(done, t0.plusSeconds(1600)).timer)

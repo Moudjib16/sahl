@@ -21,7 +21,7 @@ internal const val TimerDeepLink = "sahl://timer"
 class TimerFeature @Inject constructor() : AppFeature {
     override val id = "timer"
     override val title = R.string.timer_title
-    override val icon = SahlIcons.Hourglass
+    override val icon = SahlIcons.Schedule
     override val startRoute: Any = TimerRoute
     override val order = 8
 

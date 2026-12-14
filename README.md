@@ -51,11 +51,11 @@ Everything stays on the phone. There is no account and no server. The only use o
 
 **Subscriptions.** Weekly, monthly, quarterly and yearly subscriptions with monthly and yearly totals. Due and overdue renewals are highlighted with a one-tap "Mark paid" action that advances the next renewal date and offers to log the expense in Budget. Optional daily reminders notify you when a renewal is coming up. Checking off a shopping item, recording a debt repayment or completing a bill task also offers a one-tap shortcut to log it in Budget.
 
-**Home and navigation.** One card per tool: what's due today, with stars that fill as tasks get done, how much of the month's budget is left, the counter you used last with a quick +1, the next countdown, your latest notes, what's left to buy, today's habits, what you owe and are owed, and the running timer. The cards can be reordered, and a search field at the top finds tasks, notes, shopping items and debts. The navigation bar holds Home, Settings and up to three tools you pin; the others open from their card on Home.
+**Home and navigation.** One card per tool: what's due today, with stars that fill as tasks get done, how much of the month's budget is left, the counter you used last with a quick +1, the next countdown, your latest notes, what's left to buy, today's habits, what you owe and are owed, the running timer, and your upcoming subscriptions. The cards can be reordered, and a search field at the top finds tasks, notes, shopping items, debts and subscriptions. The navigation bar holds Home, Settings and up to three tools you pin; the others open from their card on Home.
 
 **Widgets and shortcuts.** Four home-screen widgets: today's tasks, the last counter with a +1 that works without opening the app, today's habits to tick off, and the next countdown. Long-press the app icon for New task, New expense and New note.
 
-**Settings.** Light, dark and AMOLED themes, with your wallpaper colours as an option, and a currency: DZD by default, USD or EUR. Sahl speaks English, French and Arabic (right to left), following the phone or the language you pick, and shows numbers in Western digits or Eastern Arabic ones (١٢٣). The opening animation can be turned off. The first day of the week, the time new task reminders start at, and a monthly reminder to back up. Hide the tools you don't use and pin up to three to the navigation bar. App lock asks for your fingerprint, face or screen lock when Sahl opens and after a minute away. The About section shows what changed in each version and the open-source licenses.
+**Settings.** Light, dark and AMOLED themes, with a custom accent color (eight Zellige palettes, synced to widgets) or your wallpaper colours as an option, and a currency: DZD by default, USD or EUR. Sahl speaks English, French and Arabic (right to left), following the phone or the language you pick, and shows numbers in Western digits or Eastern Arabic ones (١٢٣). The opening animation can be turned off. The first day of the week, the time new task reminders start at, and a monthly reminder to back up. Hide the tools you don't use and pin up to three to the navigation bar. App lock asks for your fingerprint, face or screen lock when Sahl opens and after a minute away. The About section shows what changed in each version and the open-source licenses.
 
 Backup writes all data and settings to a JSON file you choose, and restore brings them back. The file is plain, unencrypted JSON holding your balances, transactions and notes, so keep it somewhere private.
 
@@ -69,7 +69,7 @@ To get updates without checking the releases page, add the repository URL to [Ob
 
 ## Building
 
-You need Android Studio (latest stable) or JDK 21+, and the Android SDK Platform 37.2.
+You need a recent Android Studio (with AGP 9.5 support) or JDK 21+, and Android SDK Platform 37.2 installed via the SDK Manager.
 
 ```sh
 ./gradlew assembleDebug        # app/build/outputs/apk/debug/
@@ -116,6 +116,10 @@ Money is stored as whole numbers of centimes, never as floating point, and forma
 ## Fonts and icons
 
 The app bundles [Alexandria](https://github.com/Gue3bara/Alexandria) and [IBM Plex Sans Arabic](https://github.com/IBM/plex), both under the SIL Open Font License 1.1; the license texts are in `app/src/main/assets/licenses/` and on the Open-source licenses screen in Settings. Most icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0); the few it doesn't have, such as the tally marks, hourglass and basket, are drawn for Sahl in the same sharp style.
+
+## Contributing
+
+Contributions and bug reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the project conventions, how to run tests and how to add a new feature module.
 
 ## License
 

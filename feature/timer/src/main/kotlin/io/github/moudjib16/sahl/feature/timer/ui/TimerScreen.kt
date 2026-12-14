@@ -4,7 +4,9 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,15 +22,22 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,14 +45,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -51,28 +66,49 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.moudjib16.sahl.core.common.Digits
+import io.github.moudjib16.sahl.core.common.localized
 import io.github.moudjib16.sahl.core.notifications.canPostNotifications
 import io.github.moudjib16.sahl.core.ui.BackToHomeButton
+import io.github.moudjib16.sahl.core.ui.SahlIcons
 import io.github.moudjib16.sahl.core.ui.SahlMotion
 import io.github.moudjib16.sahl.core.ui.SahlTheme
 import io.github.moudjib16.sahl.core.ui.StarDial
+import io.github.moudjib16.sahl.core.ui.animateChevron
 import io.github.moudjib16.sahl.core.ui.rememberReducedMotion
+import io.github.moudjib16.sahl.core.ui.timeText
 import io.github.moudjib16.sahl.feature.timer.R
 import io.github.moudjib16.sahl.feature.timer.data.ActiveTimer
 import io.github.moudjib16.sahl.feature.timer.data.FocusStats
 import io.github.moudjib16.sahl.feature.timer.data.LabelTime
 import io.github.moudjib16.sahl.feature.timer.data.PhaseKind
+import io.github.moudjib16.sahl.feature.timer.data.StudySession
 import io.github.moudjib16.sahl.feature.timer.data.TimerSettings
 import io.github.moudjib16.sahl.feature.timer.data.TimerStatus
+import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun TimerScreen(viewModel: TimerViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val deletedMessage = stringResource(R.string.timer_session_deleted)
+    val undoLabel = stringResource(R.string.timer_undo)
     val context = LocalContext.current
     var notificationsAllowed by remember { mutableStateOf(context.canPostNotifications()) }
     // The user may switch notifications on in Android settings and come back.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationsAllowed = context.canPostNotifications() }
+    LaunchedEffect(viewModel) {
+        viewModel.deleted.collect { session ->
+            snackbarHostState.currentSnackbarData?.dismiss()
+            launch {
+                if (snackbarHostState.showSnackbar(deletedMessage, undoLabel, withDismissAction = true, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
+                    viewModel.undoDeleteSession(session)
+                }
+            }
+        }
+    }
     // Whatever the answer, the timer starts; the hint on screen explains a denial.
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         notificationsAllowed = granted
@@ -82,6 +118,7 @@ internal fun TimerScreen(viewModel: TimerViewModel = hiltViewModel()) {
         state = state,
         label = viewModel.label,
         notificationsAllowed = notificationsAllowed,
+        snackbarHostState = snackbarHostState,
         onLabelChange = viewModel::updateLabel,
         onStart = {
             if (!notificationsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -94,6 +131,7 @@ internal fun TimerScreen(viewModel: TimerViewModel = hiltViewModel()) {
         onResume = viewModel::resume,
         onSkip = viewModel::skip,
         onStop = viewModel::stop,
+        onDeleteSession = viewModel::deleteSession,
         onSaveSettings = viewModel::saveSettings,
     )
 }
@@ -104,16 +142,21 @@ internal fun TimerContent(
     state: TimerUiState,
     label: String,
     notificationsAllowed: Boolean,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onLabelChange: (String) -> Unit,
     onStart: () -> Unit,
     onPause: () -> Unit,
     onResume: () -> Unit,
     onSkip: () -> Unit,
     onStop: () -> Unit,
+    onDeleteSession: (StudySession) -> Unit = {},
     onSaveSettings: (TimerSettings, keepScreenOn: Boolean) -> Unit,
 ) {
     var editingSettings by rememberSaveable { mutableStateOf(false) }
-    Scaffold(topBar = { TopAppBar(navigationIcon = { BackToHomeButton() }, title = { Text(stringResource(R.string.timer_title)) }) }) { padding ->
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = { TopAppBar(navigationIcon = { BackToHomeButton() }, title = { Text(stringResource(R.string.timer_title)) }) },
+    ) { padding ->
         if (state.isLoading) return@Scaffold
         // Only while a phase counts down: a paused or finished timer lets the phone sleep as usual.
         val awake = state.keepScreenOn && state.timer?.status == TimerStatus.RUNNING
@@ -136,7 +179,7 @@ internal fun TimerContent(
                     textAlign = TextAlign.Center,
                 )
             }
-            Stats(state.stats)
+            Stats(state.stats, state.recentSessions, onDeleteSession)
         }
     }
     if (editingSettings) {
@@ -209,7 +252,15 @@ private fun Controls(
                 )
                 AssistChip(
                     onClick = onEditSettings,
-                    label = { Text(stringResource(R.string.timer_lengths, state.settings.focusMinutes, state.settings.shortBreakMinutes)) },
+                    label = {
+                        Text(
+                            stringResource(
+                                R.string.timer_lengths,
+                                pluralStringResource(R.plurals.timer_minutes, state.settings.focusMinutes, state.settings.focusMinutes),
+                                pluralStringResource(R.plurals.timer_minutes, state.settings.shortBreakMinutes, state.settings.shortBreakMinutes),
+                            ),
+                        )
+                    },
                 )
                 Button(onClick = onStart) { Text(stringResource(R.string.timer_start)) }
             }
@@ -241,7 +292,9 @@ private fun EndButtons(onSkip: () -> Unit, onStop: () -> Unit) {
 }
 
 @Composable
-private fun Stats(stats: FocusStats) {
+private fun Stats(stats: FocusStats, recentSessions: List<StudySession>, onDeleteSession: (StudySession) -> Unit) {
+    var sessionsExpanded by rememberSaveable { mutableStateOf(false) }
+    val reduced = rememberReducedMotion()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (stats.weekSeconds == 0) {
             Text(
@@ -260,6 +313,82 @@ private fun Stats(stats: FocusStats) {
                 StatRow(name ?: stringResource(R.string.timer_no_label), duration(seconds), emphasised = false)
                 ShareBar(seconds.toFloat() / stats.weekSeconds)
             }
+        }
+        if (recentSessions.isNotEmpty()) {
+            val chevron by animateChevron(sessionsExpanded)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable { sessionsExpanded = !sessionsExpanded }
+                    .semantics {
+                        if (sessionsExpanded) collapse { sessionsExpanded = false; true } else expand { sessionsExpanded = true; true }
+                    }
+                    .padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(R.string.timer_recent_sessions, recentSessions.size),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Icon(
+                    imageVector = SahlIcons.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.rotate(chevron),
+                )
+            }
+            AnimatedVisibility(
+                visible = sessionsExpanded,
+                enter = SahlMotion.expandEnter(reduced),
+                exit = SahlMotion.expandExit(reduced),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    recentSessions.forEach { session ->
+                        SessionRow(session, onDelete = { onDeleteSession(session) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val SessionDateFormat = DateTimeFormatter.ofPattern("EEE d MMM")
+
+@Composable
+private fun SessionRow(session: StudySession, onDelete: () -> Unit) {
+    val zoned = session.startedAt.atZone(ZoneId.systemDefault())
+    val whenText = "${zoned.toLocalDate().format(SessionDateFormat.localized())} · ${timeText(zoned.toLocalTime())}"
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = session.label ?: stringResource(R.string.timer_no_label),
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = whenText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = duration(session.actualSeconds),
+            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+        )
+        IconButton(onClick = onDelete) {
+            Icon(
+                imageVector = SahlIcons.Delete,
+                contentDescription = stringResource(R.string.timer_delete_session),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

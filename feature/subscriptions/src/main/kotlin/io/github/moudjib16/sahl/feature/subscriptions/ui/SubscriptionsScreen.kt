@@ -7,6 +7,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -106,7 +109,7 @@ internal fun SubscriptionsScreen(
             }
             snackbarHostState.currentSnackbarData?.dismiss()
             launch {
-                if (snackbarHostState.showSnackbar(message, actionLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
+                if (snackbarHostState.showSnackbar(message, actionLabel, withDismissAction = true, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
                     if (event is SubscriptionsEvent.MarkedPaid && event.budgetRoute != null) {
                         onNavigate(event.budgetRoute)
                     } else {
@@ -325,6 +328,7 @@ private fun DeleteBackground(direction: SwipeToDismissBoxValue) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SubscriptionCard(
     subscription: Subscription,
@@ -362,11 +366,6 @@ private fun SubscriptionCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (isDueOrOverdue) {
-                    TextButton(onClick = { haptics.confirm(); onMarkPaid() }) {
-                        Text(stringResource(R.string.subscriptions_mark_paid))
-                    }
-                }
                 Box {
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(SahlIcons.MoreVert, contentDescription = stringResource(R.string.subscriptions_more))
@@ -381,26 +380,38 @@ private fun SubscriptionCard(
                     )
                 }
             }
-            Row(
+            // Keeping the action in the footer lets the name and price use the full width at large font scales.
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 24.dp, end = 12.dp, top = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 val (statusText, statusColor) = renewalLabel(subscription, days)
-                Text(
-                    text = statusText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = statusColor,
-                )
-                if (subscription.reminderDaysBefore != null && isActive) {
-                    Icon(
-                        SahlIcons.Notifications,
-                        contentDescription = stringResource(R.string.subscriptions_has_reminder),
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = statusColor,
                     )
+                    if (subscription.reminderDaysBefore != null && isActive) {
+                        Icon(
+                            SahlIcons.Notifications,
+                            contentDescription = stringResource(R.string.subscriptions_has_reminder),
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (isDueOrOverdue) {
+                    TextButton(onClick = { haptics.confirm(); onMarkPaid() }) {
+                        Text(stringResource(R.string.subscriptions_mark_paid))
+                    }
                 }
             }
         }

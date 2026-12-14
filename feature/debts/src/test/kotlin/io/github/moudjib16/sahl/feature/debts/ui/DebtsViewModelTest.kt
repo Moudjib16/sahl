@@ -90,9 +90,10 @@ class DebtsViewModelTest {
         runCurrent()
         assertEquals(listOf("Sara"), viewModel.uiState.value.debts.map { it.debt.person })
 
-        viewModel.setShowSettled(false)
+        // Tapping a direction tile leaves the Settled view so the open debts return immediately.
         viewModel.selectView(DebtsView.I_OWE)
         runCurrent()
+        assertEquals(false, viewModel.uiState.value.showSettled)
         assertEquals(listOf("Nadia"), viewModel.uiState.value.debts.map { it.debt.person })
     }
 
