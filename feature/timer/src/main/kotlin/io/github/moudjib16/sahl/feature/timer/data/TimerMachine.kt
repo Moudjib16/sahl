@@ -86,9 +86,11 @@ object TimerMachine {
         return Transition(done, session(timer, actualSeconds, completed))
     }
 
-    // Breaks are not recorded, and neither is a focus phase stopped before a second had passed.
+    // Breaks are not recorded, and neither is a focus phase ended before a full minute has passed.
+    private const val MIN_RECORDED_SECONDS = 60
+
     private fun session(timer: ActiveTimer, actualSeconds: Int, completed: Boolean): StudySession? =
-        if (timer.kind == PhaseKind.FOCUS && actualSeconds > 0) {
+        if (timer.kind == PhaseKind.FOCUS && actualSeconds >= MIN_RECORDED_SECONDS) {
             StudySession(
                 label = timer.label,
                 startedAt = timer.startedAt,

@@ -22,6 +22,10 @@ class TimerRepository @Inject constructor(
 
     fun sessionsSince(from: Instant): Flow<List<StudySession>> = dao.observeSessionsSince(from)
 
+    suspend fun deleteSession(id: Long) = dao.deleteSession(id)
+
+    suspend fun restoreSession(session: StudySession) = dao.insertSession(session)
+
     suspend fun saveSettings(settings: TimerSettings) {
         if (settings.isValid) dao.putSettings(settings.copy(id = 1))
     }

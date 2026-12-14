@@ -18,7 +18,15 @@
     <string name="timer_break_finished">انتهت الاستراحة</string>
 
     <string name="timer_label_hint">ماذا تدرس؟ (اختياري)</string>
-    <string name="timer_lengths">%1$d دقيقة تركيز، %2$d دقيقة استراحة</string>
+    <string name="timer_lengths">%1$s تركيز، %2$s استراحة</string>
+    <plurals name="timer_minutes">
+        <item quantity="zero">%d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%d دقائق</item>
+        <item quantity="many">%d دقيقة</item>
+        <item quantity="other">%d دقيقة</item>
+    </plurals>
     <string name="timer_start_phase_minutes">بدء %1$s، %2$d دقيقة</string>
     <string name="timer_notifications_off">اسمح بالإشعارات في إعدادات أندرويد ليرنّ المؤقت عندما يكون سهل مغلقًا.</string>
 
@@ -37,6 +45,10 @@
     <string name="timer_stats_empty">يُجمع هنا وقت التركيز المكتمل، حسب التسمية.</string>
     <string name="timer_duration_hm">%1$d ساعة %2$d دقيقة</string>
     <string name="timer_duration_m">%d دقيقة</string>
+    <string name="timer_recent_sessions">الجلسات الأخيرة (%1$d)</string>
+    <string name="timer_delete_session">حذف الجلسة</string>
+    <string name="timer_session_deleted">تم حذف الجلسة</string>
+    <string name="timer_undo">تراجع</string>
 
     <string name="timer_card_none">لا تركيز اليوم بعد</string>
     <string name="timer_card_today">تركيز %1$s اليوم</string>

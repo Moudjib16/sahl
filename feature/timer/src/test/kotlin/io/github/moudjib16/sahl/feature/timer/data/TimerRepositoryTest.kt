@@ -224,4 +224,18 @@ class TimerRepositoryTest {
         assertEquals(0, scheduler.scheduleCalls)
         assertEquals(emptyList<StudySession>(), sessions())
     }
+
+    @Test
+    fun deletingAndRestoringASessionRoundTrips() = runTest {
+        repository.start("Algorithms")
+        advance(600)
+        repository.stop()
+        val saved = sessions().single()
+
+        repository.deleteSession(saved.id)
+        assertEquals(emptyList<StudySession>(), sessions())
+
+        repository.restoreSession(saved)
+        assertEquals(listOf(saved), sessions())
+    }
 }

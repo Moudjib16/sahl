@@ -44,6 +44,9 @@ abstract class TimerDao {
     @Insert
     abstract suspend fun insertSessions(sessions: List<StudySession>)
 
+    @Query("DELETE FROM study_sessions WHERE id = :id")
+    abstract suspend fun deleteSession(id: Long)
+
     @Query("DELETE FROM study_sessions")
     abstract suspend fun deleteAllSessions()
 
