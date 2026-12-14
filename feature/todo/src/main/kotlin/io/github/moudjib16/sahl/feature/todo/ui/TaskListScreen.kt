@@ -29,9 +29,13 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDefaults
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -100,6 +104,8 @@ internal fun TaskListScreen(
     val logExpenseLabel = stringResource(R.string.todo_log_expense)
     val resources = LocalResources.current
 
+    var pendingBillCompletion by remember { mutableStateOf<TaskListEvent.Completed?>(null) }
+
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             val message = when (event) {
@@ -107,13 +113,21 @@ internal fun TaskListScreen(
                 is TaskListEvent.Deleted -> deletedMessage
                 is TaskListEvent.MovedToToday -> resources.getQuantityString(R.plurals.todo_moved_to_today, event.tasks.size, event.tasks.size)
             }
-            val budgetRoute = (event as? TaskListEvent.Completed)?.budgetRoute
-            val actionLabel = if (budgetRoute != null) logExpenseLabel else undoLabel
+            val billEvent = (event as? TaskListEvent.Completed)?.takeIf { it.budgetRoute != null }
+            val actionLabel = if (billEvent != null) logExpenseLabel else undoLabel
             // A newer event replaces the snackbar still showing, like most list apps do.
             snackbarHostState.currentSnackbarData?.dismiss()
+            pendingBillCompletion = billEvent
             launch {
-                if (snackbarHostState.showSnackbar(message, actionLabel, withDismissAction = true) == SnackbarResult.ActionPerformed) {
-                    if (budgetRoute != null) onNavigate(budgetRoute) else viewModel.undo(event)
+                val result = snackbarHostState.showSnackbar(
+                    message = message,
+                    actionLabel = actionLabel,
+                    withDismissAction = true,
+                    duration = SnackbarDuration.Short,
+                )
+                if (pendingBillCompletion == billEvent) pendingBillCompletion = null
+                if (result == SnackbarResult.ActionPerformed) {
+                    if (billEvent?.budgetRoute != null) onNavigate(billEvent.budgetRoute) else viewModel.undo(event)
                 }
             }
         }
@@ -123,6 +137,12 @@ internal fun TaskListScreen(
         uiState = uiState,
         query = viewModel.query,
         snackbarHostState = snackbarHostState,
+        billCompletion = pendingBillCompletion,
+        onUndoBillCompletion = { event ->
+            pendingBillCompletion = null
+            snackbarHostState.currentSnackbarData?.dismiss()
+            viewModel.undo(event)
+        },
         onFilterSelect = viewModel::selectFilter,
         onListSelect = viewModel::selectList,
         onQueryChange = viewModel::updateQuery,
@@ -141,6 +161,8 @@ internal fun TaskListContent(
     uiState: TaskListUiState,
     query: String,
     snackbarHostState: SnackbarHostState,
+    billCompletion: TaskListEvent.Completed? = null,
+    onUndoBillCompletion: (TaskListEvent.Completed) -> Unit = {},
     onFilterSelect: (TaskFilter) -> Unit,
     onListSelect: (Long?) -> Unit,
     onQueryChange: (String) -> Unit,
@@ -177,7 +199,41 @@ internal fun TaskListContent(
                 },
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState) { data ->
+                if (billCompletion != null) {
+                    // Completing a bill task keeps Undo available beside the Budget shortcut.
+                    Snackbar(
+                        modifier = Modifier.padding(12.dp),
+                        action = {
+                            Row {
+                                TextButton(
+                                    onClick = { onUndoBillCompletion(billCompletion) },
+                                    colors = ButtonDefaults.textButtonColors(contentColor = SnackbarDefaults.actionColor),
+                                ) {
+                                    Text(stringResource(R.string.todo_undo))
+                                }
+                                TextButton(
+                                    onClick = { data.performAction() },
+                                    colors = ButtonDefaults.textButtonColors(contentColor = SnackbarDefaults.actionColor),
+                                ) {
+                                    Text(data.visuals.actionLabel.orEmpty())
+                                }
+                            }
+                        },
+                        dismissAction = {
+                            IconButton(onClick = { data.dismiss() }) {
+                                Icon(SahlIcons.Close, contentDescription = null)
+                            }
+                        },
+                    ) {
+                        Text(data.visuals.message)
+                    }
+                } else {
+                    Snackbar(data)
+                }
+            }
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddTask) {
                 Icon(SahlIcons.Add, contentDescription = stringResource(R.string.todo_add_task))
