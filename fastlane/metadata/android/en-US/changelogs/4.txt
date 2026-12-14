@@ -1,0 +1,4 @@
+- Four Glance home-screen widgets (Tasks, Counter +1, Habits, Countdown)
+- Launcher shortcuts (New task, New expense, New note) and global search
+- Full French and Arabic (RTL) translations with Western and Eastern Arabic digits
+- Dashboard card reordering, shopping list share, habit streak freeze, and timer weekly bars
