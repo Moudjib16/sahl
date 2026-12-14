@@ -91,6 +91,9 @@ class TaskListViewModel @Inject constructor(
     }
 
     fun setDone(task: Task, isDone: Boolean) {
+        // The swipe box refires its dismiss callback on recomposition while the row is still
+        // returning; completing an already-completed task must not write or emit again.
+        if (task.isDone == isDone) return
         viewModelScope.launch {
             val nextId = repository.setDone(task, isDone)
             if (isDone) {

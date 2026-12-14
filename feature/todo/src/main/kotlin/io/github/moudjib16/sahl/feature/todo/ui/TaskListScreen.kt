@@ -367,9 +367,13 @@ private fun SwipeableTaskRow(
         onDismiss = { direction ->
             when (direction) {
                 SwipeToDismissBoxValue.StartToEnd -> {
-                    onDoneChange(true)
-                    // Under "All" the completed task stays in the list, so the row has to slide back.
-                    scope.launch { state.reset() }
+                    // onDismiss refires on recomposition while the row is still off-screen; once the
+                    // task reads done, leave the running return animation alone instead of restarting it.
+                    if (!task.isDone) {
+                        onDoneChange(true)
+                        // Under "All" the completed task stays in the list, so the row has to slide back.
+                        scope.launch { state.reset() }
+                    }
                 }
                 SwipeToDismissBoxValue.EndToStart -> {
                     onDelete()
