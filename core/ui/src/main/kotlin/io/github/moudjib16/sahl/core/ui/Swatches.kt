@@ -5,7 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CutCornerShape
@@ -45,17 +46,21 @@ fun SahlAccent.labelRes(): Int = Swatches[ordinal].name
 fun accentFromSwatchArgb(argb: Int): SahlAccent =
     SahlAccent.entries.getOrElse(Swatches.indexOfFirst { it.argb == argb }) { SahlAccent.TEAL }
 
-/** The swatches as diamond tiles; the selected one gets an outline in the text color. */
+/** The swatches as diamond tiles in a 4x2 grid; the selected one gets an outline in the text color. */
 @Composable
 fun SwatchPicker(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Swatches.forEach { swatch ->
-            SwatchTile(
-                color = Color(swatch.argb),
-                name = stringResource(swatch.name),
-                selected = swatch.argb == selected,
-                onClick = { onSelect(swatch.argb) },
-            )
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Swatches.chunked(4).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                row.forEach { swatch ->
+                    SwatchTile(
+                        color = Color(swatch.argb),
+                        name = stringResource(swatch.name),
+                        selected = swatch.argb == selected,
+                        onClick = { onSelect(swatch.argb) },
+                    )
+                }
+            }
         }
     }
 }

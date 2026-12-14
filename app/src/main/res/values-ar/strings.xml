@@ -75,6 +75,7 @@
     <string name="welcome_next">التالي</string>
     <string name="welcome_skip">تخطّي</string>
     <string name="welcome_close">إغلاق</string>
+    <string name="welcome_page_indicator">الصفحة %1$d من %2$d</string>
     <string name="welcome_card_1_title">بياناتك على هاتفك</string>
     <string name="welcome_card_1_body">دون حساب أو سحابة أو إعلانات. كل شيء يبقى على جهازك — صدّر نسخة احتياطية من الإعدادات من حين لآخر.</string>
     <string name="welcome_card_2_title">خصّص الرئيسية</string>
@@ -106,10 +107,10 @@
     <string name="shortcut_new_note">ملاحظة جديدة</string>
 
     <string name="search_back">رجوع</string>
-    <string name="search_hint">ابحث في المهام والملاحظات والتسوق والديون</string>
+    <string name="search_hint">ابحث في المهام والملاحظات والتسوق والديون والاشتراكات</string>
     <string name="search_clear">مسح البحث</string>
     <string name="search_prompt_title">البحث في سهل</string>
-    <string name="search_prompt_message">اعثر على المهام والملاحظات وعناصر التسوق والديون.</string>
+    <string name="search_prompt_message">اعثر على المهام والملاحظات وعناصر التسوق والديون والاشتراكات.</string>
     <string name="search_empty_title">لا نتائج</string>
     <string name="search_empty_message">لا شيء يطابق «%1$s».</string>
     <string name="search_see_all">عرض الكل (%1$d)</string>

@@ -101,10 +101,12 @@ class MainActivity : FragmentActivity() {
                 onDispose {}
             }
 
-            // Saveable, so rotating the phone doesn't replay the splash.
-            var splashVisible by rememberSaveable { mutableStateOf(true) }
+            // Saveable so rotating doesn't replay the splash; deep links from shortcuts and widgets open directly.
+            val openedFromDeepLink = intent?.data?.scheme == "sahl"
+            var splashVisible by rememberSaveable { mutableStateOf(!openedFromDeepLink) }
             val splashAnimation by viewModel.splashAnimation.collectAsStateWithLifecycle()
-            LaunchedEffect(splashAnimation) {
+            LaunchedEffect(splashAnimation, splashVisible) {
+                if (!splashVisible) return@LaunchedEffect
                 val animated = splashAnimation ?: return@LaunchedEffect
                 delay(if (animated) SPLASH_ANIMATION_MILLIS + SPLASH_HOLD_MILLIS else STILL_SPLASH_MILLIS)
                 splashVisible = false

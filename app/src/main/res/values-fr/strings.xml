@@ -75,6 +75,7 @@
     <string name="welcome_next">Suivant</string>
     <string name="welcome_skip">Passer</string>
     <string name="welcome_close">Fermer</string>
+    <string name="welcome_page_indicator">Page %1$d sur %2$d</string>
     <string name="welcome_card_1_title">À vous, hors ligne</string>
     <string name="welcome_card_1_body">Sans compte, sans cloud, sans pub. Tout reste sur votre téléphone — exportez une sauvegarde depuis Paramètres de temps en temps.</string>
     <string name="welcome_card_2_title">Un accueil à votre image</string>
@@ -106,10 +107,10 @@
     <string name="shortcut_new_note">Nouvelle note</string>
 
     <string name="search_back">Retour</string>
-    <string name="search_hint">Rechercher tâches, notes, courses, dettes</string>
+    <string name="search_hint">Rechercher tâches, notes, courses, dettes, abonnements</string>
     <string name="search_clear">Effacer la recherche</string>
     <string name="search_prompt_title">Rechercher dans Sahl</string>
-    <string name="search_prompt_message">Trouvez des tâches, notes, articles de courses et dettes.</string>
+    <string name="search_prompt_message">Trouvez des tâches, notes, articles de courses, dettes et abonnements.</string>
     <string name="search_empty_title">Aucun résultat</string>
     <string name="search_empty_message">Rien ne correspond à « %1$s ».</string>
     <string name="search_see_all">Tout voir (%1$d)</string>
