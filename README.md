@@ -6,10 +6,12 @@
 
 [![Release](https://img.shields.io/github/v/release/Moudjib16/sahl)](https://github.com/Moudjib16/sahl/releases/latest)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![F-Droid](https://img.shields.io/badge/F--Droid-pending-lightgrey?logo=f-droid&logoColor=white)](#install)
 
 Sahl (سهل, "easy") is a personal Android app that keeps small everyday tools in one place: tasks, a budget, counters, countdowns, notes, shopping lists, habits, debts, a study timer and subscriptions. Each tool is its own module, and you choose which ones appear on Home and in the navigation bar.
 
-Everything stays on the phone. There is no account and no server. The only use of the internet is a once-a-day request to GitHub for the latest release number, so the app can tell you when a new version is out; it sends nothing about you or your data, and you can turn it off in Settings.
+Everything stays on the phone. There is no account and no server. The F-Droid flavor requests no network permission at all; the standalone GitHub release only uses the internet for a once-a-day request to GitHub for the latest release number, so the app can tell you when a new version is out (it sends nothing about you or your data, and you can turn it off in Settings).
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="30%" alt="Home screen showing cards for today's tasks, budget, counters, countdowns and notes">
@@ -65,16 +67,17 @@ Download the APK from the [latest release](https://github.com/Moudjib16/sahl/rel
 
 Updates install over the previous version and keep your data. Sahl tells you when a new version is out; turn that off in Settings if you prefer. Export a backup from Settings now and then anyway; it's the only copy outside the phone.
 
-To get updates without checking the releases page, add the repository URL to [Obtainium](https://github.com/ImranR98/Obtainium).
+To get updates automatically without checking the releases page, add Sahl to [Obtainium](https://github.com/ImranR98/Obtainium) ([one-click add](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Moudjib16/sahl)). An F-Droid listing is also in progress.
 
 ## Building
 
 You need a recent Android Studio (with AGP 9.5 support) or JDK 21+, and Android SDK Platform 37.2 installed via the SDK Manager.
 
 ```sh
-./gradlew assembleDebug        # app/build/outputs/apk/debug/
+./gradlew assembleGithubDebug  # app/build/outputs/apk/github/debug/ (with update check)
+./gradlew assembleFdroidDebug  # app/build/outputs/apk/fdroid/debug/ (no INTERNET permission)
 ./gradlew test                 # unit tests
-./gradlew installDebug         # install on a connected device
+./gradlew installGithubDebug   # install on a connected device
 ```
 
 On Windows, use `gradlew.bat`. If Gradle can't find a JDK, point `JAVA_HOME` at the one that ships with Android Studio (`<Android Studio>/jbr`).
@@ -120,6 +123,13 @@ The app bundles [Alexandria](https://github.com/Gue3bara/Alexandria) and [IBM Pl
 ## Contributing
 
 Contributions and bug reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the project conventions, how to run tests and how to add a new feature module.
+
+## Support
+
+Sahl is free, open-source, and has no ads or paid tiers. If it saves you time and you'd like to support ongoing maintenance, you can leave a tip on [Ko-fi](https://ko-fi.com/moudjib16) or [Liberapay](https://liberapay.com/Moudjib16).
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/moudjib16)
+[![Liberapay](https://img.shields.io/badge/Liberapay-Donate-F6C915?logo=liberapay&logoColor=black)](https://liberapay.com/Moudjib16)
 
 ## License
 

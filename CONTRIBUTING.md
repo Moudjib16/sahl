@@ -12,9 +12,9 @@ If Gradle cannot find a JDK on Windows or Linux, point `JAVA_HOME` to Android St
 ## Building and testing
 
 ```sh
-./gradlew assembleDebug   # builds app/build/outputs/apk/debug/app-debug.apk
-./gradlew test            # runs all JVM unit tests across modules
-./gradlew installDebug    # installs "Sahl debug" alongside any release install
+./gradlew assembleDebug        # builds githubDebug and fdroidDebug APKs
+./gradlew test                 # runs all JVM unit tests across modules
+./gradlew installGithubDebug   # installs "Sahl debug" alongside any release install
 ```
 
 On Windows, use `gradlew.bat`.
@@ -36,6 +36,26 @@ Every change should keep both `./gradlew assembleDebug` and `./gradlew test` pas
 2. Implement `AppFeature` and `BackupContributor` (and optionally `SearchSource`) and bind them into Hilt sets with `@Binds @IntoSet`.
 3. Register the module in `settings.gradle.kts` and add it as a dependency of `:app`.
 4. Add unit tests for the DAO/repository, ViewModel, and backup round-trip.
+
+```kotlin
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class MyFeatureModule {
+    @Binds @IntoSet abstract fun bindFeature(impl: MyFeature): AppFeature
+    @Binds @IntoSet abstract fun bindBackup(impl: MyBackup): BackupContributor
+}
+```
+
+## Translations
+
+Sahl ships in English (`values/`), French (`values-fr/`), and Arabic (`values-ar/`).
+
+- **Improving existing languages:** edit the matching `strings.xml` files across `app/`, `core/*`, and `feature/*`. Keep Arabic's six `<plurals>` forms (`zero`, `one`, `two`, `few`, `many`, `other`) intact.
+- **Adding a new language:** add `values-<lang>/strings.xml` files, register the language in `AppLanguage` (`core/common`), and add its radio option in Settings.
+
+## Reporting bugs
+
+Use the [Bug report](.github/ISSUE_TEMPLATE/bug_report.md) template and include your Android version, app version, theme/language settings, and steps to reproduce.
 
 ## Pull requests
 
