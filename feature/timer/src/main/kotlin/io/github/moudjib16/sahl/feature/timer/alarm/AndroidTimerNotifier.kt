@@ -86,7 +86,9 @@ class AndroidTimerNotifier @Inject constructor(
     )
 
     private companion object {
-        const val RUNNING_ID = 1
-        const val FINISHED_ID = 2
+        // Negative ids below BackupReminderWorker (-1) and above SubscriptionReminderWorker (-10_000)
+        // so they never collide with positive task reminder ids.
+        const val RUNNING_ID = -2
+        const val FINISHED_ID = -3
     }
 }
