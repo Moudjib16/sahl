@@ -5,6 +5,7 @@
 </p>
 
 [![Release](https://img.shields.io/github/v/release/Moudjib16/sahl)](https://github.com/Moudjib16/sahl/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Moudjib16/sahl/total)](https://github.com/Moudjib16/sahl/releases)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![F-Droid](https://img.shields.io/badge/F--Droid-pending-lightgrey?logo=f-droid&logoColor=white)](#install)
